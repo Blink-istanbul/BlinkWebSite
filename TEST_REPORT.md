@@ -366,6 +366,12 @@ Bulunup düzeltilenler:
 - **Google’ın kendi denetimi** (Rich Results Test) canlı bir adres istediği için yapılmadı.
 - `npm test` 262 / 262 (GitHub anahtarının testleriyle bugün 267). Uçtan uca 135 testten 133’ü tam çalıştırmada geçti. JavaScript’siz sayfa ve bir altyazı testi, bilgisayar başka programlarla doluyken zaman aşımına uğradı; kayıtta tek bir görselin küçültülmesi 19 saniye sürmüştü. Yalnız çalıştırıldıklarında üçer kez, 4 saniyenin altında geçtiler.
 
+## Depoyu ilk kez indiren biri gibi (29 Aralık 2026)
+
+- Depodaki sürüm boş bir klasöre kopyalandı ve yalnızca README izlendi (Mac, Node 26, npm 11). `npm install`, `npm run dev`, `npm run build` ve `npm run start:local` çalıştı. Demo hesaplarla yönetim paneline ve müşteri paneline girildi. `npm test` 267 / 267, tür denetimi ve lint temiz.
+- Kurulumun sonundaki “install scripts” uyarısı siteyi etkilemiyor, veritabanı onlar olmadan da kuruldu.
+- **Denenmeyenler:** GitHub’dan indirmenin kendisi bu ağda yavaş olduğu için yarıda bırakıldı, kopya aynı sürümün bu Mac’teki halinden alındı. Windows ve Linux’ta denenmedi.
+
 ## Üretim ayarlarıyla ayrıca denenenler
 
 - Gerçek alan adı ayarıyla: kalıcı adresler, robots, `client.` ve `admin.` alt alan adları doğru

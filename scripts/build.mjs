@@ -16,6 +16,6 @@ if (!process.env.DATABASE_URL) {
   if (local && !process.env.CI && !process.env.VERCEL && existsSync(path.join(ROOT, ".data/postgres/PG_VERSION"))) { db = await startLocalPostgres(); process.env.DATABASE_URL = LOCAL_URL; }
   else console.warn("! Building without DATABASE_URL: pages start with the texts from src/content and pick up panel edits within an hour.");
 }
-const next = spawn("node_modules/.bin/next", ["build", ...process.argv.slice(2)], { cwd: ROOT, stdio: "inherit", env: process.env });
+const next = spawn(process.execPath, ["node_modules/next/dist/bin/next", "build", ...process.argv.slice(2)], { cwd: ROOT, stdio: "inherit", env: process.env });
 for (const s of ["SIGINT", "SIGTERM"]) process.on(s, () => next.kill(s));
 next.on("exit", async (code) => { await db?.stop(); process.exit(code ?? 1); });

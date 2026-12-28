@@ -21,6 +21,7 @@ export async function signIn(to, commit) {
   for (let asked = false; ; asked = true) {
     const r = git(["push", "--dry-run", "origin", `${commit}:refs/heads/main`]); if (!r.status) { if (asked) console.log("  ✓ Anahtar çalışıyor."); return; }
     const none = /could not read (Username|Password)/.test(r.stderr), unknown = /Authentication failed|error: 401/.test(r.stderr), shut = /error: 403|not found/i.test(r.stderr);
+    if (/\[rejected\]|fetch first|non-fast-forward/.test(r.stderr)) throw new Stop("GitHub’da bu Mac’te olmayan değişiklikler var, başka biri göndermiş. Önce onları alın, sonra bu komutu yeniden çalıştırın:\n  git pull --rebase origin main");
     if (none && asked) throw new Stop("Mac anahtarı Anahtar Zinciri’ne kaydedemedi. Anahtar Zinciri Erişimi uygulamasını açıp kilidini kaldırın ve komutu yeniden çalıştırın.");
     if (!none && !unknown && !shut) throw new Stop(`GitHub’a ulaşılamadı. İnternet bağlantınızı kontrol edip komutu yeniden çalıştırın.\n  ${r.stderr.trim().split("\n").slice(-2).join("\n  ")}`);
     if (shut) { keep("reject"); console.log(`  Anahtar geçerli ama ${repo} deposuna yazamıyor. Yenisi gerekmez: GitHub’da anahtarın adına, sonra “Access on ${owner}” satırındaki “Edit” düğmesine basın. 2. ve 3. adımdaki seçimleri yapıp “Update” deyin ve aynı anahtarı yeniden yapıştırın.`); }

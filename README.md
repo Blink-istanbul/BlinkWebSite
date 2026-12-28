@@ -17,6 +17,22 @@ Bu klasördeki **Siteyi Aç.command** dosyasına çift tıklayın. Bir pencere a
 
 Site, o pencere açık kaldığı sürece çalışır ve yalnızca bu bilgisayardan görülür. Mac ilk açılışta Terminal'in Masaüstü klasörüne erişmesi için izin isterse izin verin.
 
+## Kodla çalışmaya başlamak
+
+Depoya davet edildiyseniz GitHub’dan gelen daveti kabul edin, sonra kodu indirin. Filmler de içinde olduğu için yaklaşık 430 MB sürer:
+
+```bash
+git clone https://github.com/Blink-istanbul/BlinkWebSite.git
+```
+
+İndirdiğiniz klasörde [aşağıdaki iki komut](#bilgisayarınızda-çalıştırmak) yeterli. Site demo müşteriler ve demo hesaplarla açılır, BLINK’ten anahtar ya da şifre istemeniz gerekmez. `npm install` sonundaki “install scripts” uyarısını geçebilirsiniz, site onlar olmadan da çalışır.
+
+- **Önce okuyun:** [ARCHITECTURE.md](ARCHITECTURE.md) ve [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md). Next.js’in bu sürümü öncekilerden farklıdır, kılavuzu `node_modules/next/dist/docs` içindedir
+- **Değişiklik göndermek:** Kendi dalınızda çalışın ve `main` için pull request açın. Göndermeden önce `npm test`, `npm run typecheck` ve `npm run lint`
+- **Depoda olmayanlar:** gerçek müşteri kayıtları, canlı veritabanının ve Google Drive’ın anahtarları. `npm run live` ve `npm run github` yalnızca BLINK’in bilgisayarında işe yarar
+- **BLINK’e sormadan değişmeyenler:** logo, müşteri filmleri, canlı veritabanı ve yayın. Doğrulanmamış marka, ödül ya da rakam eklenmez
+- Bu adımlar temiz bir kopyayla Mac’te denendi. Windows ve Linux’ta denenmedi
+
 ## Google Drive’ı bağlamak
 
 Müşteri panelindeki Arşiv ve Belgeler, Google Drive klasörlerinden beslenir. Bağlanana kadar yerel demo klasörleri görünür. Google’dan bir anahtar dosyası alıp **Google Drive Bağla.command** dosyasına çift tıklamanız yeterli. Adımlar: [INTEGRATIONS.md](INTEGRATIONS.md#google-drive).

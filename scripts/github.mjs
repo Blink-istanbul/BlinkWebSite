@@ -19,5 +19,5 @@ try {
       if (git(["push", "--progress", "origin", `${c}:refs/heads/main`], { stdio: "inherit" }).status) throw new Stop("Yükleme durdu. Aynı komutu yeniden çalıştırın, kaldığı yerden sürer.");
     }
   }
-  console.log(list.length ? `\n✓ Hepsi yüklendi: ${to}` : `Depo güncel: ${to}`);
+  console.log(list.length ? `\n✓ Hepsi yüklendi: ${to}` : `Gönderilecek yeni bir şey yok: ${to}`);
 } catch (e) { if (!(e instanceof Stop)) throw e; console.error(`\n✗ ${e.message}\n`); process.exitCode = 1; } finally { done(); }
