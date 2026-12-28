@@ -14,8 +14,8 @@ import { loc, pageMeta, type LP } from "@/lib/seo";
 import { getCollection, getPages, getSettings, mediaFor } from "@/server/content";
 
 export async function generateMetadata({ params }: LP): Promise<Metadata> {
-  const locale = loc((await params).locale), [t, { studio, home }] = await Promise.all([getTranslations({ locale, namespace: "nav" }), getPages()]);
-  return pageMeta({ locale, route: "/studio", title: `${t("studio")}: ${studio.title[locale].replace("\n", " ")}`, description: home.manifestoCopy1[locale] });
+  const locale = loc((await params).locale), { studio } = await getPages();
+  return pageMeta({ locale, route: "/studio", title: studio.seo.title[locale], description: studio.seo.description[locale] });
 }
 
 export default async function StudioPage({ params }: LP) {

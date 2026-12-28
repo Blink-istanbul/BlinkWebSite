@@ -23,13 +23,15 @@ Panel adresi `/admin`. Dili hesabınızın diline göre gelir. Metinler, projele
 
 ## Sayfa metinlerini değiştirmek
 
-İçerik → **Sayfa metinleri** → sayfayı seçin. Ana sayfanın arama motoru başlığı Ayarlar → *Arama motorları* altındadır.
+İçerik → **Sayfa metinleri** → sayfayı seçin. Her sayfanın arama sonucunda görünen başlığı ve açıklaması aynı formun sonunda, *Arama motorları* bölümündedir. Ana sayfanınki Ayarlar → *Arama motorları* altında. İletişim sayfasının açıklamasına adres ve telefon kendiliğinden eklenir.
 
 Menü, düğme ve form gibi arayüz sözcükleri panelde değil, `src/messages/en.json` ve `src/messages/tr.json` içindedir. İki dosyada aynı anahtarlar bulunmalı, bunu `npm test` denetler.
 
 ## Adres, telefon ve e-postayı değiştirmek
 
 Ayarlar → **İletişim**. Tek yerden değişir ve şuralara yansır: bütün sayfaların alt bilgisi, iletişim ve stüdyo sayfaları, yasal metinler, sitenin gönderdiği e-postalar ve arama motoru verisi. Üst menüdeki ve telefon menüsündeki **Tanışalım** bağlantısı da ziyaretçinin e-posta uygulamasını buradaki adrese yazmak üzere açar; konu satırı hazır gelir: “İşin tuhafı, hâlâ tanışmıyoruz”, İngilizce sitede “Strangely, we’ve never met”. Ziyaretçi konuyu isterse değiştirir. Konunun metni panelde değil, `src/messages/tr.json` ve `en.json` içinde (`nav.talkSubject`), değişince site yeniden derlenir. Böyle gelen iletiler yalnızca o posta kutusuna düşer, paneldeki talep listesine girmez. Konu herkeste aynı olduğu için Outlook’un konuşma görünümü farklı kişilerin iletilerini tek başlıkta toplayabilir; öyle olursa o görünümü kapatın. Boş bırakılan bilgi sitede gizlenir, sosyal hesaplar da öyle. Yasal metinlerin içindeki `{email}` ve `{address}` sözcüklerini silmeyin, yerlerine buradaki bilgiler gelir.
+
+Posta kodu, hafta içi saatler, Google Haritalar bağlantısı ve konum, Google İşletme Profili’nizdekiyle aynı olmalı. Nereden alınacakları [GOOGLE_SETUP.md](GOOGLE_SETUP.md#3-aynı-bilgiler-siteye) içinde.
 
 ## Yeni proje ve vaka çalışması eklemek
 

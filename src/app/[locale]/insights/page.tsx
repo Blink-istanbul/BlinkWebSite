@@ -10,7 +10,7 @@ import { getCollection, getPages, mediaFor } from "@/server/content";
 
 export async function generateMetadata({ params }: LP): Promise<Metadata> {
   const locale = loc((await params).locale), { insights } = await getPages();
-  return pageMeta({ locale, route: "/insights", title: insights.title[locale], description: insights.copy[locale] });
+  return pageMeta({ locale, route: "/insights", title: insights.seo.title[locale], description: insights.seo.description[locale] });
 }
 
 export default async function InsightsPage({ params }: LP) {

@@ -86,7 +86,13 @@ export async function saveSettings(_: Result, f: FormData): Promise<Result> {
   return act("settings", async (s, a) => {
     const part = z.enum(["contact", "showreel", "budgets", "seo", "visibility", "legal"]).parse(f.get("part")), g = (k: string) => f.get(k) ?? "";
     let value: unknown;
-    if (part === "contact") value = { email: z.string().trim().toLowerCase().pipe(z.email()).parse(g("email")), phone: str(40).parse(g("phone")), street: str(160).parse(g("street")), district: str(60).parse(g("district")), city: { en: str(120).min(1).parse(g("city_en")), tr: str(120).min(1).parse(g("city_tr")) }, calendly: url.refine((v) => v === "" || v.startsWith("https://calendly.com/"), "Calendly").parse(g("calendly")), social: Object.fromEntries(Object.keys(defaultSettings.contact.social).map((k) => [k, url.parse(g(k))])) };
+    if (part === "contact") {
+      const time = z.string().trim().regex(/^(([01]\d|2[0-3]):[0-5]\d)?$/, a("the opening hours", "çalışma saatleri")), opens = time.parse(g("opens")), closes = time.parse(g("closes"));
+      if (!opens !== !closes || (opens && opens >= closes)) throw new Problem(a("Opening hours need a start and a later end. Or leave both empty.", "Çalışma saatlerinde açılış ve daha geç bir kapanış olmalı. Ya da ikisini de boş bırakın."));
+      value = { email: z.string().trim().toLowerCase().pipe(z.email()).parse(g("email")), phone: str(40).parse(g("phone")), street: str(160).parse(g("street")), district: str(60).parse(g("district")), postal: z.string().trim().regex(/^(\d{5})?$/, a("the postal code, five digits", "posta kodu, beş rakam")).parse(g("postal")), opens, closes,
+        map: url.refine((v) => v === "" || /^https:\/\/([\w-]+\.)*(google(\.[a-z]{2,3}){1,2}|goo\.gl|g\.page|g\.co|share\.google)\//.test(v), a("the Google Maps link", "Google Haritalar bağlantısı")).parse(g("map")),
+        geo: z.string().trim().regex(/^(-?\d{1,2}\.\d+, ?-?\d{1,3}\.\d+)?$/, a("the position, like 41.0000, 29.0000", "konum, örneğin 41.0000, 29.0000")).parse(g("geo")), city: { en: str(120).min(1).parse(g("city_en")), tr: str(120).min(1).parse(g("city_tr")) }, calendly: url.refine((v) => v === "" || v.startsWith("https://calendly.com/"), "Calendly").parse(g("calendly")), social: Object.fromEntries(Object.keys(defaultSettings.contact.social).map((k) => [k, url.parse(g(k))])) };
+    }
     if (part === "showreel") value = { loop: str(80).min(1).parse(g("loop")), full: str(80).min(1).parse(g("full")) };
     if (part === "seo") value = { title: { en: str(120).min(1).parse(g("title_en")), tr: str(120).min(1).parse(g("title_tr")) }, description: { en: str(300).min(1).parse(g("description_en")), tr: str(300).min(1).parse(g("description_tr")) } };
     if (part === "visibility") value = { demo: g("demo") === "on" };

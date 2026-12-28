@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import type { Locale } from "@/content/types";
 import type { Settings } from "@/content/settings";
-import { path, type Route } from "@/lib/routes";
+import { path, type Route, type Slugs } from "@/lib/routes";
 import { Logo } from "@/components/ui/Logo";
 import { TLink } from "@/components/ui/TLink";
 import { Arrow, Person } from "@/components/ui/icons";
@@ -18,9 +18,9 @@ import { PanelButton } from "./PanelButton";
 const MAIN = [["work", "/work"], ["capabilities", "/capabilities"], ["lab", "/ai-lab"], ["studio", "/studio"], ["agencies", "/for-agencies"]] as const;
 type T = Record<string, string>;
 
-type Props = { locale: Locale; t: T; email: string; social: Settings["contact"]["social"] };
+type Props = { locale: Locale; t: T; email: string; social: Settings["contact"]["social"]; slugs: Slugs };
 
-export function Header({ locale, t, email, social }: Props) {
+export function Header({ locale, t, email, social, slugs }: Props) {
   const pathname = usePathname(), bar = useRef<HTMLElement>(null), [open, setOpen] = useState(false);
   const active = (r: Route) => pathname === r || pathname.startsWith(`${r}/`) || pathname.startsWith(path(locale, r));
 
@@ -50,7 +50,7 @@ export function Header({ locale, t, email, social }: Props) {
             {MAIN.map(([k, r]) => <TLink key={k} href={path(locale, r)} aria-current={active(r) ? "page" : undefined} className="ln ln-in aria-[current]:bg-[size:100%_1px]">{t[k]}</TLink>)}
             {/* A conversation starts with an email, not with a form. */}
             <MailLink email={email} subject={t.talkSubject} eventId="header" className="ln inline-flex items-center gap-1.5">{t.talk}<Arrow size={12} /></MailLink>
-            <LangSwitch locale={locale} label={t.switchTo} />
+            <LangSwitch locale={locale} label={t.switchTo} slugs={slugs} />
           </nav>
           <MusicButton label={t.music} turnOn={t.musicOn} turnOff={t.musicOff} className="-mx-3 max-lg:ml-auto max-sm:-mr-6" />
           {/* The corner belongs to the clients: a framed word, on phones a small figure. */}
@@ -60,13 +60,13 @@ export function Header({ locale, t, email, social }: Props) {
           </button>
         </div>
       </header>
-      {open && <Menu locale={locale} t={t} email={email} social={social} onClose={() => setOpen(false)} active={active} />}
+      {open && <Menu locale={locale} t={t} email={email} social={social} slugs={slugs} onClose={() => setOpen(false)} active={active} />}
     </>
   );
 }
 
 /** Full-screen menu. The upper and lower lids close over the page and the navigation is written on them. */
-function Menu({ locale, t, email, social, onClose, active }: Props & { onClose: () => void; active: (r: Route) => boolean }) {
+function Menu({ locale, t, email, social, slugs, onClose, active }: Props & { onClose: () => void; active: (r: Route) => boolean }) {
   const dlg = useRef<HTMLDialogElement>(null), a = useRef<HTMLDivElement>(null), b = useRef<HTMLDivElement>(null), [shown, setShown] = useState(false);
   const run = useCallback((from: number, to: number, ms: number) => new Promise<void>((done) => {
     const paint = (p: number) => { if (a.current && b.current) { a.current.style.clipPath = lid(p, "top"); b.current.style.clipPath = lid(p, "bottom"); } };
@@ -106,7 +106,7 @@ function Menu({ locale, t, email, social, onClose, active }: Props & { onClose: 
         <div className="wrap rule grid shrink-0 grid-cols-2 gap-x-6 gap-y-1 py-5 text-[1rem]">
           <ul>{([["insights", "/insights"], ["contact", "/contact"]] as const).map(([k, r]) => <li key={k}><TLink href={path(locale, r)} onClick={() => setTimeout(onClose, 420)} className="inline-flex min-h-11 items-center">{t[k]}</TLink></li>)}<li><PanelButton locale={locale} className="inline-flex min-h-11 items-center">{t.clientPanel}</PanelButton></li></ul>
           {soc.length > 0 && <ul>{soc.map(([k, u]) => <li key={k}><a href={u} target="_blank" rel="noreferrer" className="inline-flex min-h-9 items-center" lang="en">{k === "linkedin" ? "LinkedIn" : k[0].toUpperCase() + k.slice(1)}</a></li>)}</ul>}
-          <LangSwitch locale={locale} label={t.switchTo} />
+          <LangSwitch locale={locale} label={t.switchTo} slugs={slugs} />
         </div>
       </div>
     </dialog>

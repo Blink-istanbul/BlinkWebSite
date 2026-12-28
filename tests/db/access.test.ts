@@ -1,16 +1,19 @@
-import { mkdtempSync, readdirSync, rmSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import type { Client } from "pg";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import type { Client, Pool } from "pg";
 // @ts-expect-error plain JavaScript helper shared with the scripts
 import { connect, LOCAL_URL, migrate, startLocalPostgres } from "../../scripts/lib-db.mjs";
 // @ts-expect-error plain JavaScript, the nightly job of the server
 import { database } from "../../scripts/live/backup.mjs";
 // @ts-expect-error plain JavaScript, the way back from it
 import { restore } from "../../scripts/live/restore.mjs";
+import { defaultSettings } from "@/content/settings";
 
-/** Row level security, tested on the real database with the real migrations: no application code involved. */
+vi.mock("next/headers", () => ({ draftMode: async () => ({ isEnabled: false }) }));
+
+/** Row level security, tested on the real database with the real migrations. Application code is only involved where a test says so. */
 const NAME = "blink_test", url = (LOCAL_URL as string).replace(/\/blink$/, `/${NAME}`);
 let pgServer: { stop: () => Promise<void> }, c: Client;
 const u = { super: "", admin: "", editor: "", sales: "", a: "", crew: "", b: "", off: "" } as Record<string, string>, id: Record<string, string> = {};
@@ -118,6 +121,28 @@ describe("user names", () => {
   it.each(["Ayşe", "a@b.com", "ab", ".abc", "a b c", ""])("refuse “%s”", (n) => undone(async () => { await expect(add("Somebody", n)).rejects.toMatchObject({ code: "23514" }); }));
   it("are the studio's business: clients can't look for free names or take another one", async () => { for (const w of ["a", "sales", "super"]) await denied(as(w, "select app.free_username('x')")); expect(await as("a", "update profiles set username = 'boss' where id = $1 returning id", [u.a])).toEqual([]); expect(await as("sales", "update profiles set username = 'boss' where id = $1 returning id", [u.a])).toEqual([]); });
   it("admins change the names of clients, only super admins those of the team", async () => { expect(await as("admin", "update profiles set username = 'new.name' where id = $1 returning username", [u.a])).toEqual([{ username: "new.name" }]); expect(await as("admin", "update profiles set username = 'new.name' where id = $1 returning id", [u.editor])).toEqual([]); expect(await as("super", "update profiles set username = 'new.name' where id = $1 returning id", [u.editor])).toHaveLength(1); });
+});
+
+describe("what search engines are told", () => {
+  it("is when an entry came and when it last changed, without drafts and demo entries", async () => {
+    // Here the site's own question to the database is asked, so the site is pointed at this one.
+    vi.stubEnv("DATABASE_URL", url); vi.resetModules();
+    const [came, changed] = ["2026-01-02T03:04:05.000Z", "2026-02-03T04:05:06.000Z"], add = (key: string, status: string, demo: boolean, slug: string | null, at: string) => c.query("insert into cms_entries(collection, key, status, is_demo, data, created_at, updated_at) values ('lab',$1,$2,$3,$4,$5,$6)", [key, status, demo, slug ? { slug: { en: slug, tr: "x" } } : {}, came, at]);
+    await add("k1", "published", false, "seen", came); await add("k2", "published", false, null, changed); await add("k3", "draft", false, "draft", "2027-01-01T00:00:00Z"); await add("k4", "published", true, "demo", "2027-01-01T00:00:00Z");
+    await c.query("insert into settings(key, value, is_public, updated_at) values ('visibility', '{\"demo\":false}', true, $1), ('private', '1', false, $1)", [changed]);
+    try {
+      const { getDates } = await import("@/server/content"), when = await getDates();
+      expect([when.of("lab", "seen"), when.of("lab", "k2"), when.of("lab", "draft"), when.of("lab", "demo"), when.of("settings", "private")]).toEqual([{ added: came, changed: came }, { added: came, changed }, undefined, undefined, undefined]);
+      expect([when.latest("lab"), when.latest("lab:seen"), when.latest("settings"), when.latest("la")]).toEqual([changed, came, changed, undefined]);
+    } finally { await (globalThis as { __blinkPool?: Pool }).__blinkPool?.end(); vi.unstubAllEnvs(); vi.resetModules(); await c.query("delete from cms_entries where collection = 'lab'"); await c.query("delete from settings"); }
+  });
+  it("names the city in the title of the home page, unless somebody wrote a title of their own", async () => {
+    const sql = readFileSync(path.join(process.cwd(), "db/migrations/011_home_title.sql"), "utf8"), old = { en: "BLINK | Independent Creative Agency & AI Production Studio", tr: "BLINK | Bağımsız Kreatif Ajans ve Yapay Zekâ Prodüksiyon Stüdyosu" }, own = { ...old, en: "BLINK, our own words" };
+    for (const [title, want] of [[old, defaultSettings.seo.title], [own, own]]) {
+      await c.query("insert into settings(key, value, is_public) values ('seo', $1, true)", [{ title, description: { en: "a", tr: "b" } }]);
+      try { await c.query(sql); expect((await c.query("select value from settings where key = 'seo'")).rows[0].value).toEqual({ title: want, description: { en: "a", tr: "b" } }); } finally { await c.query("delete from settings"); }
+    }
+  });
 });
 
 describe("a backup", () => {

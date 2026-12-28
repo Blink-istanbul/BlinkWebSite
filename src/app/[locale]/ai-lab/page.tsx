@@ -9,7 +9,7 @@ import { getCollection, getPages, mediaFor } from "@/server/content";
 
 export async function generateMetadata({ params }: LP): Promise<Metadata> {
   const locale = loc((await params).locale), { lab } = await getPages();
-  return pageMeta({ locale, route: "/ai-lab", title: `AI Lab: ${lab.title[locale]}`, description: `${lab.subtitle[locale]} ${lab.copy[locale]}`.slice(0, 158) });
+  return pageMeta({ locale, route: "/ai-lab", title: lab.seo.title[locale], description: lab.seo.description[locale] });
 }
 
 export default async function LabPage({ params }: LP) {

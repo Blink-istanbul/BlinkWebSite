@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Crumbs, CtaBand } from "@/components/site/parts";
 import { Frame } from "@/components/ui/Frame";
+import { Arrow } from "@/components/ui/icons";
 import { headings, Markdown, resolver } from "@/components/ui/Markdown";
 import { TLink } from "@/components/ui/TLink";
 import { path } from "@/lib/routes";
 import { article, JsonLd } from "@/lib/schema";
 import { loc, pageMeta, type LP } from "@/lib/seo";
-import { bySlug, getCollection, getPages, mediaFor, sendOn, slugParams } from "@/server/content";
+import { bySlug, getCollection, getDates, getPages, mediaFor, sendOn, slugParams } from "@/server/content";
 
 type P = LP<{ slug: string }>;
 export const generateStaticParams = slugParams("articles");
@@ -19,7 +20,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
 
 export default async function ArticlePage({ params }: P) {
   const { slug, locale: l } = await params, locale = loc(l); setRequestLocale(locale);
-  const [t, all, services, landings, { home }, media] = await Promise.all([getTranslations({ locale }), getCollection("articles"), getCollection("services"), getCollection("landings"), getPages(), mediaFor(locale)]);
+  const [t, all, services, landings, { home }, media, when] = await Promise.all([getTranslations({ locale }), getCollection("articles"), getCollection("services"), getCollection("landings"), getPages(), mediaFor(locale), getDates()]);
   const a = bySlug(all, slug, locale) ?? sendOn(all, slug, locale, "/insights/[slug]");
   const map = (list: { slug: { en: string; tr: string }; key?: string }[]) => Object.fromEntries(list.map((x) => [x.key ?? x.slug.en, x.slug[locale]]));
   const to = resolver(locale, { service: map(services), landing: map(landings), article: map(all) }), toc = headings(a.body[locale]), cover = { ...media(a.cover), video: null };
@@ -40,9 +41,9 @@ export default async function ArticlePage({ params }: P) {
           <div className="prose-b text-[1.1875rem] leading-[1.62] lg:col-span-7"><Markdown text={a.body[locale]} to={to} /></div>
         </div>
       </div>
-      <section data-tone="dark" className="sec pb-0!" aria-labelledby="more"><div className="wrap"><h2 id="more" className="display d4">{t("insights.more")}</h2><ul className="mt-8 border-t border-(--line)">{more.map((x) => <li key={x.slug.en} className="border-b border-(--line)"><TLink href={path(locale, "/insights/[slug]", x.slug[locale])} className="grid gap-x-6 gap-y-1 py-5 hover:text-orange sm:grid-cols-12"><span className="display d5 sm:col-span-8">{x.title[locale]}</span><span className="small text-(--dim) sm:col-span-4 sm:text-right">{x.topic[locale]}</span></TLink></li>)}</ul></div></section>
+      <section data-tone="dark" className="sec pb-0!" aria-labelledby="more"><div className="wrap"><h2 id="more" className="display d4">{t("insights.more")}</h2><ul className="mt-8 border-t border-(--line)">{more.map((x) => <li key={x.slug.en} className="border-b border-(--line)"><TLink href={path(locale, "/insights/[slug]", x.slug[locale])} className="grid gap-x-6 gap-y-1 py-5 hover:text-orange sm:grid-cols-12"><span className="display d5 sm:col-span-8">{x.title[locale]}</span><span className="small text-(--dim) sm:col-span-4 sm:text-right">{x.topic[locale]}</span></TLink></li>)}</ul><TLink href={path(locale, "/insights")} className="mt-6 inline-flex min-h-11 items-center gap-2 font-medium"><span className="ln ln-in">{t("insights.all")}</span><Arrow size={12} /></TLink></div></section>
       <CtaBand locale={locale} title={home.ctaTitle[locale]} id={`article-${a.slug.en}`} />
-      <JsonLd data={article({ title: a.title[locale], description: a.seo.description[locale], image: cover.src, date: a.date, url, locale })} />
+      <JsonLd data={article({ title: a.title[locale], description: a.seo.description[locale], image: cover.src, date: a.date, changed: when.of("articles", a.slug.en)?.changed, url, locale })} />
       <Crumbs locale={locale} items={[{ name: t("nav.insights"), url: path(locale, "/insights") }, { name: a.title[locale], url }]} />
     </article>
   );

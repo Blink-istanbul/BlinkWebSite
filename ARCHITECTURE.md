@@ -100,7 +100,7 @@ Sağ üstteki düğme (`site/PanelButton.tsx`) gerçek bir formdur: JavaScript �
 - **`release.mjs`** ayrı bir klasörde derler, bütün görselleri AVIF olarak önceden küçültür (1.993 adres) ve yalnızca değişenleri gönderir. Böylece 1 GB belleğe sığar. Sunucuda `deploy/switch.sh` yeni sürüme geçer; `/api/health` yanıt vermezse önceki sürüme ve önceki ayarlara döner.
 - **`deploy/`** sunucu tarafıdır: `server.sh` Ubuntu’yu hazırlar, `domain.sh` Caddy’yi yazar (Caddy yeni ayarı reddederse eskisi kalır), `blink.service` siteyi yetkisiz bir kullanıcıyla ve bellek sınırıyla çalıştırır, `blink-backup.timer` gece 03:20’de yedek alır.
 - **`backup.mjs`** her tabloyu ve hesapları tek bir okuma işleminde satır satır yazar, `pg_dump` gerekmez. `restore.mjs` dosyayı geçici bir veritabanında dener ya da boş bir projeye geri yükler. Veritabanı testlerinden biri yedeğin satır satır aynı döndüğünü denetler.
-- **`zone.mjs`** alan adında zaten ne olduğuna, alan adının kendi ad sunucularından bakar: eski site, e-posta, sertifika kısıtı. `server.mjs` ana adresi bağlamadan önce onu kullanır.
+- **`zone.mjs`** alan adında zaten ne olduğuna, alan adının kendi ad sunucularından bakar: eski site, e-posta, sertifika kısıtı. Cloudflare’in adreslerini tanır, çünkü turuncu bulutlu bir kayıt gerçek sunucuyu gizler. `server.mjs` ana adresi bağlamadan önce onu kullanır.
 - **`PANEL_DOMAIN`** verilince e-postalardaki bağlantılar `client.` ve `admin.` adreslerine gider (`panelUrl()`), böylece paneller ana siteden önce yayına girebilir.
 
 ## Form gönderimi

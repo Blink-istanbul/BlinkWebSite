@@ -170,6 +170,7 @@
     "draft": "Editoryal taslak",
     "draftNote": "Bu yazı editoryal taslaktır. Bilgiler, son yayından önce kontrol ediliyor.",
     "more": "Okumaya devam",
+    "all": "Tüm yazılar",
     "contents": "Bu yazıda"
   },
   "legal": {
@@ -181,6 +182,9 @@
     "email": "E-posta",
     "phone": "Telefon",
     "studio": "Stüdyo",
+    "map": "Haritada açın",
+    "hours": "Çalışma saatleri",
+    "weekdays": "Pazartesi–Cuma, {opens}–{closes}",
     "social": "Sosyal medya",
     "writeTitle": "Bize yazın",
     "meetTitle": "Toplantı planlayın",

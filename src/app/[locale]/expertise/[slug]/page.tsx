@@ -37,7 +37,7 @@ export default async function ExpertisePage({ params }: P) {
             <div className="prose-b measure lg:col-span-6 lg:col-start-7"><Paras text={x.body[locale]} />{x.list && <ul>{x.list[locale].map((i) => <li key={i}>{i}</li>)}</ul>}</div>
           </div>))}
         </div>
-        <nav className="wrap mt-8" aria-label={t("nav.capabilities")}><p className="small mb-4 font-medium">{t("nav.capabilities")}</p>
+        <nav className="wrap mt-8" aria-label={t("nav.capabilities")}><p className="small mb-1 font-medium"><TLink href={path(locale, "/capabilities")} className="inline-flex min-h-11 items-center"><span className="ln ln-in">{t("nav.capabilities")}</span></TLink></p>
           <ul className="display d4 flex flex-wrap gap-x-[1.1em] gap-y-1">{services.filter((x) => s.services.includes(x.key)).map((x) => <li key={x.key}><TLink href={path(locale, "/capabilities/[slug]", x.slug[locale])} label={x.title[locale]} className="hover:text-[#c23a00]">{enify(x.title[locale], locale)}</TLink></li>)}</ul></nav>
       </section>
       {related.length > 0 && <section data-tone="dark" className="sec"><div className="wrap"><h2 className="display d3 mb-[clamp(2.5rem,5vw,5rem)]">{t("services.projects")}</h2><Related projects={related} locale={locale} /></div></section>}

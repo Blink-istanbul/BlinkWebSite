@@ -37,15 +37,27 @@ export const pages = {
     copy: t("First the films we made for brands, then the worlds we built for ourselves. The concepts are independent, self-initiated projects.", "Önce markalar için yaptığımız filmler, sonra kendimiz için kurduğumuz dünyalar. Konseptler bağımsız, kendi inisiyatifimizle ürettiğimiz projeler."),
     brandsTitle: t("Names you know.\nFilms we made.", "Tanıdık isimler.\nBizim filmlerimiz."),
     brandsCopy: t("Commercials, brand films and a few surprises for brands in Türkiye.", "Türkiye’deki markalar için reklam filmleri, marka filmleri ve birkaç sürpriz."),
+    seo: {
+      title: t("Commercials, Brand Films and Concept Work", "Reklam Filmleri, Marka Filmleri ve Konseptler"),
+      description: t("First the films we made for brands, then the worlds we built for ourselves. The concepts are independent, self-initiated projects.", "Önce markalar için yaptığımız filmler, sonra kendimiz için kurduğumuz dünyalar. Konseptler bağımsız, kendi inisiyatifimizle ürettiğimiz projeler."),
+    },
   },
   capabilities: {
     title: t("Ideas first.\nThen everything\nit takes.", "Önce fikir.\nSonra gereken\nher şey."),
     copy: t("Six disciplines under one roof, so the person who had the idea is still in the room when the sound is mixed.", "Tek çatı altında altı disiplin. Fikri bulan kişi, ses miksajı yapılırken hâlâ odada."),
+    seo: {
+      title: t("Creative, Film and AI Production Services", "Kreatif, Film ve Yapay Zekâ Prodüksiyon Hizmetleri"),
+      description: t("Creative strategy, advertising campaigns, AI filmmaking, film production, post-production and a content studio. Six disciplines under one roof in Istanbul.", "Yaratıcı strateji, reklam kampanyaları, yapay zekâ ile film, film prodüksiyonu, post prodüksiyon ve içerik stüdyosu. İstanbul’da tek çatı altında altı disiplin."),
+    },
   },
   lab: {
     title: t("What if?", "Ya olsaydı?"),
     subtitle: t("Curiosity is our favorite technology.", "En sevdiğimiz teknoloji: merak."),
     copy: t("Usually no client, no deadline, and we write the brief ourselves. The Lab is where we ask questions that would be thrown out of a meeting, then build the answer to see if it holds.", "Çoğu zaman müşteri yok, teslim tarihi yok, brief’i de kendimiz yazıyoruz. Lab, toplantıdan kovulacak soruları sorduğumuz ve tutup tutmayacağını görmek için cevabını inşa ettiğimiz yer."),
+    seo: {
+      title: t("AI Lab: What If? Experiments in AI Film", "AI Lab: Yapay Zekâ ile Film Deneyleri"),
+      description: t("Usually no client and no deadline. In our AI Lab we ask questions that would be thrown out of a meeting, then build the answer to see if it holds.", "Çoğu zaman müşteri de teslim tarihi de yok. AI Lab’de toplantıdan kovulacak soruları sorar, tutup tutmayacağını görmek için cevabını inşa ederiz."),
+    },
   },
   agencies: {
     title: t("Your secret\ncreative\ndepartment.", "Gizli\nkreatif\ndepartmanınız."),
@@ -80,6 +92,10 @@ export const pages = {
     ],
     formTitle: t("Let’s work\nbehind the scenes.", "Sahne arkasında\nçalışalım."),
     formCopy: t("Tell us what you’re missing. We’ll answer like colleagues, not like vendors.", "Neyin eksik olduğunu anlatın. Tedarikçi gibi değil, iş arkadaşı gibi cevap verelim."),
+    seo: {
+      title: t("Creative Production Partner for Agencies", "Ajanslar İçin Kreatif Prodüksiyon Ortağı"),
+      description: t("Your secret creative department: pitch visuals, storyboards, commercials and AI production under your agency’s name, with an NDA before the first call.", "Gizli kreatif departmanınız: konkur görselleri, storyboard, reklam filmi ve yapay zekâ prodüksiyonu. Sizin adınızla, ilk görüşmeden önce gizlilik sözleşmesiyle."),
+    },
   },
   studio: {
     title: t("We are\nthe Blinkers.", "Biz\nBlinkers’ız."),
@@ -103,18 +119,35 @@ export const pages = {
     btsTitle: t("Behind one frame.", "Tek karenin arkası."),
     btsCopy: t("An early frame from The Art of Desire at five moments of its life: a drawing, three stages of 3D and the final picture, finished with AI.", "The Art of Desire’ın ilk karelerinden birinin beş hâli: bir çizim, üç aşama 3D ve yapay zekâyla bitirilmiş son kare."),
     teamTitle: t("The people.", "Ekip."),
+    seo: {
+      title: t("The Studio: Independent and Based in Istanbul", "Stüdyo: Bağımsız ve İstanbul Merkezli"),
+      description: t("Blink is an independent creative agency and AI production studio based in Istanbul, working with brands and agencies worldwide.", "Blink, İstanbul merkezli bağımsız bir kreatif ajans ve yapay zekâ prodüksiyon stüdyosu. Dünyanın her yerinden markalar ve ajanslarla çalışıyoruz."),
+    },
   },
   insights: {
     title: t("Insights", "Yazılar"),
     copy: t("Notes on making advertising with new tools and old standards.", "Yeni araçlar ve eski standartlarla reklam yapmak üzerine notlar."),
+    seo: {
+      title: t("Insights: Notes on Advertising and AI Film", "Yazılar: Reklam ve Yapay Zekâ Üzerine Notlar"),
+      description: t("Notes on making advertising with new tools and old standards: what an AI commercial costs, how it is made and when to pick up a camera instead.", "Yeni araçlar ve eski standartlarla reklam yapmak üzerine notlar: Yapay zekâ ile reklam filmi neye mal olur, nasıl yapılır, ne zaman kamera gerekir?"),
+    },
   },
   start: {
     title: t("Start a project", "Projeyi başlatın"),
     copy: t("Five short questions. No sales deck at the end.", "Beş kısa soru. Sonunda satış sunumu yok."),
+    seo: {
+      title: t("Start a Project: Five Short Questions", "Projeyi Başlatın: Beş Kısa Soru"),
+      description: t("Tell us about your film, campaign or AI production in five short questions. No sales deck at the end, just a reply from our studio in Istanbul.", "Filminizi, kampanyanızı ya da yapay zekâ prodüksiyonunuzu beş kısa soruyla anlatın. Sonunda satış sunumu yok, İstanbul’daki stüdyomuzdan bir cevap var."),
+    },
   },
   contact: {
     title: t("Say something\nstrange.", "Bize tuhaf\nbir şey söyleyin."),
     copy: t("A half-formed idea is a perfectly good reason to write.", "Yarım kalmış bir fikir, yazmak için gayet iyi bir sebep."),
+    seo: {
+      title: t("Contact: Creative Agency in Maslak, Istanbul", "İletişim: Maslak, İstanbul’da Kreatif Ajans"),
+      /** The address and the phone number from the settings are added behind it. */
+      description: t("Write to us, call us or ask for a meeting.", "Bize yazın, arayın ya da toplantı isteyin."),
+    },
   },
   notFound: {
     title: t("You blinked.", "Gözünüzü kırptınız."),

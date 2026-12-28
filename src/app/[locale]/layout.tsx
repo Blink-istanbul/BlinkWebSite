@@ -14,7 +14,7 @@ import { routing } from "@/i18n/routing";
 import { fonts } from "@/lib/fonts";
 import { lidCss } from "@/lib/lids";
 import { path, siteUrl } from "@/lib/routes";
-import { getSettings } from "@/server/content";
+import { getSettings, otherSlugs } from "@/server/content";
 import { JsonLd, organization } from "@/lib/schema";
 
 export const revalidate = 3600;
@@ -36,7 +36,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
-  const [t, messages, settings] = await Promise.all([getTranslations({ locale }), getMessages({ locale }), getSettings()]);
+  const [t, messages, settings, slugs] = await Promise.all([getTranslations({ locale }), getMessages({ locale }), getSettings(), otherSlugs(locale)]);
   const draft = (await draftMode()).isEnabled;
   const { form, errors, start, needs, timeline, models, cta, error, contact } = messages as Record<string, object>;
   return (
@@ -49,9 +49,9 @@ export default async function LocaleLayout({ children, params }: { children: Rea
         <a href="#main" className="fixed left-4 top-3 z-[100] -translate-y-24 bg-orange px-5 py-3 font-medium text-obsidian focus:translate-y-0">{t("nav.skip")}</a>
         <NextIntlClientProvider messages={{ form, errors, start, needs, timeline, models, cta, error, contact }}>
           <MotionRoot>
-            <Header locale={locale} t={(messages as Record<string, Record<string, string>>).nav} email={settings.contact.email} social={settings.contact.social} />
+            <Header locale={locale} t={(messages as Record<string, Record<string, string>>).nav} email={settings.contact.email} social={settings.contact.social} slugs={slugs} />
             <main id="main" tabIndex={-1} className="outline-none">{children}</main>
-            <Footer locale={locale} />
+            <Footer locale={locale} slugs={slugs} />
             <ClientPanel locale={locale} t={(messages as Record<string, Record<string, string>>).panel} title={t("nav.clientPanel")} closeLabel={t("nav.close")} email={settings.contact.email} />
             <Consent t={(messages as Record<string, Record<string, string>>).consent} cookiesHref={path(locale, "/cookies")} cookiesLabel={t("footer.cookies")} />
           </MotionRoot>

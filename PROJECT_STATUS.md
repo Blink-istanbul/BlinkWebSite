@@ -13,10 +13,10 @@ Son güncelleme: 28 Aralık 2026
 | 3 | Özgün geçici görseller ve filmler (127 dosya) | Bitti |
 | 4 | Herkese açık site, İngilizce ve Türkçe | Bitti |
 | 5 | Formlar, e-posta ve talep kaydı | Bitti, gerçek e-posta denenmedi |
-| 6 | Müşteri paneli ve yönetim paneli | Bitti. İki gerçek müşterinin Drive klasörü bağlı ve 1.391 gerçek dosyayla denendi. Supabase denenmedi |
+| 6 | Müşteri paneli ve yönetim paneli | Bitti. İki gerçek müşterinin Drive klasörü bağlı ve 1.391 gerçek dosyayla denendi. Paneller gerçek Supabase’le henüz çalışmadı |
 | 7 | Test, hız ve erişilebilirlik | Bitti ([TEST_REPORT.md](TEST_REPORT.md)) |
 | 8 | Belgeler | Bitti |
-| 9 | Yayın | **Hazırlandı, site henüz yayında değil.** Araçlar bu bilgisayarda taklit hesaplarla denendi ([DEPLOYMENT.md](DEPLOYMENT.md)). Supabase projesi ve özel GitHub deposu açıldı; sırada sunucu var. Nerede kaldığınızı `npm run live` söyler |
+| 9 | Yayın | **Hazırlandı, site henüz yayında değil.** Araçlar bu bilgisayarda taklit hesaplarla denendi ([DEPLOYMENT.md](DEPLOYMENT.md)). Supabase kuruldu, içerik ve iki müşteri paneli orada. Özel GitHub deposu açıldı, kod henüz gönderilmedi. Sırada sunucu var. Nerede kaldığınızı `npm run live` söyler |
 
 ## Ne var
 
@@ -31,14 +31,15 @@ Son güncelleme: 28 Aralık 2026
 
 | Ne | Kimden |
 | --- | --- |
-| Supabase kurulumunda erişim anahtarını yazmak ve bir sunucu almak. Kalan her şeyi `npm run live` yapar, adımlar [DEPLOYMENT.md](DEPLOYMENT.md) içinde | Siz |
-| `blink-istanbul.com` alan adının yönetildiği yere giriş. `www` adresinde eski BLINK sitesi var, yeni site açılana kadar yerinde kalır. Paneller ondan bağımsız açılabilir | Siz |
+| Bir sunucu almak. Kalan her şeyi `npm run live` yapar, adımlar [DEPLOYMENT.md](DEPLOYMENT.md) içinde | Siz |
+| Cloudflare’e giriş, `blink-istanbul.com` alan adının kayıtları orada. `www` adresinde eski BLINK sitesi var, yeni site açılana kadar yerinde kalır. Paneller ondan bağımsız açılabilir | Siz |
 | Resend hesabı ve `blink-istanbul.com` alan adının orada doğrulanması. Bu yapılmadan site e-posta gönderemez | Siz |
 | Gizlilik, çerez ve koşullar metinlerinin incelenmesi. E-posta ve posta adresi yazıldı; ticaret unvanı, kayıtlı adres, vergi ve MERSİS numarası eksik | Siz ve hukukçu |
 | 12 markanın filmleri için yazılı yayın izni: marka, filmdeki kişiler (oyuncular, sporcu, çocuklar, sahibinden.com müşterileri) ve müzik. Önce Deichmann, Folkart, Tat ve Netflix: açılış filmi, showreel ve paylaşım görseli bu dört filmden kesildi | Siz ve markalar |
 
 ## Yayını durdurmayan ama bekleyenler
 
+- **Search Console** açıldı, Cloudflare’e tek bir TXT kaydı girilince doğrulanır. **Google İşletme Profili** henüz yok; bilgileri ve metinleri hazır, posta kodu, çalışma saatleri, gerçek fotoğraflar ve doğrulama sizden ([GOOGLE_SETUP.md](GOOGLE_SETUP.md))
 - Sosyal hesap adresleri (Instagram, LinkedIn, Vimeo, Behance). Boşken sitede görünmüyor
 - **Mandal Ajans’ın dosyaları.** Dört klasörü (Ankol, BizBize 2025, BizBize 2026, Gourmoji) 28 Aralık’ta boştu. Kadooglu Holding’in arşivi dolu: WorldFood klasöründe 1.391 dosya. Drive’a konan dosya Arşiv’de kendiliğinden görünür
 - **Mandal Ajans’ın logosu.** Yüklenene kadar panelinde adı yazıyor: Müşteriler → müşteri → Logo. Kadooglu Holding’in logosu 28 Aralık’ta yüklendi
@@ -83,7 +84,7 @@ Müşteri dosyalarının üçüncü taraf yapay zekâ araçlarına yüklenip yü
 
 ## Bilinen sınırlar
 
-- Yayın araçları gerçek bir sunucuda, gerçek Supabase ve Resend’le çalışmadı; bunlar taklitlerle denendi
+- Yayın araçları gerçek bir sunucuda ve gerçek Resend’le çalışmadı, bunlar taklitlerle denendi. Supabase kurulumu 28 Aralık 2026’da gerçek projede çalıştı ve sonucu denetlendi: 21 tablo, kayıtlar bu bilgisayardakiyle aynı, dışarıdan hiçbir tablo görünmüyor. Site o veritabanıyla henüz çalışmadı
 - Dış servislerden yalnızca Google Drive gerçek hesapla denendi: 1.391 dosyalık gerçek bir arşiv, film, fotoğraf ve klasör indirme. Gerçek bir PDF henüz denenmedi. 50 GB’lık bir klasör baştan sona indirilmedi; bu bilgisayarda ölçülen hızlarla (saniyede 3-10 MB) 1,5-5 saat sürer. Docker imajı denenmedi
 - Vercel’de panelden ve formdan yükleme sınırı 4 MB. Büyük klasörlerin indirilmesi de orada yarıda kesilir; bunun için kendi sunucunuz gerekir ([DEPLOYMENT.md](DEPLOYMENT.md))
 - Panelden şifreyle hesap açmak ve şifre yenilemek yerel girişle ve taklit bir Supabase’le denendi, gerçek Supabase’le denenmedi
@@ -95,6 +96,7 @@ Müşteri dosyalarının üçüncü taraf yapay zekâ araçlarına yüklenip yü
 
 ## Değişiklik kaydı
 
+- **28 Aralık 2026, gece geç:** Site arama motorları için elden geçirildi. Ana sayfa ve sekiz bölüm sayfası kendi başlığını ve açıklamasını aldı, hepsi panelden değişir. Stüdyo arama motorlarına adresi ve telefonuyla yerel bir işletme olarak tanıtılıyor; posta kodu, çalışma saatleri, harita bağlantısı ve konum için Ayarlar → İletişim’de yer açıldı. Site haritası 112 adresin gerçek tarihini, 422 görseli ve 64 filmi içeriyor. Dil düğmesi doğrudan karşılığına gidiyor, hizmet ve uzmanlık sayfaları birbirine bağlandı. Search Console açıldı ([GOOGLE_SETUP.md](GOOGLE_SETUP.md)), önce ve sonra sayıları [SEO_STRATEGY.md](SEO_STRATEGY.md#denetim) içinde. Yayın aracı artık Cloudflare’i de tanıyor. Bu sürüm bu bilgisayarda; canlı veritabanındaki ana sayfa başlığı ilk yayında değişecek.
 - **28 Aralık 2026, gece:** Kurulum aracı artık elle açılmış bir Supabase projesini de kullanıyor (“Blink”, İrlanda). Önce içine yalnızca bakıyor, boş değilse dokunmadan duruyor, boşsa ne yapacağını yazıp onay bekliyor. Supabase’in veri arayüzünü kapatıyor ve sonunda dışarıdan bakıp hiçbir tablonun görünmediğini denetliyor. Kod için özel bir GitHub deposu hazırlandı; müşteri kayıtları, giriş bilgileri, anahtarlar ve özgün filmler depoya girmiyor.
 - **28 Aralık 2026, gece:** `www` adresindekinin eski BLINK sitesi olduğu netleşti. Alan adını bağlayan adım artık oradaki kayıtlara bakıyor: e-posta ana adrese bağlıysa çevirmeden önce ne yapılacağını söylüyor, eski sitenin kayıtlarını geri dönüş için saklıyor, sertifikaya izin vermeyen bir kayıt varsa baştan duruyor.
 - **28 Aralık 2026, akşam:** Yayının araçları hazırlandı: `npm run live`. Supabase projesini kurar, içeriği ve iki müşteri panelini taşır, sunucuyu hazırlar, siteyi gönderir, alan adını ve e-postayı bağlar. Önce yalnızca paneller açılabilir; ana site o sırada şifreli ya da eski yerinde kalır. Her gece yedek alınır, yedek geri yüklenerek denenir ve sonucu Yönetim → Genel bakış’ta yazar. Yeni sürüm yanıt vermezse önceki kendiliğinden döner. Kendi adresleri olan panellerin e-postaları oraya bağlantı verir. Yönetimdeki üç tarih, sunucunun saatine değil İstanbul’a göre hesaplanıyor. Hiçbir hesap açılmadı, hiçbir şey satın alınmadı ve yayınlanmadı.

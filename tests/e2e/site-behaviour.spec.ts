@@ -142,11 +142,18 @@ test("address, phone and email: the same on the contact and studio pages, in the
         for (const x of addressLines(c, l)) await expect(part.getByText(x, { exact: true }).first()).toBeVisible(quick);
         await expect(part.locator(`a[href="${telHref(c.phone)}"]`).first()).toHaveText(c.phone, quick); await expect(part.locator(`a[href="mailto:${c.email}"]`).first()).toBeVisible(quick);
       }
-      const org = await page.evaluate(() => [...document.querySelectorAll('script[type="application/ld+json"]')].map((e) => JSON.parse(e.textContent!)).find((x) => x["@type"] === "Organization"));
-      expect(org).toMatchObject({ email: c.email, telephone: c.phone, address: { "@type": "PostalAddress", streetAddress: c.street, addressLocality: c.district, addressCountry: "TR" } });
+      const org = await page.evaluate(() => [...document.querySelectorAll('script[type="application/ld+json"]')].map((e) => JSON.parse(e.textContent!)).find((x) => [x["@type"]].flat().includes("Organization")));
+      expect(org).toMatchObject({ "@type": ["Organization", "LocalBusiness"], email: c.email, telephone: c.phone, address: { "@type": "PostalAddress", streetAddress: c.street, addressLocality: c.district, addressCountry: "TR" } });
     }
     for (const url of ["/privacy", "/tr/gizlilik", "/cookies", "/tr/cerezler", "/terms", "/tr/kosullar"]) { await page.goto(url); await expect(page.locator(`main a[href="mailto:${c.email}"]`).first()).toBeVisible({ timeout: 1500 }); expect(await page.locator("main").innerText()).not.toMatch(/\{(email|address)\}/); }
   }).toPass({ timeout: 80_000 });
+});
+test("search engines get the name of the site, the studio on the map, and every film with its date", async ({ request, baseURL }) => {
+  type Data = Record<string, unknown> & { "@type": string | string[] };
+  const read = async (u: string) => { const html = await (await request.get(u)).text(), all = [...html.matchAll(/<script type="application\/ld\+json">([^]*?)<\/script>/g)].map((m) => JSON.parse(m[1]) as Data); expect(JSON.stringify(all), u).not.toMatch(/undefined|NaN|null/); return { html, of: (t: string) => all.filter((x) => [x["@type"]].flat().includes(t)) }; };
+  for (const u of ["/", "/tr"]) { const x = await read(u); expect(x.of("WebSite")).toMatchObject([{ name: "BLINK", url: `${baseURL}/` }]); expect(x.of("VideoObject")).toMatchObject([{ name: "BLINK Showreel", uploadDate: expect.stringMatching(/^20\d\d-/) }]); }
+  for (const u of ["/contact", "/tr/iletisim"]) { const x = await read(u); expect(x.of("ContactPage")).toHaveLength(1); expect(x.html).toContain('href="https://www.google.com/maps/search/?api=1&amp;query=Maslak'); expect(x.html.replace(/<script[^]*?<\/script>/g, "")).not.toMatch(/Opening hours|Çalışma saatleri/); }
+  for (const [u, n] of [["/work/deichmann", 1], ["/tr/isler/deichmann", 1], ["/ai-lab/gravity-disappeared", 1], ["/ai-lab/perfume-built-a-city", 0]] as const) { const v = (await read(u)).of("VideoObject"); expect(v, u).toHaveLength(n); for (const x of v) expect(x).toMatchObject({ uploadDate: expect.stringMatching(/^20\d\d-\d\d-\d\dT/), duration: expect.stringMatching(/^PT\d+S$/), contentUrl: expect.stringMatching(/^http.*\.mp4/) }); }
 });
 test("“Let’s Meet” writes to the studio with a ready subject, no form: in the header and in the phone menu", async ({ browser }) => {
   for (const [url, label, subject] of [["/", "Let’s Meet", "Strangely, we’ve never met"], ["/tr", "Tanışalım", "İşin tuhafı, hâlâ tanışmıyoruz"]] as const) for (const phone of [false, true]) {

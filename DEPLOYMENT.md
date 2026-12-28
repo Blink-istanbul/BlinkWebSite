@@ -79,14 +79,19 @@ Hangi DNS kayıtlarını ekleyeceğinizi yazar ve onlar yerleşmeden hiçbir şe
 
 **Önce yalnızca paneller açılabilir**, ana adresteki site o sırada yerinde kalır. `www` ve kök çevrildikten sonra aynı komutu yeniden çalıştırın. Yeni site ilk başta şifrelidir: kullanıcı adı `blink`, şifre `.data/live/on-izleme-sifresi.txt` dosyasında. Paneller bu şifreyi sormaz, kendi girişleri var.
 
-Alan adınızdaki **MX, TXT ve diğer kayıtlara dokunmayın**, `hello@blink-istanbul.com` kutusu onlarla çalışıyor. Kayıtların nerede yönetildiğini bilmiyorsanız araç alan adının ad sunucularını da yazar, firma çoğu zaman oradan anlaşılır.
+Alan adınızdaki **MX, TXT ve diğer kayıtlara dokunmayın**, `hello@blink-istanbul.com` kutusu onlarla çalışıyor.
+
+**Kayıtlar Cloudflare’de** (28 Aralık 2026’da Google Search Console öyle gösterdi). Orada iki şey önemli:
+
+- Bir şeyi değiştirmeden önce **DNS** → **Records** → *Import and Export* → *Export* ile bütün kayıtları bir dosyaya indirin ve `.data/live` klasörüne koyun. Eski siteye dönmek gerekirse adresler o dosyada.
+- Yukarıdaki dört kayıtta **Proxy status** “DNS only” olsun, bulut gri görünsün. Turuncu bulutta adres bu sunucuyu değil Cloudflare’i gösterir, araç da bağlamadan durur. Ücretsiz pakette 100 MB’tan büyük dosya yüklenemez.
 
 #### Eski siteden geçiş
 
 `www` ve kök adreste eski BLINK sitesi duruyor. Paneller ona dokunmaz. Ana adresi çevirmeden önce:
 
 - **E-posta:** Kutu çoğu zaman eski siteyle aynı yerdedir. MX kaydı ana adresi gösteriyorsa ana adres çevrilince e-posta gelmez olur, çünkü yeni sunucuda posta kutusu yok. `domain` komutu buna her seferinde bakar ve ne yapılacağını `.data/live/dns-eski-site.md` dosyasına yazar.
-- **Geri dönüş:** Aynı dosyada eski sitenin kayıtları durur. İkisini geri yazmak eski siteyi geri getirir.
+- **Geri dönüş:** Aynı dosyada eski sitenin kayıtları durur. İkisini geri yazmak eski siteyi geri getirir. Kayıtlar turuncu bulutluysa dosyada eski sitenin gerçek adresi yazmaz; o zaman Cloudflare’den indirdiğiniz dosya gerekir.
 - **Eski paket:** Yeni site açıldıktan sonra da hemen iptal etmeyin. Posta kutusu ya da alan adının kayıtları orada olabilir.
 - **Eski bağlantılar:** Google’daki ve başka sitelerdeki adresler boşa düşmesin diye eski sayfalar yenilerine yönlendirilir (`next.config.ts` içindeki `redirects`). Eski sitenin adres listesi henüz çıkarılmadı.
 
@@ -131,7 +136,8 @@ Yönetim → Genel bakış sayfasındaki liste canlı durumu gösterir. Elle bak
 - [ ] Sosyal hesaplar girildi (adres, telefon ve e-posta hazır) ve `hello@blink-istanbul.com` kutusuna gelen e-posta okunabiliyor
 - [ ] Gizlilik, çerez ve koşullar metinleri bir hukukçudan geçti, Ayarlar’da onaylandı
 - [ ] Geçici görseller değiştirildi ya da bilerek bırakıldı
-- [ ] Eski sitenin sayfa adresleri çıkarıldı ve yeni sayfalara yönlendirildi
+- [ ] Search Console ve Google İşletme Profili açıldı, bilgileri Ayarlar → İletişim ile aynı ([GOOGLE_SETUP.md](GOOGLE_SETUP.md))
+- [ ] Eski sitenin sayfa adresleri çıkarıldı ve yeni sayfalara yönlendirildi. Google’ın bildiği adresler Search Console’daki **Sayfalar** raporunda
 - [ ] `.data/live/dns-eski-site.md` okundu, e-posta ana adresten bağımsız
 - [ ] Yazılardaki doğrulanacak bilgiler kontrol edildi
 - [ ] Telefonunuzdan bir deneme talebi gönderildi: panelde göründü, iki e-posta da geldi

@@ -9,9 +9,11 @@ import { TLink } from "@/components/ui/TLink";
 import { Paras } from "@/components/ui/Type";
 import { WatchFilm } from "@/components/work/WatchFilm";
 import { filmText } from "@/components/work/film-text";
+import { labFilm } from "@/lib/films";
 import { path } from "@/lib/routes";
+import { JsonLd, video } from "@/lib/schema";
 import { loc, pageMeta, type LP } from "@/lib/seo";
-import { bySlug, getCollection, mediaFor, sendOn, slugParams } from "@/server/content";
+import { bySlug, getCollection, getDates, mediaFor, sendOn, slugParams } from "@/server/content";
 import { COVER } from "@/lib/cover";
 
 type P = LP<{ slug: string }>;
@@ -23,9 +25,9 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
 
 export default async function ExperimentPage({ params }: P) {
   const { slug, locale: l } = await params, locale = loc(l); setRequestLocale(locale);
-  const [t, tp, tw, all, media] = await Promise.all([getTranslations({ locale, namespace: "lab" }), getTranslations({ locale, namespace: "player" }), getTranslations({ locale, namespace: "work" }), getCollection("lab"), mediaFor(locale)]);
+  const [t, tp, tw, all, media, when] = await Promise.all([getTranslations({ locale, namespace: "lab" }), getTranslations({ locale, namespace: "player" }), getTranslations({ locale, namespace: "work" }), getCollection("lab"), mediaFor(locale), getDates()]);
   const x = bySlug(all, slug, locale) ?? sendOn(all, slug, locale, "/ai-lab/[slug]");
-  const hero = media(x.hero.asset), related = pickBySlug(all, x.related), i = all.indexOf(x), [first, ...rest] = x.gallery;
+  const hero = media(x.hero.asset), related = pickBySlug(all, x.related), i = all.indexOf(x), [first, ...rest] = x.gallery, main = labFilm(x, locale, media, when.of("lab", x.slug.en)?.added);
   return (
     <article data-tone="dark">
       <header className="relative h-[118svh] min-h-[40rem]">
@@ -58,6 +60,7 @@ export default async function ExperimentPage({ params }: P) {
       )}
       <CtaBand locale={locale} title={t("ctaTitle")} id={`lab-${x.slug.en}`} />
       <Crumbs locale={locale} items={[{ name: "AI Lab", url: path(locale, "/ai-lab") }, { name: x.name[locale], url: path(locale, "/ai-lab/[slug]", x.slug[locale]) }]} />
+      {main && <JsonLd data={video(main)} />}
     </article>
   );
 }

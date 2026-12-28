@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 import type { Locale } from "@/content/types";
 import { getSettings } from "@/server/content";
 import { addressLines, telHref } from "@/lib/contact";
-import { path } from "@/lib/routes";
+import { path, type Slugs } from "@/lib/routes";
 import { Logo } from "@/components/ui/Logo";
 import { TLink } from "@/components/ui/TLink";
 import { FooterTools } from "./FooterTools";
@@ -12,7 +12,7 @@ import { PanelButton } from "./PanelButton";
 
 export const SOCIAL: Record<string, string> = { instagram: "Instagram", linkedin: "LinkedIn", vimeo: "Vimeo", behance: "Behance" };
 
-export async function Footer({ locale }: { locale: Locale }) {
+export async function Footer({ locale, slugs }: { locale: Locale; slugs: Slugs }) {
   const [t, { contact }] = await Promise.all([getTranslations({ locale }), getSettings()]);
   const site = [["work", "/work"], ["capabilities", "/capabilities"], ["lab", "/ai-lab"], ["studio", "/studio"], ["agencies", "/for-agencies"], ["insights", "/insights"], ["contact", "/contact"]] as const;
   return (
@@ -32,7 +32,7 @@ export async function Footer({ locale }: { locale: Locale }) {
         <p className="mr-auto inline-flex items-center">{t("footer.rights", { year: String(new Date().getFullYear()) })}</p>
         {(["privacy", "cookies", "terms"] as const).map((k) => <TLink key={k} href={path(locale, `/${k}`)} className="ln ln-in">{t(`footer.${k}`)}</TLink>)}
         <FooterTools cookies={t("consent.settings")} pause={t("nav.pauseMotion")} play={t("nav.playMotion")} />
-        <LangSwitch locale={locale} label={t("nav.switchTo")} />
+        <LangSwitch locale={locale} label={t("nav.switchTo")} slugs={slugs} />
       </div>
     </footer>
   );

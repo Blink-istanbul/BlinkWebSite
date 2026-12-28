@@ -67,6 +67,7 @@ export const slug = (s: string) => s.toLocaleLowerCase("tr").replace(/ı/g, "i")
 const isL = (v: unknown): v is { en: unknown; tr: unknown } => Boolean(v && typeof v === "object" && !Array.isArray(v) && Object.keys(v).length === 2 && "en" in v && "tr" in v);
 const words = (k: string) => { const s = k.replace(/([A-Z0-9])/g, " $1").toLowerCase(); return s[0].toUpperCase() + s.slice(1); };
 export function infer(k: string, v: unknown): F {
+  if (k === "seo") return seo;
   const label: T2 = [words(k), words(k)];
   if (isL(v)) return Array.isArray(v.en) ? { k, t: "lines", label } : { k, l: true, label, t: /\n/.test(String(v.en)) || String(v.en).length > 80 ? "area" : "text" };
   if (Array.isArray(v)) return { k, t: "list", label, of: Object.entries(v[0] as object).map(([a, b]) => infer(a, b)) };

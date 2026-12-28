@@ -107,7 +107,7 @@ Yalnızca kimliğini girdiğiniz servisler yüklenir, o da **ziyaretçi izin ver
 | `NEXT_PUBLIC_GA4_ID` | Google Analytics 4 | Analitik |
 | `NEXT_PUBLIC_META_PIXEL_ID` | Meta Pixel | Pazarlama |
 | `NEXT_PUBLIC_LINKEDIN_PARTNER_ID`, `NEXT_PUBLIC_LINKEDIN_CONVERSION_ID` | LinkedIn | Pazarlama |
-| `GOOGLE_SITE_VERIFICATION` | Search Console doğrulaması | Gerekmez |
+| `GOOGLE_SITE_VERIFICATION` | Search Console doğrulaması. DNS ile doğrulayınca boş kalır ([adımlar](GOOGLE_SETUP.md#1-search-console)) | Gerekmez |
 
 GTM kullanıyorsanız GA4’ü GTM içinden kurun ve `NEXT_PUBLIC_GA4_ID` alanını boş bırakın, yoksa her şey iki kez sayılır.
 

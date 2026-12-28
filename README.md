@@ -102,6 +102,7 @@ Neyin nasıl test edildiği [TEST_REPORT.md](TEST_REPORT.md) dosyasında.
 | Yayına almak, alan adı bağlamak | [DEPLOYMENT.md](DEPLOYMENT.md) |
 | Google Drive, e-posta, toplantı takvimi, analitik | [INTEGRATIONS.md](INTEGRATIONS.md) |
 | Arama motorları | [SEO_STRATEGY.md](SEO_STRATEGY.md) |
+| Search Console ve Google İşletme Profili açmak | [GOOGLE_SETUP.md](GOOGLE_SETUP.md) |
 | Ne bitti, ne eksik | [PROJECT_STATUS.md](PROJECT_STATUS.md) |
 | Kodun yapısı ve güvenlik | [ARCHITECTURE.md](ARCHITECTURE.md) |
 | Renk, yazı, hareket kuralları | [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) |

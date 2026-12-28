@@ -12,10 +12,11 @@ import { Arrow } from "@/components/ui/icons";
 import { Frame } from "@/components/ui/Frame";
 import { TLink } from "@/components/ui/TLink";
 import { Headline } from "@/components/ui/Type";
+import { reelFilm } from "@/lib/films";
 import { path } from "@/lib/routes";
-import { JsonLd, video } from "@/lib/schema";
+import { JsonLd, video, website } from "@/lib/schema";
 import { loc, pageMeta, type LP } from "@/lib/seo";
-import { getCollection, getPages, getSettings, mediaFor, mediaIds } from "@/server/content";
+import { getCollection, getDates, getPages, getSettings, mediaFor, mediaIds } from "@/server/content";
 
 export async function generateMetadata({ params }: LP): Promise<Metadata> {
   const locale = loc((await params).locale), { seo } = await getSettings();
@@ -24,9 +25,9 @@ export async function generateMetadata({ params }: LP): Promise<Metadata> {
 
 export default async function Home({ params }: LP) {
   const locale = loc((await params).locale); setRequestLocale(locale);
-  const [t, { home, process }, settings, projects, services, lab, logos, media, has] = await Promise.all([
-    getTranslations({ locale }), getPages(), getSettings(), getCollection("projects"), getCollection("services"), getCollection("lab"), getCollection("logos"), mediaFor(locale), mediaIds()]);
-  const loop = media(settings.showreel.loop), film = media(settings.showreel.full), tr = locale === "tr";
+  const [t, { home, process }, settings, projects, services, lab, logos, media, has, when] = await Promise.all([
+    getTranslations({ locale }), getPages(), getSettings(), getCollection("projects"), getCollection("services"), getCollection("lab"), getCollection("logos"), mediaFor(locale), mediaIds(), getDates()]);
+  const loop = media(settings.showreel.loop), film = media(settings.showreel.full), reel = reelFilm(film, when.of("settings", "showreel")?.changed), tr = locale === "tr";
   const featured = projects.filter((p) => p.featured).sort((a, b) => a.featured! - b.featured!);
   const approved = logos.filter((l) => l.approved);
   // This page only shows the work selected for it, so a service gets the picture of its first selected project.
@@ -148,7 +149,8 @@ export default async function Home({ params }: LP) {
         </div>
       </section>
 
-      {film.video && <JsonLd data={video({ name: "BLINK Showreel", description: film.alt, thumb: film.src, url: film.video.hd, seconds: film.duration, date: "2026-12-27" })} />}
+      <JsonLd data={website()} />
+      {reel && <JsonLd data={video(reel)} />}
     </>
   );
 }

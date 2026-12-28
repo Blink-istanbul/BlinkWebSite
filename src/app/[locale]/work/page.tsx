@@ -10,7 +10,7 @@ import { getCollection, getPages, mediaFor, mediaIds } from "@/server/content";
 
 export async function generateMetadata({ params }: LP): Promise<Metadata> {
   const locale = loc((await params).locale), { work } = await getPages();
-  return pageMeta({ locale, route: "/work", title: work.title[locale], description: work.copy[locale] });
+  return pageMeta({ locale, route: "/work", title: work.seo.title[locale], description: work.seo.description[locale] });
 }
 
 const CATS = ["campaigns", "ai-commercials", "film", "photography", "cgi-vfx", "social", "experimental"] as const;

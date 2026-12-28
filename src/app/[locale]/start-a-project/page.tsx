@@ -9,7 +9,7 @@ import { MAX_FILES, maxUploadBytes } from "@/server/storage";
 
 export async function generateMetadata({ params }: LP): Promise<Metadata> {
   const locale = loc((await params).locale), { start } = await getPages();
-  return pageMeta({ locale, route: "/start-a-project", title: start.title[locale], description: start.copy[locale] });
+  return pageMeta({ locale, route: "/start-a-project", title: start.seo.title[locale], description: start.seo.description[locale] });
 }
 export default async function StartPage({ params }: LP) {
   const locale = loc((await params).locale); setRequestLocale(locale);

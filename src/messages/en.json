@@ -170,6 +170,7 @@
     "draft": "Editorial draft",
     "draftNote": "This article is an editorial draft. Facts are being checked before final publication.",
     "more": "Keep reading",
+    "all": "All insights",
     "contents": "In this article"
   },
   "legal": {
@@ -181,6 +182,9 @@
     "email": "Email",
     "phone": "Phone",
     "studio": "Studio",
+    "map": "Open in Maps",
+    "hours": "Opening hours",
+    "weekdays": "Monday–Friday, {opens}–{closes}",
     "social": "Elsewhere",
     "writeTitle": "Write to us",
     "meetTitle": "Book a meeting",

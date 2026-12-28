@@ -9,9 +9,14 @@ export const defaultSettings = {
     /** Street line and district are the same in both languages. Without a street the site shows only the city. */
     street: "Maslak Mah. Ahi Evran Cad. No: 5/263",
     district: "Sarıyer",
+    postal: "",
     city: t("Istanbul, Türkiye", "İstanbul"),
     /** Public booking link. When set, the meeting section shows the calendar instead of the request form. */
     calendly: "",
+    /** The same values as in the Google Business Profile. What is empty stays out of the page and out of the data for search engines. */
+    opens: "", closes: "", // Monday to Friday, "09:30"
+    map: "", // the profile on Google Maps. Until then the contact page links to a search for the address
+    geo: "", // latitude and longitude, copied from Google Maps
     social: { instagram: "", linkedin: "", vimeo: "", behance: "" }, // hidden on the site until the real profile addresses are entered in the panel
   },
   showreel: { loop: "showreel-loop", full: "showreel" },
@@ -26,7 +31,7 @@ export const defaultSettings = {
     ],
   },
   seo: {
-    title: t("BLINK | Independent Creative Agency & AI Production Studio", "BLINK | Bağımsız Kreatif Ajans ve Yapay Zekâ Prodüksiyon Stüdyosu"),
+    title: t("BLINK | Creative Agency & AI Production Studio in Istanbul", "BLINK | Kreatif Ajans ve Yapay Zekâ Prodüksiyonu, İstanbul"),
     description: t("An independent creative agency and AI production studio in Istanbul. Ideas, campaigns and films for brands and agencies worldwide.", "İstanbul merkezli bağımsız kreatif ajans ve yapay zekâ prodüksiyon stüdyosu. Dünyanın her yerinden markalar ve ajanslar için fikir, kampanya ve film."),
   },
   /** Turning demo off hides every concept project, experiment and draft article that was seeded for launch. */

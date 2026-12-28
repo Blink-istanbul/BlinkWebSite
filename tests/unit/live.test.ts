@@ -96,6 +96,21 @@ describe("the domain while another site still lives there", () => {
     expect((await look({ ...mx(`a.${d}`), [`resolveCname a.${d}`]: [`b.${d}`], [`resolveCname b.${d}`]: [`a.${d}`] })).mail).toBe("apart");
     expect((await look({ [`resolveMx ${d}`]: [{ priority: 0, exchange: "" }] })).mail).toBe("apart");
   });
+  it("does not take the addresses of Cloudflare for those of the old site or its mailbox", async () => {
+    const cloud = { [`resolveNs ${d}`]: ["ada.ns.cloudflare.com", "bob.ns.cloudflare.com"], [`resolve4 ${d}`]: ["104.21.5.6", "172.67.8.9"], [`resolve6 ${d}`]: ["2606:4700:3030::6815:506"], [`resolve4 www.${d}`]: ["104.21.5.6"] };
+    for (const [ip, is] of [["104.21.5.6", true], ["172.67.8.9", true], ["2606:4700:3030::6815:506", true], [old, false], ["172.32.0.1", false], ["2001:db8::7", false]] as const) expect(call(names.clouded, ip), ip).toBe(is);
+    const z = await look({ ...cloud, ...mx("aspmx.l.google.com") }), t = call(names.oldSite, d, z, "1 Ocak 2027") as string;
+    expect(z.mail).toBe("apart"); expect(call(names.oldAddress, z)).toBeNull(); expect(t).toContain("| www | A | 104.21.5.6 (Cloudflare’in adresi) |"); expect(t).toMatch(/gerçek adresi yukarıda yazmıyor.*Import and Export.*indirdiğiniz dosyadaki `www` ve `@`/s); expect(t).not.toContain("Yukarıdaki kayıtları geri yazın");
+    expect(call(names.cloudNote, z)).toContain("DNS only"); expect(call(names.cloudNote, await look(mx("aspmx.l.google.com")))).toBe("");
+    const plain = await look(mx(d)); expect(call(names.oldAddress, plain)).toBe(old); expect(call(names.oldSite, d, plain, "1 Ocak 2027")).not.toContain("Cloudflare");
+    // Mail that hangs on a clouded main address, seen by its own record: the steps must not name an address of Cloudflare.
+    const n = note(await look({ ...cloud, ...mx(d) })); expect(n).toContain("eski sitenin IP adresi"); expect(n).not.toMatch(/104\.21|172\.67/);
+  });
+  it("says so when Cloudflare hides which record the mail follows", async () => {
+    const mask = `_dc-mx.a1b2c3d4e5f6.${d}`, z = await look({ [`resolve4 ${d}`]: ["104.21.5.6"], ...mx(mask), [`resolve4 ${mask}`]: [old] }), before = note(z);
+    expect(z).toMatchObject({ mail: "hidden", box: old }); expect(before).toMatch(/^E-postanızın.*MX satırına bakın.*A kaydı 203\.0\.113\.7.*Başka bir ad yazıyorsa/s); expect(before).not.toContain("DİKKAT");
+    const after = await look({ [`resolve4 ${d}`]: ["192.0.2.10"], ...mx(mask), [`resolve4 ${mask}`]: ["192.0.2.10"] }); expect(note(after, { moved: true, was: old })).toMatch(/^DİKKAT.*A kaydı 203\.0\.113\.7/s); expect(note(after, { moved: true, was: null })).not.toContain("192.0.2.10");
+  });
   it("knows when a domain does not let us have a certificate", async () => {
     const caa = (...issue: string[]) => ({ [`resolveCaa ${d}`]: [...issue.map((i) => ({ critical: 0, issue: i })), { critical: 0, iodef: "mailto:a@example.com" }] });
     expect((await look(caa("digicert.com"))).locked).toEqual(["digicert.com"]); expect((await look(caa(";"))).locked).toEqual([]);

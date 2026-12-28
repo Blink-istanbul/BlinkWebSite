@@ -16,7 +16,7 @@ export default async function Entry({ params }: { params: Promise<{ collection: 
   if (fresh ? def.single || name === "services" : row?.collection !== collection) notFound();
   const [fields, media, pages] = await Promise.all([fieldsFor(name, row?.key ?? ""), listMedia(s), name === "pages" ? getPages() : null]);
   const data = (pages && row ? (pages as unknown as Record<string, Data>)[row.key] : row?.data) ?? blank(fields), slug = data.slug as L | undefined;
-  const preview = def.route && slug ? `/api/admin/preview?to=${encodeURIComponent(`${def.route.replace("[slug]", slug.en)}`)}` : name === "pages" ? `/api/admin/preview?to=${encodeURIComponent({ home: "/", agencies: "/for-agencies", studio: "/studio", lab: "/ai-lab", work: "/work", services: "/capabilities", start: "/start-a-project", contact: "/contact", insights: "/insights" }[row!.key] ?? "/")}` : null;
+  const preview = def.route && slug ? `/api/admin/preview?to=${encodeURIComponent(`${def.route.replace("[slug]", slug.en)}`)}` : name === "pages" ? `/api/admin/preview?to=${encodeURIComponent({ home: "/", agencies: "/for-agencies", studio: "/studio", lab: "/ai-lab", work: "/work", capabilities: "/capabilities", start: "/start-a-project", contact: "/contact", insights: "/insights" }[row!.key] ?? "/")}` : null;
   return (
     <>
       <Link href={`/admin/content/${collection}`} className="inline-flex min-h-11 items-center"><span className="ln ln-in">{def.name[s.locale === "tr" ? 1 : 0]}</span></Link>

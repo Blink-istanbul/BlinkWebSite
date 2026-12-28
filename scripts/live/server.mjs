@@ -6,7 +6,7 @@ import { ROOT } from "../lib-db.mjs";
 import { Stop, ask, file, read, run, setState, sleep, state, today, write, yes } from "./common.mjs";
 import { newPassword } from "./move.mjs";
 import { describe, tryOut } from "./restore.mjs";
-import { mailNote, oldSite, zone } from "./zone.mjs";
+import { cloudNote, clouded, mailNote, oldAddress, oldSite, zone } from "./zone.mjs";
 
 /** Stand-ins for a rehearsal without a server: another program instead of ssh, another folder instead of "/". */
 const SSH = process.env.BLINK_SSH ?? "ssh"; export const AT = process.env.BLINK_SERVER_ROOT ?? "";
@@ -48,7 +48,7 @@ const door = (what, input) => on(`bash ${AT}/root/blink-deploy/domain.sh ${what}
 /** Which of the names already lead to the server. An old IPv6 address would lead some visitors, and the certificate, somewhere else. */
 async function look(names, ip) {
   if (process.env.BLINK_NAMES) return names.map((name) => ({ name, ok: process.env.BLINK_NAMES.split(",").includes(name), now: "başka bir adres" }));
-  return Promise.all(names.map(async (name) => { const [a, six] = await Promise.all([resolve4(name).catch(() => []), resolve6(name).catch(() => [])]); return { name, ok: a.length === 1 && a[0] === ip && !six.length, now: [...a, ...six].join(", ") || "kayıt yok" }; }));
+  return Promise.all(names.map(async (name) => { const [a, six] = await Promise.all([resolve4(name).catch(() => []), resolve6(name).catch(() => [])]); return { name, ok: a.length === 1 && a[0] === ip && !six.length, now: [...a, ...six].join(", ") + ([...a, ...six].some(clouded) ? " (Cloudflare, bulut turuncu)" : "") || "kayıt yok" }; }));
 }
 const day = () => new Intl.DateTimeFormat("tr-TR", { dateStyle: "long", timeZone: "Europe/Istanbul" }).format(new Date());
 const table = (list, d, ip) => list.filter((x) => !x.ok).map((x) => `  A   ${(x.name === d ? "@ (kök)" : x.name.slice(0, -d.length - 1)).padEnd(9)} ${ip.padEnd(16)} şu anda: ${x.now}`).join("\n");
@@ -56,16 +56,16 @@ const table = (list, d, ip) => list.filter((x) => !x.ok).map((x) => `  A   ${(x.
 export async function connectDomain() {
   const d = state().domain, ip = state().server?.host; if (!ip) throw new Stop("Önce sunucuyu hazırlayın: npm run live -- server");
   const panels = await look([`client.${d}`, `admin.${d}`], ip), site = await look([`www.${d}`, d], ip), all = site.every((x) => x.ok), z = await zone(d);
-  if (panels.some((x) => !x.ok)) throw new Stop(`Panellerin adresleri henüz bu sunucuyu göstermiyor. Alan adınızı yönettiğiniz yerde${z.ns.length ? ` (ad sunucuları: ${z.ns.join(", ")})` : ""} şu kayıtları ekleyin:\n\n${table(panels, d, ip)}\n\nBaşka hiçbir kayda dokunmayın, e-postanız onlarla çalışıyor. Ekledikten sonra yarım saat bekleyip aynı komutu yeniden çalıştırın.`);
+  if (panels.some((x) => !x.ok)) throw new Stop(`Panellerin adresleri henüz bu sunucuyu göstermiyor. Alan adınızı yönettiğiniz yerde${z.ns.length ? ` (ad sunucuları: ${z.ns.join(", ")})` : ""} şu kayıtları ekleyin:\n\n${table(panels, d, ip)}${cloudNote(z)}\n\nBaşka hiçbir kayda dokunmayın, e-postanız onlarla çalışıyor. Ekledikten sonra yarım saat bekleyip aynı komutu yeniden çalıştırın.`);
   if (z.locked) throw new Stop(`Alan adınızdaki bir CAA kaydı, güvenlik sertifikasını yalnızca belirli firmaların vermesine izin veriyor (${z.locked.join(", ") || "hiçbiri"}). Yanına şunu ekleyin, yarım saat bekleyin ve aynı komutu yeniden çalıştırın:\n\n  CAA   @   0 issue "letsencrypt.org"`);
   if (!all) {
-    write("dns-eski-site.md", oldSite(d, z, day())); setState({ old: z.old.root.find(([kind]) => kind === "A")?.[1] ?? null });
+    write("dns-eski-site.md", oldSite(d, z, day())); setState({ old: z.box ?? oldAddress(z) });
     console.log(`Panellerin adresleri hazır. Ana adresler başka bir yeri gösteriyor:\n\n${table(site, d, ip)}\n`);
-    if (!(await yes("Orada ne varsa yerinde kalsın, şimdilik yalnızca paneller bağlansın mı?"))) throw new Stop(`O hâlde önce yukarıdaki kayıtları bu sunucuya çevirin. Oradaki site o anda bu siteyle yer değiştirir.\n\n${mailNote(d, z)}`);
+    if (!(await yes("Orada ne varsa yerinde kalsın, şimdilik yalnızca paneller bağlansın mı?"))) throw new Stop(`O hâlde önce yukarıdaki kayıtları bu sunucuya çevirin. Oradaki site o anda bu siteyle yer değiştirir.${cloudNote(z)}\n\n${mailNote(d, z)}`);
   }
   await door(`connect ${d}${all ? "" : " panels"}`, gatePassword()); setState({ connected: new Date().toISOString(), www: all, open: null });
   console.log(`✓ Bağlandı. İlk açılışta sertifikaların alınması bir dakika sürebilir.\n  Müşteri paneli: https://client.${d}\n  Yönetim paneli: https://admin.${d}${all ? `\n  Site: https://www.${d}, şimdilik şifreli. Kullanıcı adı blink, şifre ${path.relative(ROOT, file("on-izleme-sifresi.txt"))} dosyasında.` : `\n  Ana sayfa henüz bağlı değil. Hazır olunca iki kaydı çevirip aynı komutu yeniden çalıştırın.\n\n${mailNote(d, z)}\n\nEski sitenin kayıtları, geri dönmek gerekirse: ${path.relative(ROOT, file("dns-eski-site.md"))}`}`);
-  if (all && z.mail === "moves") console.log(`\n${mailNote(d, z, { moved: true, was: state().old })}`);
+  if (all && ["moves", "hidden"].includes(z.mail)) console.log(`\n${mailNote(d, z, { moved: true, was: state().old })}`);
 }
 export async function gate(open) {
   if (!state().www) throw new Stop(state().connected ? "Yalnızca paneller bağlı. Önce www ve kök adresi sunucuya çevirin, sonra: npm run live -- domain" : "Önce alan adını bağlayın: npm run live -- domain");

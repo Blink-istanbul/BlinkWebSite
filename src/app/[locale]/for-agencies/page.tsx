@@ -10,8 +10,8 @@ import { loc, pageMeta, type LP } from "@/lib/seo";
 import { getPages, getSettings } from "@/server/content";
 
 export async function generateMetadata({ params }: LP): Promise<Metadata> {
-  const locale = loc((await params).locale), [t, { agencies }] = await Promise.all([getTranslations({ locale, namespace: "nav" }), getPages()]);
-  return pageMeta({ locale, route: "/for-agencies", title: t("agencies"), description: `${agencies.title[locale].replace(/\n/g, " ")} ${agencies.copy[locale]}` });
+  const locale = loc((await params).locale), { agencies } = await getPages();
+  return pageMeta({ locale, route: "/for-agencies", title: agencies.seo.title[locale], description: agencies.seo.description[locale] });
 }
 export default async function AgenciesPage({ params }: LP) {
   const locale = loc((await params).locale); setRequestLocale(locale);

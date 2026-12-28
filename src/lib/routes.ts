@@ -35,21 +35,24 @@ export function path(locale: Locale, route: Route, slug?: string, query?: string
   return query ? `${full}?${query}` : full;
 }
 
+/** Slugs that are spelled differently in the other language, by kind of page. */
+export type Slugs = Partial<Record<Route, Record<string, string>>>;
 /**
- * Best-effort translation of an address; used before the page's own hreflang links are read. It keeps the slug, and the
- * detail pages send a slug of the other language on to the right address (sendOn in src/server/content.ts).
+ * The same page in the other language. `slugs` comes from otherSlugs in src/server/content.ts.
+ * One that is missing stays as it is, and the detail pages send it on to the right address (sendOn, same file).
  * While a page is built ahead of time, Next reports its internal address (/en/work/x, /tr/work/x) instead of the public one.
  */
-export function swapLocale(pathname: string, to: Locale): string {
+export function swapLocale(pathname: string, to: Locale, slugs: Slugs = {}): string {
   const from: Locale = pathname === "/tr" || pathname.startsWith("/tr/") ? "tr" : "en";
   const bare = pathname.replace(/^\/(en|tr)(?=\/|$)/, "") || "/";
   const [, first = "", slug] = bare.split("/");
   for (const [key, def] of Object.entries(pathnames)) {
     if (typeof def === "string") { if (bare === def) return path(to, key as Route); continue; }
-    if ([def[from], key].some((p) => p.split("/")[1] === first) && key.includes("[slug]") === Boolean(slug)) return path(to, key as Route, slug);
+    if ([def[from], key].some((p) => p.split("/")[1] === first) && key.includes("[slug]") === Boolean(slug)) { const there = slugs[key as Route]; return path(to, key as Route, slug && there && Object.hasOwn(there, slug) ? there[slug] : slug); }
   }
   return path(to, "/");
 }
 
 export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:4300").replace(/\/$/, "");
-export const abs = (p: string) => `${siteUrl}${p === "/" ? "" : p}`;
+/** The full address. Files on a film service already have one. */
+export const abs = (p: string) => (/^https?:/.test(p) ? p : `${siteUrl}${p === "/" ? "" : p}`);

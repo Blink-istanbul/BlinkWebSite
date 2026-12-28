@@ -6,8 +6,8 @@ import { Frame } from "@/components/ui/Frame";
 import { TLink } from "@/components/ui/TLink";
 import { TrackView } from "@/components/ui/TrackView";
 import { enify, Headline, Paras } from "@/components/ui/Type";
-import { path, siteUrl } from "@/lib/routes";
-import { faqSchema, JsonLd } from "@/lib/schema";
+import { path } from "@/lib/routes";
+import { faqSchema, JsonLd, service } from "@/lib/schema";
 import { loc, pageMeta, type LP } from "@/lib/seo";
 import { bySlug, getCollection, mediaFor, sendOn, slugParams } from "@/server/content";
 
@@ -22,9 +22,9 @@ const NEED: Record<string, string> = { "creative-strategy": "strategy", "adverti
 
 export default async function ServicePage({ params }: P) {
   const { slug, locale: l } = await params, locale = loc(l); setRequestLocale(locale);
-  const [t, all, projects, media] = await Promise.all([getTranslations({ locale }), getCollection("services"), getCollection("projects"), mediaFor(locale)]);
+  const [t, all, projects, landings, media] = await Promise.all([getTranslations({ locale }), getCollection("services"), getCollection("projects"), getCollection("landings"), mediaFor(locale)]);
   const s = bySlug(all, slug, locale) ?? sendOn(all, slug, locale, "/capabilities/[slug]");
-  const related = pickBySlug(projects, s.projects);
+  const related = pickBySlug(projects, s.projects), topics = landings.filter((x) => x.services.includes(s.key));
   return (
     <>
       <TrackView event="service_viewed" id={s.key} />
@@ -80,13 +80,17 @@ export default async function ServicePage({ params }: P) {
           <div className="lg:col-span-7"><Faq items={s.faqs} locale={locale} /></div>
         </div>
         <nav className="wrap mt-[clamp(5rem,9vw,9rem)]" aria-label={t("services.others")}>
-          <p className="small mb-4 font-medium">{t("services.others")}</p>
+          <p className="small mb-1 font-medium"><TLink href={path(locale, "/capabilities")} className="inline-flex min-h-11 items-center"><span className="ln ln-in">{t("services.others")}</span></TLink></p>
           <ul className="display d4 flex flex-wrap gap-x-[1.1em] gap-y-1">{all.filter((x) => x.key !== s.key).map((x) => <li key={x.key}><TLink href={path(locale, "/capabilities/[slug]", x.slug[locale])} label={x.title[locale]} className="transition-colors hover:text-[#c23a00]">{enify(x.title[locale], locale)}</TLink></li>)}</ul>
         </nav>
+        {topics.length > 0 && <nav className="wrap mt-[clamp(2.5rem,5vw,4.5rem)]" aria-label={t("services.expertise")}>
+          <p className="small mb-1 font-medium">{t("services.expertise")}</p>
+          <ul className="lead flex flex-wrap gap-x-[1.6em]">{topics.map((x) => <li key={x.slug.en}><TLink href={path(locale, "/expertise/[slug]", x.slug[locale])} className="inline-flex min-h-11 items-center"><span className="ln ln-in">{enify(x.title[locale], locale)}</span></TLink></li>)}</ul>
+        </nav>}
       </section>
       <CtaBand locale={locale} title={t("services.cta")} id={`service-${s.key}-end`} />
       <JsonLd data={faqSchema(s.faqs.map((f) => ({ q: f.q[locale], a: f.a[locale] })))} />
-      <JsonLd data={{ "@type": "Service", name: s.title[locale], description: s.promise[locale], provider: { "@id": `${siteUrl}/#org` }, areaServed: "Worldwide" }} />
+      <JsonLd data={service({ name: s.title[locale], description: s.promise[locale], url: path(locale, "/capabilities/[slug]", s.slug[locale]) })} />
       <Crumbs locale={locale} items={[{ name: t("nav.capabilities"), url: path(locale, "/capabilities") }, { name: s.title[locale], url: path(locale, "/capabilities/[slug]", s.slug[locale]) }]} />
     </>
   );

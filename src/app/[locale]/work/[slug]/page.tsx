@@ -10,10 +10,11 @@ import { Headline } from "@/components/ui/Type";
 import { Blocks } from "@/components/work/Blocks";
 import { WatchFilm } from "@/components/work/WatchFilm";
 import { filmText } from "@/components/work/film-text";
+import { projectFilm } from "@/lib/films";
 import { path } from "@/lib/routes";
 import { JsonLd, video } from "@/lib/schema";
 import { loc, pageMeta, type LP } from "@/lib/seo";
-import { bySlug, getCollection, mediaFor, sendOn, slugParams } from "@/server/content";
+import { bySlug, getCollection, getDates, mediaFor, sendOn, slugParams } from "@/server/content";
 import { COVER } from "@/lib/cover";
 
 type P = LP<{ slug: string }>;
@@ -27,13 +28,13 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
 
 export default async function ProjectPage({ params }: P) {
   const { slug, locale: l } = await params, locale = loc(l); setRequestLocale(locale);
-  const [t, tp, all, services, media] = await Promise.all([getTranslations({ locale, namespace: "work" }), getTranslations({ locale, namespace: "player" }), getCollection("projects"), getCollection("services"), mediaFor(locale)]);
+  const [t, tp, tn, all, services, media, when] = await Promise.all([getTranslations({ locale, namespace: "work" }), getTranslations({ locale, namespace: "player" }), getTranslations({ locale, namespace: "nav" }), getCollection("projects"), getCollection("services"), mediaFor(locale), getDates()]);
   const p = bySlug(all, slug, locale) ?? sendOn(all, slug, locale, "/work/[slug]");
   const hero = media(p.hero.asset), next = all[(all.indexOf(p) + 1) % all.length], nm = media(next.hero.asset);
   const concept = /concept/i.test(p.client.en), long = p.title.length > 15, lang = p.titleLang ?? "en";
   const first = p.blocks.find((b) => b.type === "film"), film = first ? media(first.asset) : null;
   const ft = filmText(tp, t("watch"));
-  const main = film ?? hero; // the film search engines should know about
+  const main = projectFilm(p, locale, media, when.of("projects", p.slug.en)?.added);
   const facts = [[t("client"), p.client[locale]], [t("type"), p.kind[locale]], [t("industry"), p.industry[locale]], [t("market"), p.market[locale]], [t("year"), p.year ? String(p.year) : ""], [t("method"), p.method?.[locale]]].filter(([, v]) => v);
 
   return (
@@ -80,8 +81,8 @@ export default async function ProjectPage({ params }: P) {
       </TLink>
 
       <CtaBand locale={locale} title={t("ctaTitle")} id={`project-${p.slug.en}`} />
-      <Crumbs locale={locale} items={[{ name: t("all"), url: path(locale, "/work") }, { name: p.title, url: path(locale, "/work/[slug]", p.slug[locale]) }]} />
-      {main.video && <JsonLd data={video({ name: `${p.title}: ${p.kind[locale]}`, description: p.summary[locale], thumb: main.src, url: main.video.hd, seconds: main.duration, date: p.year ? `${p.year}-01-01` : null })} />}
+      <Crumbs locale={locale} items={[{ name: tn("work"), url: path(locale, "/work") }, { name: p.title, url: path(locale, "/work/[slug]", p.slug[locale]) }]} />
+      {main && <JsonLd data={video(main)} />}
     </article>
   );
 }

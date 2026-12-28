@@ -7,7 +7,7 @@ import { moveEntry } from "@/server/actions/cms";
 import { requireStaff } from "@/server/auth";
 import { listEntries } from "@/server/repos/admin";
 
-const PAGE: Record<string, [string, string]> = { home: ["Home", "Ana sayfa"], agencies: ["For Agencies", "Ajanslar İçin"], studio: ["Studio", "Stüdyo"], lab: ["AI Lab", "AI Lab"], work: ["Work", "İşler"], services: ["Capabilities", "Hizmetler"], start: ["Start a Project", "Proje Başlat"], contact: ["Contact", "İletişim"], insights: ["Insights", "Yazılar"] };
+const PAGE: Record<string, [string, string]> = { home: ["Home", "Ana sayfa"], agencies: ["For Agencies", "Ajanslar İçin"], studio: ["Studio", "Stüdyo"], lab: ["AI Lab", "AI Lab"], work: ["Work", "İşler"], capabilities: ["Capabilities", "Hizmetler"], process: ["How we work", "Nasıl çalışıyoruz"], notFound: ["Page not found", "Bulunamayan sayfa"], start: ["Start a Project", "Proje Başlat"], contact: ["Contact", "İletişim"], insights: ["Insights", "Yazılar"] };
 export default async function Entries({ params }: { params: Promise<{ collection: string }> }) {
   const s = await requireStaff("content"), a = say(s.locale), { collection } = await params, def = COLLECTIONS[collection as keyof typeof COLLECTIONS], i = s.locale === "tr" ? 1 : 0; if (!Object.hasOwn(COLLECTIONS, collection)) notFound();
   const rows = await listEntries(s, collection), fixed = def.single || collection === "services";

@@ -6,15 +6,16 @@
 
 | Kontrol | Sonuç |
 | --- | --- |
-| Birim ve veritabanı testleri (`npm test`) | 247 / 247 geçti |
-| Uçtan uca testler (`npm run test:e2e`, Chrome) | 134 / 134 geçti |
+| Birim ve veritabanı testleri (`npm test`) | 262 / 262 geçti |
+| Uçtan uca testler (`npm run test:e2e`, Chrome) | 135 / 135 geçti. İkisi bilgisayar çok yüklüyken zaman aşımına uğradı, yük azalınca üçer kez geçti |
 | Safari motorunda elle kontrol (WebKit) | Sorun bulunmadı |
 | Tip denetimi ve lint | Temiz |
 | Yayın derlemesi | Başarılı |
 | Sunucu paketi (standalone) | Çalıştı |
 | Docker imajı | **Denenmedi**, Docker kurulu değil |
 | Google Drive, gerçek hesapla | Bağlantı, izinler, 1.391 dosyalık gerçek arşiv, 947 MB’lık film, fotoğraflar ve klasör indirme çalıştı. Gerçek PDF **denenmedi** |
-| Yayın provası: elle açılmış boş Supabase projesinden açık siteye | 58 / 58 geçti, taklit hesaplar ve sahte bir sunucuyla |
+| Yayın provası: elle açılmış boş Supabase projesinden açık siteye | 61 / 61 geçti, taklit hesaplar ve sahte bir sunucuyla |
+| Supabase | Kurulum gerçek projede çalıştı, sonucu yalnızca okunarak denetlendi: 21 tablo, kayıtlar bu bilgisayardakiyle aynı, dışarıdan hiçbir tablo görünmüyor. Site onunla **henüz çalışmadı** |
 | Diğer dış servisler ve gerçek sunucu | **Denenmedi**, anahtar yok |
 
 ## Uçtan uca testlerin kapsamı
@@ -61,7 +62,7 @@ Veritabanı kuralları ayrıca uygulama kodu olmadan, doğrudan SQL ile test edi
 
 **Yayın:** Önce yalnızca paneller, sonra şifreli ana site, sonra açık site. Bozuk sürüm 12 saniyede kendiliğinden geri alındı. Süren bir indirme varken araç soruyor ve bekliyor. Web sunucusunun reddettiği ayar hiçbir şeyi değiştirmiyor. Kimliği değişmiş bir sunucuya sormadan bağlanmıyor.
 
-**Eski site ve e-posta:** Ana adres başka bir siteyi gösterirken ona dokunulmuyor, kayıtları geri dönüş için yazılıyor. E-posta ana adrese bağlıysa araç çevirmeden önce ve çevrildiyse hemen uyarıyor; kayda bakılamadığında ya da kayıt görünmediğinde kesin konuşmuyor. Sertifikaya izin vermeyen bir kayıt varsa web sunucusuna dokunmadan duruyor.
+**Eski site ve e-posta:** Ana adres başka bir siteyi gösterirken ona dokunulmuyor, kayıtları geri dönüş için yazılıyor. E-posta ana adrese bağlıysa araç çevirmeden önce ve çevrildiyse hemen uyarıyor; kayda bakılamadığında ya da kayıt görünmediğinde kesin konuşmuyor. Sertifikaya izin vermeyen bir kayıt varsa web sunucusuna dokunmadan duruyor. Kayıtlar Cloudflare’de turuncu bulutluysa gri bulut istiyor, Cloudflare’in adresini eski sitenin adresi sanmıyor ve e-postanın nereye bağlı olduğunun dışarıdan görünmediğini söylüyor.
 
 **Tarayıcıyla, HTTPS üzerinden:** Ana sayfa, 21 görsel, film, form ve iki e-posta, iki müşterinin ayrı panelleri, güvenli çerezler, davet, unutulan şifre, yönetimden görsel yükleme.
 
@@ -354,6 +355,17 @@ Bulunup düzeltilenler:
 - **Bulunup düzeltilenler:** İlerleme çizgisi bazı satırlarda gri çıkıyordu. “16 Ara – 18 Oca 2027” gibi uzun bir tarih sağdan taşıyordu. Tarihi ve sorumlusu olmayan işlerde durum yazısı ortada kalıyordu.
 - `npm test` 221 / 221, uçtan uca 134 / 134, tek çalıştırmada.
 
+## Arama motoru çalışmasından sonra (28 Aralık 2026, gece)
+
+- **Denetim:** 130 sayfa ve bütün iç bağlantılar değişiklikten önce ve sonra gezildi, sayılar [SEO_STRATEGY.md](SEO_STRATEGY.md#denetim) içinde. Yönlenen, kırık ya da sahipsiz adres kalmadı.
+- **Site haritası:** Geçerli XML, 112 adres, 422 görsel, 64 film. Her adresin tarihi veritabanındaki kaydından geliyor; taslaklar ve gizli ayarlar tarihe karışmıyor.
+- **Dil düğmesi** işlerde, hizmetlerde, uzmanlıkta, deneylerde ve yazılarda JavaScript kapalıyken de doğrudan karşılığına gidiyor. Telefon menüsündeki elle denendi.
+- **Ayarlar → İletişim:** Eksik haneli posta kodu, açılıştan önceki kapanış, Google Haritalar dışında bir bağlantı ve yanlış yazılmış konum nedeni yazılarak reddediliyor. Doğru girilenler iletişim sayfasında ve arama motorlarının okuduğu veride birlikte çıkıyor, boş olanlar hiçbir yerde görünmüyor.
+- **Veritabanı:** `011_home_title.sql` yalnızca hazır gelen ana sayfa başlığını değiştiriyor, panelden yazılmış bir başlığa dokunmuyor. Yerel kayıtların hepsi yerinde kaldı.
+- **Bulunup düzeltilenler:** Yeni tarih sorgusu veritabanında hata veriyordu ve dört sayfayı düşürüyordu; birim testleri yakalamamıştı, artık bir veritabanı testi var. İki ayrı türde aynı adı taşıyan sayfalar dil düğmesinde birbirine karışabilirdi.
+- **Google’ın kendi denetimi** (Rich Results Test) canlı bir adres istediği için yapılmadı.
+- `npm test` 262 / 262. Uçtan uca 135 testten 133’ü tam çalıştırmada geçti. JavaScript’siz sayfa ve bir altyazı testi, bilgisayar başka programlarla doluyken zaman aşımına uğradı; kayıtta tek bir görselin küçültülmesi 19 saniye sürmüştü. Yalnız çalıştırıldıklarında üçer kez, 4 saniyenin altında geçtiler.
+
 ## Üretim ayarlarıyla ayrıca denenenler
 
 - Gerçek alan adı ayarıyla: kalıcı adresler, robots, `client.` ve `admin.` alt alan adları doğru
@@ -364,7 +376,8 @@ Bulunup düzeltilenler:
 
 ## Denenmeyenler
 
-- Supabase, Resend, HubSpot, Calendly, Mux, Cloudflare ve analitik servislerinin kendileri
+- Resend, HubSpot, Calendly, Mux, Cloudflare ve analitik servislerinin kendileri
+- Sitenin gerçek Supabase’le çalışması. Kurulumu yapıldı ve denetlendi
 - Google Drive’da gerçek bir PDF. Gerçek film ve fotoğraflar denendi
 - 50 GB’lık bir klasörün baştan sona indirilmesi
 - Firefox
