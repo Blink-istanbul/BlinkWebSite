@@ -2,6 +2,8 @@
 .next
 .data
 .env*
+*.env
+yayin-ayarlari*
 node_modules
 test-results
 playwright-report

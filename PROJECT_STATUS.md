@@ -1,6 +1,6 @@
 # Proje durumu
 
-Son güncelleme: 28 Aralık 2026
+Son güncelleme: 29 Aralık 2026
 
 **Site, müşteri paneli ve yönetim paneli bu bilgisayarda eksiksiz çalışıyor. Yayına alınmadı.** Yayın için dış hesaplar, nihai görseller ve birkaç onay gerekiyor.
 
@@ -13,10 +13,10 @@ Son güncelleme: 28 Aralık 2026
 | 3 | Özgün geçici görseller ve filmler (127 dosya) | Bitti |
 | 4 | Herkese açık site, İngilizce ve Türkçe | Bitti |
 | 5 | Formlar, e-posta ve talep kaydı | Bitti, gerçek e-posta denenmedi |
-| 6 | Müşteri paneli ve yönetim paneli | Bitti. İki gerçek müşterinin Drive klasörü bağlı ve 1.391 gerçek dosyayla denendi. Paneller gerçek Supabase’le henüz çalışmadı |
+| 6 | Müşteri paneli ve yönetim paneli | Bitti. İki gerçek müşterinin Drive klasörü bağlı ve 1.391 gerçek dosyayla denendi. Gerçek Supabase’de her müşterinin yalnızca kendini gördüğü doğrulandı; şifreyle giriş orada henüz denenmedi |
 | 7 | Test, hız ve erişilebilirlik | Bitti ([TEST_REPORT.md](TEST_REPORT.md)) |
 | 8 | Belgeler | Bitti |
-| 9 | Yayın | **Hazırlandı, site henüz yayında değil.** Araçlar bu bilgisayarda taklit hesaplarla denendi ([DEPLOYMENT.md](DEPLOYMENT.md)). Supabase kuruldu, içerik ve iki müşteri paneli orada. Kodun kopyası özel GitHub deposuna `npm run github` ile gider. Sırada sunucu var. Nerede kaldığınızı `npm run live` söyler |
+| 9 | Yayın | **Hazırlandı, site henüz yayında değil.** Araçlar bu bilgisayarda taklit hesaplarla denendi ([DEPLOYMENT.md](DEPLOYMENT.md)). Supabase kuruldu, içerik ve iki müşteri paneli orada. Site gerçek verilerle derleniyor ve açılıyor. Kod özel GitHub deposunda; oradan başka biri de yayınlayabilir ([adımlar](DEPLOYMENT.md#depodan-yayınlamak)). Bu bilgisayardan yayınlamak için sırada sunucu var, nerede kaldığınızı `npm run live` söyler |
 
 ## Ne var
 
@@ -84,7 +84,7 @@ Müşteri dosyalarının üçüncü taraf yapay zekâ araçlarına yüklenip yü
 
 ## Bilinen sınırlar
 
-- Yayın araçları gerçek bir sunucuda ve gerçek Resend’le çalışmadı, bunlar taklitlerle denendi. Supabase kurulumu 28 Aralık 2026’da gerçek projede çalıştı ve sonucu denetlendi: 21 tablo, kayıtlar bu bilgisayardakiyle aynı, dışarıdan hiçbir tablo görünmüyor. Site o veritabanıyla henüz çalışmadı
+- Yayın araçları gerçek bir sunucuda ve gerçek Resend’le çalışmadı, bunlar taklitlerle denendi. Supabase kurulumu 28 Aralık 2026’da gerçek projede çalıştı ve sonucu denetlendi: 21 tablo, kayıtlar bu bilgisayardakiyle aynı, dışarıdan hiçbir tablo görünmüyor. 29 Aralık’ta site o veritabanıyla derlendi ve açıldı, yalnızca okuyarak
 - Dış servislerden yalnızca Google Drive gerçek hesapla denendi: 1.391 dosyalık gerçek bir arşiv, film, fotoğraf ve klasör indirme. Gerçek bir PDF henüz denenmedi. 50 GB’lık bir klasör baştan sona indirilmedi; bu bilgisayarda ölçülen hızlarla (saniyede 3-10 MB) 1,5-5 saat sürer. Docker imajı denenmedi
 - Vercel’de panelden ve formdan yükleme sınırı 4 MB. Büyük klasörlerin indirilmesi de orada yarıda kesilir; bunun için kendi sunucunuz gerekir ([DEPLOYMENT.md](DEPLOYMENT.md))
 - Panelden şifreyle hesap açmak ve şifre yenilemek yerel girişle ve taklit bir Supabase’le denendi, gerçek Supabase’le denenmedi
@@ -96,6 +96,7 @@ Müşteri dosyalarının üçüncü taraf yapay zekâ araçlarına yüklenip yü
 
 ## Değişiklik kaydı
 
+- **29 Aralık 2026, gece:** Depo yayına hazırlandı. Site ilk kez gerçek Supabase projesiyle çalıştırıldı ve bir hata çıktı: bütün sayfalar aynı anda üretilirken bağlantı sırası süre aşımına uğruyor, derleme duruyordu. Artık her süreç aynı soruyu bir kez soruyor, derleme 27 saniye sürüyor. İndirilen kopya kendiliğinden demo verilerle açılmıyor: ayar dosyasını istiyor, `npm run check` neyin bağlı olduğunu yazıyor, eksik ayarla yayın derlemesi duruyor. Demo için `npm run demo`. Ayar dosyasını ve Supabase’i `npm run live -- share` hazırlıyor. Site başka bir yerde yayınlanırsa yedeği `npm run backup` alıyor.
 - **29 Aralık 2026:** Kod özel GitHub deposuna yüklendi. Yükleme komutu artık anahtarı adım adım anlatıyor, yanlış bir şey yapıştırılırsa ne olduğunu söylüyor ve depoya başka biri değişiklik gönderdiyse duruyor. README’ye kodla çalışacak kişi için bir başlangıç bölümü eklendi, adımları temiz bir kopyayla denendi.
 - **28 Aralık 2026, gece geç:** Site arama motorları için elden geçirildi. Ana sayfa ve sekiz bölüm sayfası kendi başlığını ve açıklamasını aldı, hepsi panelden değişir. Stüdyo arama motorlarına adresi ve telefonuyla yerel bir işletme olarak tanıtılıyor; posta kodu, çalışma saatleri, harita bağlantısı ve konum için Ayarlar → İletişim’de yer açıldı. Site haritası 112 adresin gerçek tarihini, 422 görseli ve 64 filmi içeriyor. Dil düğmesi doğrudan karşılığına gidiyor, hizmet ve uzmanlık sayfaları birbirine bağlandı. Search Console açıldı ([GOOGLE_SETUP.md](GOOGLE_SETUP.md)), önce ve sonra sayıları [SEO_STRATEGY.md](SEO_STRATEGY.md#denetim) içinde. Yayın aracı artık Cloudflare’i de tanıyor. Bu sürüm bu bilgisayarda; canlı veritabanındaki ana sayfa başlığı ilk yayında değişecek.
 - **28 Aralık 2026, gece:** Kurulum aracı artık elle açılmış bir Supabase projesini de kullanıyor (“Blink”, İrlanda). Önce içine yalnızca bakıyor, boş değilse dokunmadan duruyor, boşsa ne yapacağını yazıp onay bekliyor. Supabase’in veri arayüzünü kapatıyor ve sonunda dışarıdan bakıp hiçbir tablonun görünmediğini denetliyor. Kod için özel bir GitHub deposu hazırlandı; müşteri kayıtları, giriş bilgileri, anahtarlar ve özgün filmler depoya girmiyor.

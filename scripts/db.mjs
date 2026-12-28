@@ -21,6 +21,7 @@ if (cmd === "start") {
   console.log(`PostgreSQL ready on ${LOCAL_URL}`);
   if (!db.reused) { const stop = async () => { await db.stop(); process.exit(0); }; for (const s of ["SIGINT", "SIGTERM", "SIGHUP"]) process.on(s, stop); await new Promise(() => {}); }
 } else if (cmd === "migrate" || cmd === "seed" || cmd === "reset") {
+  if (cmd === "seed" && remote && process.argv.includes("--force")) { console.error("Nothing was changed. On the live database, --force would replace every text that was written in the panel with the ones from src/content."); process.exit(1); }
   if (cmd === "reset" && remote) { console.error("db:reset only works on the local database."); process.exit(1); }
   const db = remote ? null : await startLocalPostgres();
   if (cmd === "reset") {

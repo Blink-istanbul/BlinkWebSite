@@ -8,6 +8,9 @@
   },
   "scripts": {
     "dev": "node scripts/dev.mjs",
+    "demo": "node scripts/dev.mjs --demo",
+    "check": "node scripts/ready.mjs",
+    "backup": "node scripts/live/backup.mjs",
     "dev:next": "next dev",
     "build": "node scripts/build.mjs",
     "start": "next start",

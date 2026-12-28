@@ -1,13 +1,13 @@
 # Test raporu
 
-28 Aralık 2026. Testler bu bilgisayarda (macOS), yayın derlemesi üzerinde, demo verisiyle yapıldı. İnternetteki gerçek bir adreste henüz hiçbir şey ölçülmedi.
+29 Aralık 2026. Testler bu bilgisayarda (macOS), yayın derlemesi üzerinde yapıldı: çoğu demo verisiyle, [bir bölümü gerçek Supabase projesiyle](#gerçek-verilerle-29-aralık-2026). İnternetteki gerçek bir adreste henüz hiçbir şey ölçülmedi.
 
 ## Özet
 
 | Kontrol | Sonuç |
 | --- | --- |
-| Birim ve veritabanı testleri (`npm test`) | 267 / 267 geçti |
-| Uçtan uca testler (`npm run test:e2e`, Chrome) | 135 / 135 geçti. İkisi bilgisayar çok yüklüyken zaman aşımına uğradı, yük azalınca üçer kez geçti |
+| Birim ve veritabanı testleri (`npm test`) | 273 / 273 geçti |
+| Uçtan uca testler (`npm run test:e2e`, Chrome) | 135 / 135 geçti, `-- --workers=2` ile 6 dakikada. Bilgisayar başka programlarla doluyken varsayılan beş süreçle bazıları zaman aşımına uğruyor |
 | Safari motorunda elle kontrol (WebKit) | Sorun bulunmadı |
 | Tip denetimi ve lint | Temiz |
 | Yayın derlemesi | Başarılı |
@@ -15,7 +15,7 @@
 | Docker imajı | **Denenmedi**, Docker kurulu değil |
 | Google Drive, gerçek hesapla | Bağlantı, izinler, 1.391 dosyalık gerçek arşiv, 947 MB’lık film, fotoğraflar ve klasör indirme çalıştı. Gerçek PDF **denenmedi** |
 | Yayın provası: elle açılmış boş Supabase projesinden açık siteye | 61 / 61 geçti, taklit hesaplar ve sahte bir sunucuyla |
-| Supabase | Kurulum gerçek projede çalıştı, sonucu yalnızca okunarak denetlendi: 21 tablo, kayıtlar bu bilgisayardakiyle aynı, dışarıdan hiçbir tablo görünmüyor. Site onunla **henüz çalışmadı** |
+| Supabase | Kurulum gerçek projede çalıştı, sonucu yalnızca okunarak denetlendi: 21 tablo, kayıtlar bu bilgisayardakiyle aynı, dışarıdan hiçbir tablo görünmüyor. Site onunla derlendi ve 112 adresin hepsi açıldı. Şifreyle giriş ve dosya yükleme orada **denenmedi** |
 | Diğer dış servisler ve gerçek sunucu | **Denenmedi**, anahtar yok |
 
 ## Uçtan uca testlerin kapsamı
@@ -368,9 +368,23 @@ Bulunup düzeltilenler:
 
 ## Depoyu ilk kez indiren biri gibi (29 Aralık 2026)
 
-- Depodaki sürüm boş bir klasöre kopyalandı ve yalnızca README izlendi (Mac, Node 26, npm 11). `npm install`, `npm run dev`, `npm run build` ve `npm run start:local` çalıştı. Demo hesaplarla yönetim paneline ve müşteri paneline girildi. `npm test` 267 / 267, tür denetimi ve lint temiz.
+- Depodaki sürüm boş bir klasöre kopyalandı ve yalnızca README izlendi (Mac, Node 26, npm 11). O sürüm demo verilerle açılıyordu: `npm install`, `npm run dev`, `npm run build` ve `npm run start:local` çalıştı, demo hesaplarla yönetim paneline ve müşteri paneline girildi. Bugün aynı kopya önce ayar dosyasını istiyor (aşağıda).
 - Kurulumun sonundaki “install scripts” uyarısı siteyi etkilemiyor, veritabanı onlar olmadan da kuruldu.
 - **Denenmeyenler:** GitHub’dan indirmenin kendisi bu ağda yavaş olduğu için yarıda bırakıldı, kopya aynı sürümün bu Mac’teki halinden alındı. Windows ve Linux’ta denenmedi.
+
+## Gerçek verilerle (29 Aralık 2026)
+
+Depodaki sürümün temiz bir kopyası, yayındaki sitenin ayarlarıyla. Gerçek projede yalnızca okundu, hiçbir şey yazılmadı.
+
+- **Bulunan hata:** İlk derleme durdu. 138 sayfa 11 süreçte birden üretilirken her biri veritabanına yeniden soruyor, sıradaki bağlantı 5 saniyelik süreyi aşıyordu. Bu bilgisayardaki veritabanı çok yakın olduğu için burada hiç görülmemişti. Düzeltmeden sonra aynı derleme 27 saniye, sayfaların üretimi 5 saniye.
+- Kayıtlar bu bilgisayardakiyle satır satır karşılaştırıldı: tek fark, bekleyen `011_home_title.sql` adımındaki ana sayfa başlığı.
+- Site haritasındaki 112 adresin hepsi 200. Sayfaların kullandığı görsel, film ve ses dosyalarının hepsi açılıyor.
+- Yetki kuralları, her hesabın yerine geçilerek: Kadooglu Holding 1 müşteri ve 7 proje, Mandal Ajans 1 müşteri, kaydı olmayan biri hiçbir şey görüyor.
+- Giriş servisi açık, dışarıdan üyelik kapalı, üç hesap girişe hazır. İki Drive klasörü de açılıyor.
+- **Barındırma benzeri ortam:** büyük küçük harf ayıran bir diskte `npm ci`, ayarlar dosyada değil ortamda, `VERCEL=1` ile derleme ve açılış. Kilit dosyası Linux paketlerini de içeriyor. En büyük sunucu işlevi 24 MB.
+- **Ayarsız kopya:** `npm run dev` ve `npm run build` duruyor ve eksikleri yazıyor, hiçbir değeri göstermiyor. `npm run demo` uydurma müşterilerle açıyor. Gerçek ayarlar dururken demo açılmıyor, `db:seed -- --force` ve `db:reset` çalışmıyor.
+- `npm run backup` gerçek projeden 333 kayıt aldı, yedek bu bilgisayarda eksiksiz geri yüklendi.
+- `npm run live -- share` taklit bir projede: “hayır” hiçbir şeyi değiştirmiyor, “evet” yalnızca listelediğini yapıyor, ikinci çalıştırma soru sormuyor.
 
 ## Üretim ayarlarıyla ayrıca denenenler
 
@@ -383,7 +397,8 @@ Bulunup düzeltilenler:
 ## Denenmeyenler
 
 - Resend, HubSpot, Calendly, Mux, Cloudflare ve analitik servislerinin kendileri
-- Sitenin gerçek Supabase’le çalışması. Kurulumu yapıldı ve denetlendi
+- Gerçek Supabase’de şifreyle giriş, davet, şifre yenileme ve dosya yükleme. Sayfalar, yetki kuralları ve giriş servisinin açık olduğu denetlendi
+- Vercel ve başka bir barındırma hizmeti. Derleme, onların ortamına benzetilerek bu bilgisayarda denendi
 - Google Drive’da gerçek bir PDF. Gerçek film ve fotoğraflar denendi
 - 50 GB’lık bir klasörün baştan sona indirilmesi
 - Firefox

@@ -1,18 +1,19 @@
 #!/usr/bin/env node
 /**
  * The nightly backup, started on the server by blink-backup.timer:  node tools/live/backup.mjs /var/lib/blink
+ * Where the site runs somewhere else, any computer with the settings file can do it:  npm run backup -- <folder>
  * 1. Every table and the accounts go into one compressed file. The last 14 nights and the first one of 12 months stay.
  * 2. Files that visitors sent or the studio uploaded exist on this server only, so new ones are copied to a private place at Supabase.
  * backup.json says how it went. The admin shows that, and a failure also sends an email to the studio.
  */
-import { createReadStream, createWriteStream, existsSync, openAsBlob, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { createReadStream, createWriteStream, existsSync, mkdirSync, openAsBlob, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { fileURLToPath } from "node:url";
 import { createGunzip, createGzip } from "node:zlib";
-import { connect } from "../lib-db.mjs";
-import { BUCKET, call, longUrl, storage, today } from "./common.mjs";
+import { ROOT, connect, loadEnv } from "../lib-db.mjs";
+import { BUCKET, call, env, longUrl, storage, today } from "./common.mjs";
 
 const NIGHTS = 14, MONTHS = 12, MAX = 50 * 1024 * 1024, DAY = 864e5;
 
@@ -75,7 +76,7 @@ export function tidy(dir) {
 
 /** Copies what is new, and after a move to another Supabase project everything. Whatever is deleted here, with an inquiry for example, leaves the copy 30 days later. */
 export async function files(dir, e, now = Date.now()) {
-  const list = path.join(dir, "backups", "files.json"), to = e.NEXT_PUBLIC_SUPABASE_URL, known = existsSync(list) ? JSON.parse(readFileSync(list, "utf8")) : {}, sent = known.to === to ? known.files : {}, here = new Map(), out = { files: 0, sent: 0, big: 0 };
+  const list = path.join(dir, "backups", "files.json"), to = e.NEXT_PUBLIC_SUPABASE_URL, known = existsSync(list) ? JSON.parse(readFileSync(list, "utf8")) : {}, sent = known.files && known.to === to ? known.files : {}, here = new Map(), out = { files: 0, sent: 0, big: 0 };
   for (const top of ["uploads", "media"]) for (const f of existsSync(path.join(dir, top)) ? readdirSync(path.join(dir, top), { recursive: true, withFileTypes: true }) : []) if (f.isFile()) { const p = path.join(f.parentPath, f.name); here.set(path.relative(dir, p), p); }
   out.files = here.size;
   try {
@@ -97,13 +98,20 @@ const RESEND = process.env.RESEND_API ?? "https://api.resend.com";
 const tell = (e, text) => (e.RESEND_API_KEY && e.LEAD_NOTIFY_TO ? call(RESEND, e.RESEND_API_KEY, "POST", "/emails", { from: e.EMAIL_FROM, to: [e.LEAD_NOTIFY_TO], subject: "BLINK: gece yedeği alınamadı", text }) : null);
 
 async function main(dir, e) {
+  mkdirSync(path.join(dir, "backups"), { recursive: true, mode: 0o700 });
   const report = path.join(dir, "backup.json"), before = existsSync(report) ? JSON.parse(readFileSync(report, "utf8")) : {}, now = { at: new Date().toISOString(), ok: false, last: before.last ?? null }, wrong = [];
   try { Object.assign(now, await database(path.join(dir, "backups"), e), { last: now.at }); now.kept = tidy(path.join(dir, "backups")); } catch (x) { wrong.push(`Veritabanı: ${x.message}`); }
   try { Object.assign(now, await files(dir, e)); } catch (x) { wrong.push(`Yüklenen dosyalar: ${x.message}`); }
   now.ok = !wrong.length; if (wrong.length) now.error = wrong.join("\n").slice(0, 600);
   writeFileSync(`${report}.new`, JSON.stringify(now), { mode: 0o640 }); renameSync(`${report}.new`, report);
-  console.log(JSON.stringify(now)); if (now.ok) return;
+  if (process.env.npm_lifecycle_event !== "backup") console.log(JSON.stringify(now));
+  else console.log(now.ok ? `✓ Yedek alındı: ${path.join(dir, "backups", `blink-${today()}.jsonl.gz`)}, ${now.rows} kayıt. Son 14 gün ve 12 ayın ilk yedeği saklanır.\nİçinde müşteri kayıtları var, kimseye göndermeyin. Supabase’e yüklenen dosyalar (form ekleri, panelden yüklenen görseller) bu yedekte yok.` : `✗ ${now.error}`);
+  if (now.ok) return;
   await tell(e, `Bu gece yedek alınırken bir sorun çıktı.\n\n${now.error}\n\nVeritabanının son tam yedeği: ${now.last ? new Date(now.last).toLocaleString("tr-TR", { dateStyle: "long", timeStyle: "short", timeZone: "Europe/Istanbul" }) : "yok"}\nSite çalışmaya devam ediyor. Durum: ${e.PANEL_DOMAIN ? `https://admin.${e.PANEL_DOMAIN}` : `${e.NEXT_PUBLIC_SITE_URL}/admin`}`)?.catch((x) => console.error(x.message));
   process.exitCode = 1;
 }
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main(path.resolve(process.argv[2] ?? "/var/lib/blink"), process.env);
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  loadEnv(); const e = process.env.DATABASE_URL ? process.env : env(), server = "/var/lib/blink"; // systemd brings the settings on the server, .env.local elsewhere
+  if (!e.DATABASE_URL) { console.error("\n✗ Yedeklenecek veritabanı belli değil: BLINK’ten aldığınız ayar dosyasını bu klasöre .env.local adıyla koyun.\n"); process.exit(1); }
+  await main(path.resolve(process.argv[2] ?? (existsSync(server) ? server : path.join(ROOT, ".data/yedek"))), e);
+}

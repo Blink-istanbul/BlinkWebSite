@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Runs the production build on this machine with demo data. For previews and end-to-end tests only.
+// Runs the production build on this machine: with the real data when .env.local holds the settings of the live site, otherwise with the local database.
 import { spawn } from "node:child_process";
 import { prepare } from "./local-env.mjs";
 

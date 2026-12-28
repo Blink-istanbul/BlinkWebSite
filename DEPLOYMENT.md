@@ -1,8 +1,46 @@
 # Yayına alma
 
-**Şu anki durum:** Site yalnızca bu bilgisayarda; yayınlanmadı ve hiçbir şey satın alınmadı. Supabase’de “Blink” projesi açıldı (İrlanda). Kurulumun nerede kaldığını `npm run live` söyler. Araçların hepsi taklit hesaplar ve sahte bir sunucuyla baştan sona denendi; gerçek Resend ve gerçek bir sunucu henüz görülmedi ([Neler denendi](#neler-denendi)).
+**Şu anki durum:** Site yayında değil. İçerik, ayarlar ve iki müşteri paneli gerçek Supabase projesinde (“Blink”, İrlanda) ve site onunla çalışıyor: 29 Aralık 2026’da gerçek verilerle derlendi ve bu bilgisayarda açıldı. Gerçek bir sunucu ve gerçek Resend henüz görülmedi ([Neler denendi](#neler-denendi)).
 
-Seçilen yol: **kendi sunucunuz + ücretsiz Supabase.** Müşteriler onlarca gigabaytlık klasör indirdiği için site saatlerce açık kalabilen bir sunucuda durmalı. Başka yollar en altta.
+İki yol var:
+
+- **Depodan yayınlamak:** Siteyi GitHub’daki koddan başka biri yayınlar. Hemen aşağıda.
+- **BLINK’in bilgisayarından kendi sunucunuza:** `npm run live` adım adım yapar. [Ondan sonra](#nerede-kaldığınızı-görmek).
+
+Müşteriler onlarca gigabaytlık klasör indirdiği için iki yolda da site, saatlerce açık kalabilen bir sunucuda durmalı.
+
+## Depodan yayınlamak
+
+**BLINK’in yapacakları:** depoya davet etmek ve ayar dosyasını vermek. Dosyayı bu komut hazırlar, Supabase’de eksik bir şey varsa önce söyler ve onay ister:
+
+```bash
+npm run live -- share
+```
+
+Dosya `.data/live/yayin-ayarlari.env` olarak yazılır. İçinde veritabanının, müşteri hesaplarının ve Drive klasörlerinin anahtarları vardır: yalnızca yayınlayacak kişiye, AirDrop gibi doğrudan bir yolla verin.
+
+**Yayınlayan kişinin yapacakları:**
+
+1. Kodu indirin, dosyayı `.env.local` adıyla klasöre koyun, `npm install` ve `npm run check` çalıştırın ([README](README.md#depoyu-devralmak-gerçek-verilerle-açmak-ve-yayına-almak)). `✗` işaretli satır kalmamalı.
+2. Aynı değerleri sitenin duracağı yere ortam değişkeni olarak girin. **Derlemede de çalışırken de** gereklidir.
+3. Derleme komutu `npm run build`, başlatma komutu `npm start`. Kapıyı `PORT` değişkeni belirler. Ayarlar eksikse ya da veritabanına ulaşılamıyorsa derleme durur ve nedenini yazar.
+4. Alan adını bağlamadan önce [Yayından önce](#yayından-önce) listesine BLINK ile birlikte bakın. Barındırma hizmetinin verdiği geçici adres de herkese açıktır. `www` adresinde şu anda eski BLINK sitesi çalışıyor; yeni siteyi oraya almadan önce [eski siteden geçiş](#eski-siteden-geçiş) adımları yapılmalı.
+5. Yayından sonra `/api/health` yanıtı `{"ok":true}` olmalı ve müşteri paneline BLINK’in verdiği hesapla girilebilmeli.
+
+| Nereye | Bilmeniz gerekenler |
+| --- | --- |
+| **Kendi sunucunuz (önerilen)** | Klasör indirmeleri yarıda kesilmez. [Elle kurulan sunucu](#elle-kurulan-sunucu) bölümündeki ters vekil ayarları şart |
+| **Vercel** | Kurulur ama büyük Arşiv indirmeleri süre sınırında kesilir. Depoyu yalnızca sahibi olan `Blink-istanbul` hesabı bağlayabilir. [Ayrıntı](#vercel) |
+
+**Yedek:** Ücretsiz Supabase yedek almaz. Gece yedeği yalnızca `npm run live` ile kurulan sunucuda kendiliğinden çalışır. Başka bir yerde yayınlarsanız ayar dosyasının bulunduğu, her gün açık olan bir bilgisayarda bunu zamanlayın:
+
+```bash
+npm run backup
+```
+
+Veritabanını ve hesapları `.data/yedek` klasörüne yazar, hiçbir şeyi değiştirmez. Başka klasör için: `npm run backup -- klasör`. Bir yedeği denemek için: `node scripts/live/restore.mjs try <dosya>`. Supabase’e yüklenen dosyalar (form ekleri, panelden yüklenen görseller) bu yedekte yoktur.
+
+Müşteri paneli `client.`, yönetim paneli `admin.` alt alan adında açılır; ikisi de aynı uygulamadır. Alt alan adları bağlanana kadar `/client` ve `/admin` yolları çalışır. Şifre ve davet bağlantıları ise ayar dosyasındaki `PANEL_DOMAIN` yüzünden alt alan adlarına gider: önce ikisini bağlayın, yoksa bu bağlantılar açılmaz.
 
 ## Nerede kaldığınızı görmek
 
@@ -135,6 +173,7 @@ Yönetim → Genel bakış sayfasındaki liste canlı durumu gösterir. Elle bak
 
 - [ ] Sosyal hesaplar girildi (adres, telefon ve e-posta hazır) ve `hello@blink-istanbul.com` kutusuna gelen e-posta okunabiliyor
 - [ ] Gizlilik, çerez ve koşullar metinleri bir hukukçudan geçti, Ayarlar’da onaylandı
+- [ ] Marka filmleri için yazılı yayın izni alındı. Önce Deichmann, Folkart, Tat ve Netflix: açılış filmi bu dördünden kesildi
 - [ ] Geçici görseller değiştirildi ya da bilerek bırakıldı
 - [ ] Search Console ve Google İşletme Profili açıldı, bilgileri Ayarlar → İletişim ile aynı ([GOOGLE_SETUP.md](GOOGLE_SETUP.md))
 - [ ] Eski sitenin sayfa adresleri çıkarıldı ve yeni sayfalara yönlendirildi. Google’ın bildiği adresler Search Console’daki **Sayfalar** raporunda
@@ -186,7 +225,7 @@ Yayındaki sitenin bütün anahtarları, sunucu girişi ve yedekler burada durur
 
 ## Kodun GitHub kopyası
 
-Kod, özel [Blink-istanbul/BlinkWebSite](https://github.com/Blink-istanbul/BlinkWebSite) deposunda saklanır. Depo siteyi yayınlamaz, onu sunucuya yine `npm run live -- release` gönderir.
+Kod, özel [Blink-istanbul/BlinkWebSite](https://github.com/Blink-istanbul/BlinkWebSite) deposunda saklanır. Depo tek başına siteyi yayınlamaz: ya bu bilgisayardan `npm run live -- release` ile ya da [depodan](#depodan-yayınlamak) yayına alınır.
 
 - **Depoda olanlar:** sitenin kodu, görselleri, web için hazırlanmış filmleri ve bu belgeler
 - **Depoda olmayanlar:** `.data` (müşteri kayıtları, giriş bilgileri, anahtarlar, yedekler), `.env.local` (Google anahtarı) ve `Örnek_İşler` (1,8 GB özgün film). Bunlar yalnızca bu bilgisayarda durur, ayrıca yedekleyin
@@ -222,7 +261,16 @@ Bu bilgisayarda, gerçek alan adları bu bilgisayara yönlendirilerek ve HTTPS �
 - Yayınlanan paketle: site, film, form ve iki e-posta, iki müşterinin girişi, davet, unutulan şifre, yönetimden görsel yükleme
 - Gece yedeği, yedekten tam geri dönüş, yüklenen dosyaların geri gelmesi, dosya deposu yanıt vermediğinde uyarı e-postası
 
-**Denenemeyenler, çünkü gerçek hesap ve sunucu ister:** Supabase ve Resend’in kendileri, `deploy/server.sh` (Ubuntu kurulumu), systemd ve Caddy ayarları, sertifikaların alınması, görsel kitaplığının Linux sürümü. İlk gerçek kurulumda bunlara birlikte bakın.
+Gerçek Supabase projesiyle, 29 Aralık 2026’da, yalnızca okuyarak:
+
+- Kayıtlar bu bilgisayardakiyle satır satır aynı; tek fark, bekleyen `011_home_title.sql` adımındaki ana sayfa başlığı
+- Derleme ve site haritasındaki 112 adresin hepsi
+- Veritabanı kuralları: Mandal Ajans yalnızca kendini, Kadooglu Holding yalnızca kendini görüyor, kaydı olmayan biri hiçbir şey görmüyor
+- Giriş servisi açık, dışarıdan üyelik kapalı, iki Drive klasörü açılıyor
+- Yedek almak (333 kayıt) ve o yedeği bu bilgisayarda geri yüklemek
+- Büyük küçük harf ayıran bir diskte, Linux sunucudaki gibi, kilit dosyasından kurulum ve derleme
+
+**Denenemeyenler, çünkü gerçek hesap ve sunucu ister:** gerçek Supabase’de şifreyle giriş, Resend’in kendisi, `deploy/server.sh` (Ubuntu kurulumu), systemd ve Caddy ayarları, sertifikaların alınması, görsel kitaplığının Linux sürümü. İlk gerçek kurulumda bunlara birlikte bakın.
 
 ## Başka yollar
 
@@ -266,7 +314,7 @@ E-posta, Drive, HubSpot ve analitik değişkenleri INTEGRATIONS.md içinde. Eksi
 
 `NEXT_PUBLIC_` ile başlayanlar **derleme sırasında** sayfalara yazılır. Değiştirince yeniden derlemek gerekir.
 
-`DATABASE_URL` da derleme sırasında tanımlı olmalı. Yoksa yeni sürüm bir saate kadar paneldeki metinler yerine başlangıç metinlerini gösterir. Derleme bu durumda uyarı yazar.
+`DATABASE_URL` da derleme sırasında tanımlı olmalı, çünkü sayfalar o anda üretilir. Zorunlu değişkenlerden biri eksikse ya da veritabanının yapısı koddan gerideyse derleme durur ve nedenini yazar.
 
 ### Veritabanını hazırlamak
 
@@ -284,14 +332,16 @@ npm run db:seed
 npm run admin:create -- siz@sirket.com "Ad Soyad"
 ```
 
-Son komut Supabase üzerinden **gerçek bir davet e-postası gönderir**. Şifre hiçbir yerde yazılmaz, kişi kendisi belirler. Komut, hesabın kullanıcı adını ekrana yazar. İşiniz bitince `.env.local` dosyasını kaldırın, yoksa `npm run dev` canlı veritabanına bağlanır.
+Son komut Supabase üzerinden **gerçek bir davet e-postası gönderir**. Şifre hiçbir yerde yazılmaz, kişi kendisi belirler. Komut, hesabın kullanıcı adını ekrana yazar. `.env.local` durdukça `npm run dev` canlı veritabanına bağlanır.
 
 ### Vercel
 
-1. Kodu özel bir Git deposuna koyun, Vercel’de projeyi içe aktarın. Çerçeve ayarı kendiliğinden gelir.
-2. Ortam değişkenlerini Production için girin. Preview için ayrı bir Supabase projesi kullanın ya da boş bırakın.
-3. Fonksiyon bölgesini veritabanına yakın seçin (`fra1`).
-4. Yayınlayın. Preview adresleri arama motorlarına kendiliğinden kapalıdır.
+1. Vercel’de projeyi `Blink-istanbul/BlinkWebSite` deposundan içe aktarın. Bunu yalnızca deponun sahibi yapabilir, davet edilen kişi yapamaz: Vercel hesabı `Blink-istanbul` GitHub hesabıyla açılmalı ([Vercel](https://vercel.com/docs/git/vercel-for-github)). Hobby planında gönderilen değişikliğin yazarı da Vercel hesabının sahibi olmalı, yoksa yayınlanmaz ([Vercel](https://vercel.com/docs/git)). BLINK’in bilgisayarından gelenler `Blink-istanbul` adına yazılır; davet edilen kişi de değişiklik gönderecekse Pro gerekir.
+2. Settings → Environment Variables → **Import .env** ile ayar dosyasını seçin, Production’a kaydedin ([Vercel](https://vercel.com/docs/environment-variables)). Preview’ı boş bırakın; o sürümler örnek metinlerle derlenir ve panelleri açılmaz. Değişkenler girilmeden başlayan ilk derleme durur, girdikten sonra yeniden yayınlayın (Redeploy).
+3. Yayınlayın. Bölge, veritabanının yanındadır: Dublin (`vercel.json`, `dub1`). `main` dalına giden her değişiklik kendiliğinden yayına çıkar.
+4. Yapı adımı getiren bir değişiklikten önce `npm run db:migrate` çalıştırın, yoksa derleme durur ve eski sürüm yayında kalır.
+
+Sınırlar (Aralık 2026, [süre](https://vercel.com/docs/functions/configuring-functions/duration), [boyut](https://vercel.com/docs/functions/limitations)): bir indirme 5 dakikada kesilir; Pro planında `maxDuration` ayarıyla en çok 13 dakikaya çıkar. Yüklenen dosya 4 MB’ı geçemez. Depoda 430 MB film ve görsel var; komut satırıyla göndermede sınır Hobby’de 100 MB, Pro’da 1 GB, depodan yayınlama için bir sınır yazmıyor ([Vercel](https://vercel.com/docs/limits)). Vercel’de henüz denenmedi; derleme, aynı ortam değişkenleriyle bu bilgisayarda denendi.
 
 ### Elle kurulan sunucu
 

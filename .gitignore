@@ -1,9 +1,12 @@
 node_modules
 .next
+# settings and keys, under whatever name somebody saves them; .env.example has no values
 .data
-.env
-.env.local
-.env.*.local
+.env*
+!.env.example
+*.env
+yayin-ayarlari*
+.vercel
 *.tsbuildinfo
 next-env.d.ts
 test-results

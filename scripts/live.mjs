@@ -19,6 +19,7 @@ const STEPS = [
 const MORE = {
   close: async () => (await import("./live/server.mjs")).gate(false), check: async () => (await import("./live/server.mjs")).visit(),
   upload: async (a) => (await import("./live/release.mjs")).upload({ sure: a.includes("--yes") }), settings: async () => (await import("./live/release.mjs")).applySettings(), files: async () => (await import("./live/server.mjs")).filesBack(),
+  share: async () => (await import("./live/share.mjs")).share(),
 };
 function overview() {
   const s = state(), open = STEPS.find(([, , at]) => !at(s)), next = open?.[0] === "open" && !s.www ? STEPS.find(([n]) => n === "domain") : open;
@@ -31,6 +32,7 @@ Ayrıca:
   upload                 Hazır paketi yeniden gönderir
   close                  Siteyi yeniden şifreler
   files                  Yeni bir sunucuya yüklenen dosyaları geri getirir
+  share                  Siteyi depodan başka biri yayınlayacaksa: Supabase’i hazırlar, ona verilecek ayar dosyasını yazar
   setup --project <kod>  Sizin açtığınız boş Supabase projesini kullanır
   setup --from-backup    Yeni bir Supabase projesini son yedekten kurar\n`);
 }

@@ -7,15 +7,17 @@ types.setTypeParser(1700, (v) => (v === null ? null : Number(v))); // numeric
 
 const g = globalThis as unknown as { __blinkPool?: Pool };
 export const hasDb = () => Boolean(env.databaseUrl);
+/** `next build`, as opposed to the running site. */
+const building = process.env.NEXT_PHASE === "phase-production-build";
 
 function pool(): Pool {
   if (!env.databaseUrl) throw new DbUnavailable();
   if (!g.__blinkPool) {
     g.__blinkPool = new Pool({
       connectionString: env.databaseUrl,
-      max: 8,
+      max: building ? 2 : process.env.VERCEL ? 3 : 8, // a hosting platform runs many copies of the site side by side
       idleTimeoutMillis: 20_000,
-      connectionTimeoutMillis: 5_000,
+      connectionTimeoutMillis: building ? 60_000 : 5_000,
       ssl: env.databaseSsl,
     });
     // A connection that breaks while nobody uses it, because the database restarts for example. The pool opens another one by itself; without a listener it would count as a crash.
@@ -36,6 +38,17 @@ const wrap = (c: Pool | PoolClient): Sql => async <T extends QueryResultRow>(tex
  * content reads, storing inquiries, rate limits, audit entries and auth plumbing.
  */
 export const system: Sql = (text, params) => wrap(pool())(text, params);
+
+/**
+ * Reads for the public pages. A build makes all of them at once, in many processes, and each one wants the same few rows. With a database
+ * in another country the queue would outlast every timeout, so while building, a process asks each question once.
+ */
+const answers = new Map<string, Promise<QueryResultRow[]>>();
+export const published: Sql = async <T extends QueryResultRow>(text: string, params: unknown[] = []) => {
+  if (!building) return system<T>(text, params);
+  const q = JSON.stringify([text, params]); if (!answers.has(q)) answers.set(q, system(text, params));
+  return structuredClone(await answers.get(q)!) as T[]; // a copy, so that no page can change what the next one reads
+};
 
 export async function systemTx<T>(fn: (sql: Sql) => Promise<T>): Promise<T> {
   const c = await pool().connect();

@@ -21,7 +21,7 @@ async function build(e) {
   const lock = readFileSync(path.join(ROOT, "package-lock.json"), "utf8"), mine = path.join(WORK, "package-lock.json");
   if (!existsSync(path.join(WORK, "node_modules")) || !existsSync(mine) || readFileSync(mine, "utf8") !== lock) { rmSync(path.join(WORK, "node_modules"), { recursive: true, force: true }); await clone(path.join(ROOT, "node_modules"), path.join(WORK, "node_modules")); writeFileSync(mine, lock); }
   rmSync(path.join(WORK, ".next/standalone"), { recursive: true, force: true });
-  await run(process.execPath, ["scripts/build.mjs"], { cwd: WORK, env: { ...base(), ...e, BUILD_STANDALONE: "1", NEXT_TELEMETRY_DISABLED: "1" }, quiet: true });
+  await run(process.execPath, ["scripts/build.mjs"], { cwd: WORK, env: { ...base(), ...e, BUILD_STANDALONE: "1", BLINK_RELEASE: "1", NEXT_TELEMETRY_DISABLED: "1" }, quiet: true });
 }
 
 /**

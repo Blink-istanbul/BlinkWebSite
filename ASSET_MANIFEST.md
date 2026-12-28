@@ -10,7 +10,7 @@ Bu dosyayı `npx tsx tools/media/asset-manifest.mts` üretir. Elle düzenlemeyin
 
 1. **Panelden (önerilen):** Yönetim → Medya → dosyayı açın → *Dosyayı değiştir*. Kimlik (ID) aynı kalır, dosyanın geçtiği bütün sayfalar hemen güncellenir.
 2. Nihai dosya yüklenince *Kaynak ve haklar* alanını doldurun, onay durumunu değiştirin.
-3. **Dosyadan:** `public/media` altındaki dosyanın üzerine aynı adla yazın. Sonra `node tools/media/build.mjs . manifest`, `npm run db:seed -- --force` ve `npm run build` çalıştırın. İlk komut boyutu, süreyi ve adresteki sürüm numarasını (`?v=…`) yeniler; atlanırsa eski ziyaretçiler 30 gün boyunca eski görseli görür.
+3. **Dosyadan:** `public/media` altındaki dosyanın üzerine aynı adla yazın. Sonra `node tools/media/build.mjs . manifest`, `npm run db:seed -- --force` ve `npm run build` çalıştırın. İlk komut boyutu, süreyi ve adresteki sürüm numarasını (`?v=…`) yeniler; atlanırsa eski ziyaretçiler 30 gün boyunca eski görseli görür. Bu yol yalnızca yerel veritabanı içindir, yayındaki sitede dosyayı panelden değiştirin.
 
 **Filmler:** MP4 (H.264, yuv420p, fast start). Döngülerde ve showreel’de ses kanalı olmasın, sitenin müziği ayrı bir dosya. Döngüler ilk karesinde bitmeli. 1080p döngü için 2,5 MB, küçük sürüm için 0,8 MB iyi bir üst sınır. Bir dakikadan uzun filmlerde Mux ya da Cloudflare Stream kullanıp oynatma kimliğini girin (INTEGRATIONS.md).
 

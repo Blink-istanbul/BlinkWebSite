@@ -2,7 +2,7 @@
 
 İki dilli (İngilizce ve Türkçe) ajans sitesi, müşteri paneli ve yönetim paneli. Tek bir Next.js uygulaması.
 
-GitHub’daki depo özeldir. Müşteri kayıtları, giriş bilgileri, anahtarlar (`.data`, `.env.local`) ve özgün filmler (`Örnek_İşler`) orada yoktur, yalnızca BLINK’in bilgisayarındadır.
+GitHub’daki depo özeldir. İçerik ve müşteri kayıtları Supabase’dedir; giriş bilgileri, anahtarlar (`.data`, `.env.local`) ve özgün filmler (`Örnek_İşler`) yalnızca BLINK’in bilgisayarındadır. Hiçbiri depoda yoktur.
 
 | Adres | Ne |
 | --- | --- |
@@ -17,43 +17,64 @@ Bu klasördeki **Siteyi Aç.command** dosyasına çift tıklayın. Bir pencere a
 
 Site, o pencere açık kaldığı sürece çalışır ve yalnızca bu bilgisayardan görülür. Mac ilk açılışta Terminal'in Masaüstü klasörüne erişmesi için izin isterse izin verin.
 
-## Kodla çalışmaya başlamak
+## Depoyu devralmak: gerçek verilerle açmak ve yayına almak
 
-Depoya davet edildiyseniz GitHub’dan gelen daveti kabul edin, sonra kodu indirin. Filmler de içinde olduğu için yaklaşık 430 MB sürer:
+GitHub’dan gelen daveti kabul edin ve BLINK’ten **ayar dosyasını** isteyin. İçerik, müşteriler ve projeler Supabase’de durur, dosya siteyi oraya bağlar. Depoda anahtar yoktur ve olmamalıdır.
 
 ```bash
 git clone https://github.com/Blink-istanbul/BlinkWebSite.git
 ```
 
-İndirdiğiniz klasörde [aşağıdaki iki komut](#bilgisayarınızda-çalıştırmak) yeterli. Site demo müşteriler ve demo hesaplarla açılır, BLINK’ten anahtar ya da şifre istemeniz gerekmez. `npm install` sonundaki “install scripts” uyarısını geçebilirsiniz, site onlar olmadan da çalışır.
-
-- **Önce okuyun:** [ARCHITECTURE.md](ARCHITECTURE.md) ve [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md). Next.js’in bu sürümü öncekilerden farklıdır, kılavuzu `node_modules/next/dist/docs` içindedir
-- **Değişiklik göndermek:** Kendi dalınızda çalışın ve `main` için pull request açın. Göndermeden önce `npm test`, `npm run typecheck` ve `npm run lint`
-- **Depoda olmayanlar:** gerçek müşteri kayıtları, canlı veritabanının ve Google Drive’ın anahtarları. `npm run live` ve `npm run github` yalnızca BLINK’in bilgisayarında işe yarar
-- **BLINK’e sormadan değişmeyenler:** logo, müşteri filmleri, canlı veritabanı ve yayın. Doğrulanmamış marka, ödül ya da rakam eklenmez
-- Bu adımlar temiz bir kopyayla Mac’te denendi. Windows ve Linux’ta denenmedi
-
-## Google Drive’ı bağlamak
-
-Müşteri panelindeki Arşiv ve Belgeler, Google Drive klasörlerinden beslenir. Bağlanana kadar yerel demo klasörleri görünür. Google’dan bir anahtar dosyası alıp **Google Drive Bağla.command** dosyasına çift tıklamanız yeterli. Adımlar: [INTEGRATIONS.md](INTEGRATIONS.md#google-drive).
-
-## Bilgisayarınızda çalıştırmak
-
-Gereken tek şey Node.js 22 ya da üstü. Hesap, API anahtarı ya da ayrı bir veritabanı kurulumu gerekmez.
+Filmler de içinde olduğu için yaklaşık 430 MB iner. Node.js 22 ya da üstü gerekir. İndirdiğiniz klasörde:
 
 ```bash
 npm install
 ```
 
+Ayar dosyasını bu klasöre **`.env.local`** adıyla koyun (Git onu görmez, depoya gitmez), sonra bağlantıyı denetleyin:
+
+```bash
+npm run check
+```
+
+Komut hiçbir şeyi değiştirmez; veritabanı, giriş, dosya alanları ve Google Drive bağlı mı, tek tek yazar. Hepsi tamamsa site gerçek verilerle açılır:
+
 ```bash
 npm run dev
 ```
 
-Site http://localhost:4300 adresinde açılır. İlk çalıştırmada proje kendi PostgreSQL veritabanını `.data/postgres` içinde kurar, demo içeriği yükler ve demo hesapları oluşturur.
+**Dikkat:** Panelde yaptığınız her değişiklik o anda gerçek kayıtlara yazılır.
 
-**Demo kullanıcı adları ve şifreler** `.data/demo-accounts.json` dosyasındadır (`username`, `password`). Şifreler her kurulumda rastgele üretilir ve yalnızca bu bilgisayarda çalışır. `maison`, `maison.crew` ve `halo` müşteri hesabıdır. `super`, `admin`, `editor` ve `sales` ekip hesabıdır, yönetim panelini açar. Hepsi sitedeki Müşteri Paneli düğmesinden de girebilir. Demo müşterileri yönetim panelinden silebilirsiniz, site yeniden açılınca geri gelmezler. Bu bilgisayarda 28 Aralık 2026’da silindiler, bu üç hesap artık burada çalışmaz.
+Yayına almak: [DEPLOYMENT.md](DEPLOYMENT.md#depodan-yayınlamak). Ayarlar eksikse derleme durur ve neyin eksik olduğunu yazar, yani demo verilerle bir site yayına çıkamaz.
 
-Yerel çalışmada **hiçbir e-posta gönderilmez**. Gidecek e-postalar `.data/outbox` klasörüne HTML olarak yazılır.
+- **Önce okuyun:** [ARCHITECTURE.md](ARCHITECTURE.md) ve [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md). Next.js’in bu sürümü öncekilerden farklıdır, kılavuzu `node_modules/next/dist/docs` içindedir
+- **Değişiklik göndermek:** Kendi dalınızda çalışın ve `main` için pull request açın. Göndermeden önce `npm test`, `npm run typecheck` ve `npm run lint`
+- **BLINK’e sormadan değişmeyenler:** logo, müşteri filmleri, müşteri kayıtları. Doğrulanmamış marka, ödül ya da rakam eklenmez
+- `npm run live` ve `npm run github` yalnızca BLINK’in bilgisayarında işe yarar
+
+## Google Drive’ı bağlamak
+
+Müşteri panelindeki Arşiv ve Belgeler, Google Drive klasörlerinden beslenir. Bağlanana kadar yerel demo klasörleri görünür. Google’dan bir anahtar dosyası alıp **Google Drive Bağla.command** dosyasına çift tıklamanız yeterli. Adımlar: [INTEGRATIONS.md](INTEGRATIONS.md#google-drive).
+
+## Hangi verilerle açılır
+
+`npm run dev` siteyi http://localhost:4300 adresinde açar ve hangi verileri kullandığını yazar:
+
+| Durum | Veriler |
+| --- | --- |
+| Klasörde ayar dosyası var (`.env.local`, içinde `DATABASE_URL`) | Yayındaki gerçek içerik ve müşteriler |
+| BLINK’in bilgisayarındaki gibi, daha önce kullanılmış bir yerel veritabanı var | O veritabanı (`.data/postgres`). Yayındaki siteye bağlı değildir |
+| İkisi de yok | Site açılmaz, ayar dosyasını ister |
+
+Yalnızca koda bakacaksanız ve gerçek verilere ihtiyacınız yoksa, uydurma müşterilerle açmak için:
+
+```bash
+npm run demo
+```
+
+İlk çalıştırmada proje kendi PostgreSQL veritabanını kurar ve demo hesapları oluşturur. **Demo kullanıcı adları ve şifreler** `.data/demo-accounts.json` dosyasındadır (`username`, `password`). Şifreler her kurulumda rastgele üretilir ve yalnızca o bilgisayarda çalışır. `maison`, `maison.crew` ve `halo` müşteri hesabıdır. `super`, `admin`, `editor` ve `sales` ekip hesabıdır, yönetim panelini açar. Demo müşterileri yönetim panelinden silebilirsiniz, site yeniden açılınca geri gelmezler. BLINK’in bilgisayarında 28 Aralık 2026’da silindiler.
+
+Demo verilerle **hiçbir e-posta gönderilmez**. Gidecek e-postalar `.data/outbox` klasörüne HTML olarak yazılır.
 
 ## Yayın sürümünü denemek
 
@@ -67,7 +88,7 @@ npm run build
 npm run start:local
 ```
 
-Adres: http://localhost:4301. Aynı yerel veritabanını ve panelde yaptığınız değişiklikleri kullanır.
+Adres: http://localhost:4301. Verileri `npm run dev` ile aynı kurala göre seçer.
 
 ## Testler
 
@@ -97,9 +118,12 @@ Neyin nasıl test edildiği [TEST_REPORT.md](TEST_REPORT.md) dosyasında.
 
 | Komut | Ne yapar |
 | --- | --- |
+| `npm run check` | Gerçek veriler bağlı mı, bakar: ayarlar, veritabanı, giriş, dosya alanları, Google Drive. Hiçbir şeyi değiştirmez |
+| `npm run backup` | Yayındaki veritabanının yedeğini `.data/yedek` klasörüne alır ([ayrıntı](DEPLOYMENT.md#depodan-yayınlamak)) |
+| `npm run demo` | Siteyi uydurma müşterilerle açar, gerçek verilere bağlanmaz |
 | `npm run db:migrate` | `db/migrations` içindeki yeni dosyaları uygular |
 | `npm run db:seed` | Eksik başlangıç içeriğini ekler, var olana dokunmaz |
-| `npm run db:seed -- --force` | Başlangıç içeriğini dosyalardaki haline döndürür. Panelde bu kayıtlarda yapılan değişiklikler kaybolur |
+| `npm run db:seed -- --force` | Başlangıç içeriğini dosyalardaki haline döndürür. Panelde bu kayıtlarda yapılan değişiklikler kaybolur. Yayındaki veritabanında çalışmaz |
 | `npm run db:reset` | Yalnızca yerel veritabanını siler ve yeniden kurar. Bu bilgisayarda gerçek müşteri açıldıysa durur ve adlarını söyler. Yine de silmek için: `npm run db:reset -- --force` |
 | `npm run admin:create -- siz@sirket.com "Ad Soyad"` | Yayında ilk Süper Yönetici’yi davet eder |
 | `npm run drive:connect` | Google Drive anahtarını denetler ve yerel ayarlara yazar |
@@ -127,5 +151,6 @@ Neyin nasıl test edildiği [TEST_REPORT.md](TEST_REPORT.md) dosyasında.
 
 - **“Port kullanımda”**: `npm run dev -- -p 4310` ile başka port verin. Yerel veritabanının portunu `BLINK_PG_PORT` değiştirir (varsayılan 54611).
 - **Sayfa sürekli kendine yönleniyor**: Sunucuyu `127.0.0.1` ile başlatmayın. `localhost` ya da `0.0.0.0` kullanın.
+- **Gerçek ayarlarla panele girilmiyor**: `localhost` adresinde Chrome ya da Firefox kullanın. Oturum çerezi güvenli bağlantı ister, Safari onu `localhost` için kabul etmez.
 - **Demo hesap girmiyor**: Demo giriş yalnızca `localhost` adresinde çalışır. Telefondan ya da ağdaki başka cihazdan bilerek kapalıdır.
 - **Her şeyi baştan kurmak**: `npm run db:reset`. Panelde açtığınız gerçek müşteriler de silinir, bu yüzden komut önce onları sayar ve durur.

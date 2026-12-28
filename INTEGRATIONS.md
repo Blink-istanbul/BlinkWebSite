@@ -2,12 +2,12 @@
 
 Her dış servisin yerelde çalışan bir karşılığı var. Hangisinin etkin olduğu Yönetim → Genel bakış ekranında yazar.
 
-**Google Drive dışında hiçbiri gerçek bir hesapla denenmedi**, çünkü anahtar verilmedi. “Durum” sütunu neyin nasıl denendiğini söyler.
+Gerçek hesapla denenenler **Google Drive** ve, yalnızca okuyarak, **Supabase.** Ötekiler için anahtar verilmedi. “Durum” sütunu neyin nasıl denendiğini söyler. Neyin bağlı olduğuna `npm run check` de bakar.
 
 | Servis | Yerelde yerine geçen | Durum |
 | --- | --- | --- |
-| Supabase (giriş) | Yerel demo giriş | Taklit bir Supabase sunucusuyla denendi: kullanıcı adıyla ve e-postayla giriş, yanlış şifre, davet, şifre belirleme, unutulan şifre, oturum yenileme, çıkış, yan yana açık iki panel, panelden şifreyle hesap açma, yeni şifre verme ve silme |
-| Supabase (veritabanı) | Yerel PostgreSQL | Aynı migration dosyaları yerelde çalışıyor. Kurulum, taşıma, gece yedeği ve geri yükleme, Supabase’in yetki düzenini taklit eden bir PostgreSQL’de denendi. Supabase’in kendisinde denenmedi |
+| Supabase (giriş) | Yerel demo giriş | Taklit bir Supabase sunucusuyla denendi: kullanıcı adıyla ve e-postayla giriş, yanlış şifre, davet, şifre belirleme, unutulan şifre, oturum yenileme, çıkış, yan yana açık iki panel, panelden şifreyle hesap açma, yeni şifre verme ve silme. Gerçek projede servisin açık, dışarıdan üyeliğin kapalı ve üç hesabın girişe hazır olduğu görüldü; şifreyle giriş orada henüz denenmedi |
+| Supabase (veritabanı) | Yerel PostgreSQL | Aynı migration dosyaları yerelde çalışıyor. Kurulum, taşıma, gece yedeği ve geri yükleme, Supabase’in yetki düzenini taklit eden bir PostgreSQL’de denendi. Gerçek projede kurulum ve taşıma çalıştı; site onunla derlendi ve açıldı, her müşterinin yalnızca kendini gördüğü orada doğrulandı |
 | Supabase (dosya) | `.data/uploads`, `.data/media` | Kendi sunucunuzda dosyalar sunucuda durur, Supabase’e yalnızca kopyaları gider. Kopyalama ve geri getirme taklit bir depoyla denendi |
 | Google Drive | `.data/drive` klasörleri | Gerçek hesaba bağlı ve iki müşterinin gerçek klasörüyle denendi: 1.391 dosyalık arşiv, 947 MB’lık film, fotoğraflar, dosya ve klasör indirme. Gerçek bir PDF henüz denenmedi |
 | Resend | `.data/outbox` | Alan adı, DNS kayıtları, gönderim anahtarı ve e-postalar taklit bir Resend’le denendi, gerçek hesapla denenmedi |

@@ -20,7 +20,7 @@ src/
     repos/ actions/   okuma ve yazma işlemleri
 db/migrations/        üretimde de çalışan SQL
 db/dev/               yalnızca yerel: roller, demo giriş
-scripts/              yerel veritabanı, tohum veri, ilk yönetici
+scripts/              hangi verilerle açılacağı, bağlantı denetimi, yerel veritabanı, tohum veri, yayın araçları
 tools/                CGI sahneleri, Dreamina notları, video işleme, görsel listesi
 ```
 
@@ -28,7 +28,7 @@ tools/                CGI sahneleri, Dreamina notları, video işleme, görsel l
 
 ## Sayfalar nasıl üretilir
 
-Herkese açık sayfalar önceden üretilir ve saatte bir tazelenir. Panelde yayınlanan değişiklik hemen yansır. İçerik `cms_entries` tablosundan gelir. `DATABASE_URL` hiç tanımlı değilse `src/content` içindeki başlangıç içeriği kullanılır.
+Herkese açık sayfalar önceden üretilir ve saatte bir tazelenir. Panelde yayınlanan değişiklik hemen yansır. İçerik `cms_entries` tablosundan gelir. Derlemede her süreç aynı soruyu veritabanına bir kez sorar (`published`, `server/db/index.ts`): sayfaların hepsi birden üretilirken uzaktaki bir veritabanında bağlantı sırası süre aşımına uğruyordu. Ayarlar eksikse `npm run build` durur (`scripts/ready.mjs`), böylece bağlı olmayan bir site yayına çıkmaz.
 
 **Veritabanı kesilirse** önceden üretilmiş herkese açık sayfalar açık kalır (denendi). Formlar başarı göstermez, hata verir. Portal ve panel iki dilli bir “birazdan yeniden deneyin” ekranı gösterir, `/api/health` 503 döner.
 

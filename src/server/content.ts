@@ -6,7 +6,7 @@ import type { Article, ClientLogo, L, LabExperiment, Landing, LegalDoc, Locale, 
 import type { PagesContent } from "@/content/pages";
 import { defaultSettings, type Settings } from "@/content/settings";
 import { path, type Route, type Slugs } from "@/lib/routes";
-import { hasDb, system } from "./db";
+import { hasDb, published } from "./db";
 
 /**
  * Everything the public site shows comes through this file.
@@ -28,7 +28,7 @@ const files: { [K in Collection]: () => Promise<Collections[K][]> } = {
 
 export const getSettings = cache(async (): Promise<Settings> => {
   if (!hasDb()) return defaultSettings;
-  const rows = await system<{ key: string; value: unknown }>("select key, value from settings where is_public"), kept = Object.fromEntries(rows.map((r) => [r.key, r.value])) as Partial<Settings>;
+  const rows = await published<{ key: string; value: unknown }>("select key, value from settings where is_public"), kept = Object.fromEntries(rows.map((r) => [r.key, r.value])) as Partial<Settings>;
   // Contact details saved before a field existed: the new field is empty, not missing.
   return { ...defaultSettings, ...kept, contact: { ...defaultSettings.contact, ...kept.contact } };
 });
@@ -36,7 +36,7 @@ export const getSettings = cache(async (): Promise<Settings> => {
 async function read<K extends Collection>(name: K, drafts: boolean): Promise<Collections[K][]> {
   if (!hasDb()) return files[name]();
   const { visibility } = await getSettings();
-  const rows = await system<{ data: Collections[K] }>(
+  const rows = await published<{ data: Collections[K] }>(
     "select data from cms_entries where collection = $1 and (status = 'published' or $2) and (not is_demo or $3) order by sort, created_at", [name, drafts, visibility.demo]);
   return rows.map((r) => r.data);
 }
@@ -54,7 +54,7 @@ export const otherSlugs = cache(async (from: Locale): Promise<Slugs> => {
 /** When entries went onto the site and when they last changed, for search engines. Without a database nobody knows, and nothing is claimed. */
 export const getDates = cache(async () => {
   const { visibility } = await getSettings();
-  const rows = hasDb() ? await system<{ at: string; added: Date; changed: Date }>(
+  const rows = hasDb() ? await published<{ at: string; added: Date; changed: Date }>(
     `select collection || ':' || coalesce(data->'slug'->>'en', key) as at, created_at as added, updated_at as changed from cms_entries where status = 'published' and (not is_demo or $1)
      union all select 'settings:' || key, updated_at, updated_at from settings where is_public`, [visibility.demo]) : [];
   const all = new Map(rows.map((r) => [r.at, { added: r.added.toISOString(), changed: r.changed.toISOString() }]));
@@ -69,7 +69,7 @@ export const getDates = cache(async () => {
 export const getPages = cache(async (): Promise<PagesContent> => {
   const { pages } = await import("@/content/pages");
   if (!hasDb()) return pages;
-  const rows = await system<{ key: string; data: object }>("select key, data from cms_entries where collection = 'pages'");
+  const rows = await published<{ key: string; data: object }>("select key, data from cms_entries where collection = 'pages'");
   const db = Object.fromEntries(rows.map((r) => [r.key, r.data])) as Record<string, object>;
   // New copy keys that were added in code after the first seed fall back to the file.
   return Object.fromEntries(Object.entries(pages).map(([k, v]) => [k, { ...v, ...db[k] }])) as unknown as PagesContent;
@@ -95,7 +95,7 @@ export function toMedia(a: MediaAsset, locale: Locale): Media {
 const loadMedia = cache(async (): Promise<Map<string, MediaAsset>> => {
   const shipped = async () => new Map((await import("@/content/media")).media.map((m) => [m.id, m] as const));
   if (!hasDb()) return shipped();
-  const rows = await system<{ id: string; kind: MediaAsset["kind"]; data: Omit<MediaAsset, "id" | "kind"> }>("select id, kind, data from media_assets");
+  const rows = await published<{ id: string; kind: MediaAsset["kind"]; data: Omit<MediaAsset, "id" | "kind"> }>("select id, kind, data from media_assets");
   return rows.length ? new Map(rows.map((r) => [r.id, { id: r.id, kind: r.kind, ...r.data }])) : shipped();
 });
 
