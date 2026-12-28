@@ -16,7 +16,31 @@ export async function domain() {
   const d = (await ask("Sitenin alan adı, www olmadan", { def, check: (v) => (/^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(v) && !/^www\./i.test(v) ? null : "Yalnızca alan adını yazın, örneğin sirket.com") })).toLowerCase();
   setState({ domain: d }); return d;
 }
-export const askToken = () => ask("Supabase erişim anahtarı (yapıştırıp Enter’a basın, ekranda görünmez)", { hidden: true, check: (v) => (/^\S{20,}$/.test(v) ? null : "Bu bir erişim anahtarına benzemiyor. sbp_ ile başlayan metnin tamamını kopyalayın.") });
+const TOKENS = "https://supabase.com/dashboard/account/tokens";
+/** Copied twice, or together with its name: the token itself is still in there. */
+const tokenIn = (v) => v.match(/sbp_(?:(?!sbp_)\w){20,}/)?.[0];
+/** What was pasted instead of a token, in words that help. */
+export const wrongToken = (v) => (tokenIn(v) ? null
+  : /^https?:|supabase\.(co|com)/i.test(v) ? "Bu bir internet adresi. Gereken şey, yukarıdaki sayfada oluşturacağınız, sbp_ ile başlayan anahtar."
+  : /^(sb_|eyJ)/.test(v) ? "Bu, projenin kendi anahtarı. Gereken şey hesabınızın erişim anahtarı: yukarıdaki sayfada oluşturulur ve sbp_ ile başlar."
+  : "Bu bir erişim anahtarına benzemiyor. sbp_ ile başlayan metnin tamamını kopyalayın.");
+/** Asks until Supabase accepts the token. A wrong one changes nothing, so there is no reason to give up. Without `ref` it has to reach the whole account. */
+export async function account(ref) {
+  // The names of the fields and buttons are the ones of the dashboard.
+  console.log(`Bu adım için Supabase hesabınızda bir erişim anahtarı oluşturun. Projenin adresi ya da sb_ ile başlayan proje anahtarı olmaz.
+  1. Bu sayfayı açıp “Generate new token” deyin: ${TOKENS}
+  2. Name: BLINK, Expires in: 1 day
+  ${ref ? "3. Resource access: “Project”. Altında organizasyonunuzu ve yalnızca bu projeyi seçin\n  4. Permissions: listeden “Full access”\n  5. “Review access”, sonra “Create token” deyin" : "3. Hesabın tamamına erişen (legacy) anahtarı seçin, çünkü araç yeni bir proje açabilir\n  4. “Generate token” deyin"}. Çıkan, sbp_ ile başlayan metni kopyalayıp buraya yapıştırın`);
+  for (;;) {
+    const sb = supabase(tokenIn(await ask("Erişim anahtarı (yapıştırıp Enter’a basın, ekranda görünmez)", { hidden: true, check: wrongToken })));
+    try { await sb("GET", ref ? `/projects/${ref}` : "/projects"); console.log("  ✓ Anahtar çalışıyor."); return sb; }
+    catch (e) {
+      if (e.status === 401) console.log("  Supabase bu anahtarı tanımadı. Tamamını kopyaladığınızdan ve süresinin dolmadığından emin olup yeniden yapıştırın.");
+      else if (e.status === 403 || e.status === 404) console.log(ref ? "  Anahtar geçerli ama bu projeye ulaşamıyor. Projeyi açtığınız hesapta yenisini oluşturun; bu projeyi ve “Full access” iznini seçin." : "  Anahtar geçerli ama hesabın tamamına ulaşamıyor. Hesabın tamamına erişen bir anahtar oluşturun.");
+      else throw e;
+    }
+  }
+}
 export const supabase = (token) => (method, where, body) => call(API, token, method, `/v1${where}`, body);
 
 const PLACES = { "eu-central-1": "Frankfurt", "eu-west-1": "İrlanda", "eu-west-2": "Londra", "eu-west-3": "Paris", "eu-north-1": "Stockholm", "eu-central-2": "Zürih" };
@@ -107,7 +131,7 @@ export async function setup({ backup = false, use } = {}) {
   const google = existsSync(path.join(ROOT, ".env.local")) ? parseEnv(readFileSync(path.join(ROOT, ".env.local"), "utf8")) : {};
 
   step("1. Supabase projesi");
-  const sb = supabase(await askToken()), { ref, pass } = await project(sb, use);
+  const sb = await account(state().supabase?.ref ?? use ?? state().use), { ref, pass } = await project(sb, use);
   console.log("  Proje hazırlanıyor, bu bir iki dakika sürebilir."); await healthy(sb, ref);
 
   step("2. Bağlantı ve güvenlik");

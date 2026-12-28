@@ -46,6 +46,11 @@ describe("nightly backups", () => {
   });
 });
 
+describe("what was pasted instead of a Supabase access token", () => {
+  it.each([["https://abcdefghijklmnopqrst.supabase.co", /internet adresi/], ["sb_publishable_0123456789abcdef", /projenin kendi anahtarı/], ["eyJhbGciOiJIUzI1NiJ9.e30.x", /projenin kendi anahtarı/], ["example.com", /benzemiyor/], ["sbp_short", /benzemiyor/]])("is named: %s", (v, why) => { expect(call(start.wrongToken, v)).toMatch(why); });
+  it("does no harm when the token is in there, twice or with its name", () => { const t = `sbp_fc${"0123456789".repeat(3)}`; for (const v of [t, t + t, `SUPABASE_ACCESS_TOKEN=${t}`, `"${t}"`]) expect(call(start.wrongToken, v)).toBeNull(); });
+});
+
 describe("a Supabase project that somebody opened by hand", () => {
   const ref = "abcdefghijklmnopqrst", up = { name: "Blink", region: "eu-west-1", status: "ACTIVE_HEALTHY" }, refused = (status: number) => Object.assign(new Error("no"), { status });
   /** Its management interface. Keeps every request, so that the test can see whether anything was changed. */

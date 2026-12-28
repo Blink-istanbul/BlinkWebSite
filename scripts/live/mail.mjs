@@ -1,6 +1,6 @@
 import { connect } from "../lib-db.mjs";
 import { Stop, ask, call, env, file, longUrl, setEnv, setState, sleep, state, write } from "./common.mjs";
-import { askToken, domain, supabase } from "./setup.mjs";
+import { account, domain } from "./setup.mjs";
 
 const RESEND = process.env.RESEND_API ?? "https://api.resend.com", REGION = "eu-west-1";
 
@@ -42,7 +42,7 @@ export async function mail() {
   const { token } = await rs("POST", "/api-keys", { name: "blink-site", permission: "sending_access", domain_id: d.id });
   setEnv({ RESEND_API_KEY: token }); console.log("✓ Alan adı doğrulandı, site e-posta gönderebilir.\n\nŞimdi aynı göndericiyi panellerin şifre e-postaları için de ayarlayalım.");
   const c = await connect(longUrl(e), e); let contact; try { contact = (await c.query("select value from settings where key = 'contact'")).rows[0]?.value ?? {}; } finally { await c.end(); }
-  await supabase(await askToken())("PATCH", `/projects/${state().supabase.ref}/config/auth`, { smtp_host: "smtp.resend.com", smtp_port: "465", smtp_user: "resend", smtp_pass: token, smtp_sender_name: "BLINK", smtp_admin_email: `hello@${site}`, ...templates(contact) });
+  const sb = await account(state().supabase.ref); await sb("PATCH", `/projects/${state().supabase.ref}/config/auth`, { smtp_host: "smtp.resend.com", smtp_port: "465", smtp_user: "resend", smtp_pass: token, smtp_sender_name: "BLINK", smtp_admin_email: `hello@${site}`, ...templates(contact) });
   setState({ mail: new Date().toISOString() });
   console.log("✓ Davet ve şifre e-postaları BLINK adıyla gidecek.\n\nTam yetkili Resend anahtarını ve Supabase erişim anahtarını artık silebilirsiniz. Sitenin kullandığı anahtar yalnızca gönderebilir.\nAyarların siteye ulaşması için: npm run live -- settings");
   return true;

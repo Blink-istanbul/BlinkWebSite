@@ -30,7 +30,7 @@ Her satır bir adım. Anahtar ve şifreleri yalnızca kendi Terminal pencerenize
 ### 1. Supabase
 
 1. [supabase.com/dashboard](https://supabase.com/dashboard) adresinde boş bir proje açın: plan **Free**, bölge Frankfurt ya da İrlanda. BLINK için açıldı: “Blink”, İrlanda.
-2. [Hesap → Access Tokens](https://supabase.com/dashboard/account/tokens) sayfasında bir anahtar oluşturun. Süresi kısa olsun, iş bitince silin.
+2. [Hesap → Access Tokens](https://supabase.com/dashboard/account/tokens) sayfasında **Generate new token** deyin. **Expires in:** 1 day. **Resource access:** Project, altından yalnızca bu proje. **Permissions:** Full access. Sonra **Review access** ve **Create token**. Anahtar `sbp_` ile başlar ve bir kez gösterilir; iş bitince silin.
 3. Çalıştırın. Kod, projenin adresinde `project/` sözcüğünden sonra gelen 20 harftir:
 
 ```bash
@@ -201,7 +201,7 @@ npm run github
 
 Bu bilgisayarda, gerçek alan adları bu bilgisayara yönlendirilerek ve HTTPS üzerinden:
 
-- Kurulum, elle açılmış bir projede: yanlış anahtar, başka hesabın projesi, boş olmayan proje, “hayır” yanıtı, kısa ve tutmayan şifre. Aracın kendi açtığı projede: ücretli plan, yarıda kesilme
+- Kurulum, elle açılmış bir projede: anahtar yerine adres ya da proje anahtarı yapıştırmak, geçersiz anahtar, başka hesabın projesi, boş olmayan proje, “hayır” yanıtı, kısa ve tutmayan şifre. Aracın kendi açtığı projede: ücretli plan, yarıda kesilme
 - Bağlantı hızı: İrlanda, Frankfurt’a göre panel sayfalarına en çok 0,1 saniye ekliyor (taklit gecikmeyle ölçüldü). Herkese açık sayfalar etkilenmiyor
 - İki panelin taşınması ve iki tarafın satır satır karşılaştırılması. Oturum açmamış birinin hiçbir tabloyu okuyamadığı
 - Yayın, ikinci yayın, bozuk sürümün geri alınması, süren indirmeyi bekleme, web sunucusunun reddettiği ayar

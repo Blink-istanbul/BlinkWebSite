@@ -6,7 +6,7 @@
 
 | Kontrol | Sonuç |
 | --- | --- |
-| Birim ve veritabanı testleri (`npm test`) | 241 / 241 geçti |
+| Birim ve veritabanı testleri (`npm test`) | 247 / 247 geçti |
 | Uçtan uca testler (`npm run test:e2e`, Chrome) | 134 / 134 geçti |
 | Safari motorunda elle kontrol (WebKit) | Sorun bulunmadı |
 | Tip denetimi ve lint | Temiz |
@@ -14,7 +14,7 @@
 | Sunucu paketi (standalone) | Çalıştı |
 | Docker imajı | **Denenmedi**, Docker kurulu değil |
 | Google Drive, gerçek hesapla | Bağlantı, izinler, 1.391 dosyalık gerçek arşiv, 947 MB’lık film, fotoğraflar ve klasör indirme çalıştı. Gerçek PDF **denenmedi** |
-| Yayın provası: elle açılmış boş Supabase projesinden açık siteye | 53 / 53 geçti, taklit hesaplar ve sahte bir sunucuyla |
+| Yayın provası: elle açılmış boş Supabase projesinden açık siteye | 58 / 58 geçti, taklit hesaplar ve sahte bir sunucuyla |
 | Diğer dış servisler ve gerçek sunucu | **Denenmedi**, anahtar yok |
 
 ## Uçtan uca testlerin kapsamı
