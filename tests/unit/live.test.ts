@@ -7,11 +7,11 @@ import { backupText } from "@/lib/backup";
 import { say } from "@/lib/say";
 
 /** The tools behind `npm run live`: what they may keep, throw away and believe. */
-let dir = "", tools: Record<string, (...a: never[]) => unknown>, common: Record<string, (...a: never[]) => unknown>, start: Record<string, (...a: never[]) => unknown>, names: Record<string, (...a: never[]) => unknown>;
+let dir = "", tools: Record<string, (...a: never[]) => unknown>, common: Record<string, (...a: never[]) => unknown>, start: Record<string, (...a: never[]) => unknown>, names: Record<string, (...a: never[]) => unknown>, hub: Record<string, (...a: never[]) => unknown>;
 beforeAll(async () => {
   dir = mkdtempSync(path.join(tmpdir(), "blink-live-")); process.env.BLINK_LIVE_DIR = path.join(dir, "live");
   // @ts-expect-error plain JavaScript
-  tools = await import("../../scripts/live/backup.mjs"); common = await import("../../scripts/live/common.mjs" as string); names = await import("../../scripts/live/zone.mjs" as string); start = await import("../../scripts/live/setup.mjs" as string);
+  tools = await import("../../scripts/live/backup.mjs"); common = await import("../../scripts/live/common.mjs" as string); names = await import("../../scripts/live/zone.mjs" as string); start = await import("../../scripts/live/setup.mjs" as string); hub = await import("../../scripts/live/github.mjs" as string);
 });
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
 const call = (f: (...a: never[]) => unknown, ...a: unknown[]) => f(...(a as never[]));
@@ -49,6 +49,11 @@ describe("nightly backups", () => {
 describe("what was pasted instead of a Supabase access token", () => {
   it.each([["https://abcdefghijklmnopqrst.supabase.co", /internet adresi/], ["sb_publishable_0123456789abcdef", /projenin kendi anahtarı/], ["eyJhbGciOiJIUzI1NiJ9.e30.x", /projenin kendi anahtarı/], ["example.com", /benzemiyor/], ["sbp_short", /benzemiyor/]])("is named: %s", (v, why) => { expect(call(start.wrongToken, v)).toMatch(why); });
   it("does no harm when the token is in there, twice or with its name", () => { const t = `sbp_fc${"0123456789".repeat(3)}`; for (const v of [t, t + t, `SUPABASE_ACCESS_TOKEN=${t}`, `"${t}"`]) expect(call(start.wrongToken, v)).toBeNull(); });
+});
+
+describe("what was pasted instead of a GitHub key", () => {
+  it.each([["Hesap-Sifrem-2026!", /Hesap şifreniz burada çalışmaz/], ["https://github.com/Blink-istanbul", /internet adresi/], ["github_pat_11ABCDEFG0", /bir kısmı eksik/], ["ghp_short", /bir kısmı eksik/]])("is named: %s", (v, why) => { expect(call(hub.wrongKey, v)).toMatch(why); });
+  it("does no harm when the key is in there, twice or with its name", () => { for (const k of [`github_pat_11${"aB3c".repeat(5)}_${"xY7z".repeat(14)}`, `ghp_${"aB3c".repeat(9)}`]) for (const v of [k, k + k, `token: ${k}`, `"${k}"`]) expect(call(hub.wrongKey, v)).toBeNull(); });
 });
 
 describe("a Supabase project that somebody opened by hand", () => {

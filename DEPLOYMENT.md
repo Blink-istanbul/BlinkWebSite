@@ -201,13 +201,14 @@ git add -A && git commit -m "Ne değişti"
 npm run github
 ```
 
-İlk seferde GitHub erişim anahtarını sorar; Mac onu Anahtar Zinciri’nde saklar. Yükleme yarıda kesilirse aynı komut kaldığı yerden sürer.
+İlk seferde bir GitHub anahtarı ister ve nasıl oluşturulacağını yazar; GitHub hesabının şifresi burada çalışmaz. Mac anahtarı Anahtar Zinciri’nde saklar. 30 gün sonra süresi dolunca komut yenisini sorar. Yükleme yarıda kesilirse aynı komut kaldığı yerden sürer.
 
 ## Neler denendi
 
 Bu bilgisayarda, gerçek alan adları bu bilgisayara yönlendirilerek ve HTTPS üzerinden:
 
 - Kurulum, elle açılmış bir projede: anahtar yerine adres ya da proje anahtarı yapıştırmak, geçersiz anahtar, başka hesabın projesi, boş olmayan proje, “hayır” yanıtı, kısa ve tutmayan şifre. Aracın kendi açtığı projede: ücretli plan, yarıda kesilme
+- GitHub’a yükleme, GitHub’ın yerine geçen yerel bir sunucuya: hesap şifresi, internet adresi, yarım, tanınmayan, yazma izni olmayan ve başka depoya ait anahtar yapıştırmak, süresi dolmuş kayıtlı anahtar, bağlantı yokken duruş. Yapıştırılanlar ekranda görünmüyor
 - Bağlantı hızı: İrlanda, Frankfurt’a göre panel sayfalarına en çok 0,1 saniye ekliyor (taklit gecikmeyle ölçüldü). Herkese açık sayfalar etkilenmiyor
 - İki panelin taşınması ve iki tarafın satır satır karşılaştırılması. Oturum açmamış birinin hiçbir tabloyu okuyamadığı
 - Yayın, ikinci yayın, bozuk sürümün geri alınması, süren indirmeyi bekleme, web sunucusunun reddettiği ayar

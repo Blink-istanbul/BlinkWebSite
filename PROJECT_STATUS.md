@@ -16,7 +16,7 @@ Son güncelleme: 28 Aralık 2026
 | 6 | Müşteri paneli ve yönetim paneli | Bitti. İki gerçek müşterinin Drive klasörü bağlı ve 1.391 gerçek dosyayla denendi. Paneller gerçek Supabase’le henüz çalışmadı |
 | 7 | Test, hız ve erişilebilirlik | Bitti ([TEST_REPORT.md](TEST_REPORT.md)) |
 | 8 | Belgeler | Bitti |
-| 9 | Yayın | **Hazırlandı, site henüz yayında değil.** Araçlar bu bilgisayarda taklit hesaplarla denendi ([DEPLOYMENT.md](DEPLOYMENT.md)). Supabase kuruldu, içerik ve iki müşteri paneli orada. Özel GitHub deposu açıldı, kod henüz gönderilmedi. Sırada sunucu var. Nerede kaldığınızı `npm run live` söyler |
+| 9 | Yayın | **Hazırlandı, site henüz yayında değil.** Araçlar bu bilgisayarda taklit hesaplarla denendi ([DEPLOYMENT.md](DEPLOYMENT.md)). Supabase kuruldu, içerik ve iki müşteri paneli orada. Kodun kopyası özel GitHub deposuna `npm run github` ile gider. Sırada sunucu var. Nerede kaldığınızı `npm run live` söyler |
 
 ## Ne var
 

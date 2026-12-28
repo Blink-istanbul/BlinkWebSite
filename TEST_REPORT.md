@@ -6,7 +6,7 @@
 
 | Kontrol | Sonuç |
 | --- | --- |
-| Birim ve veritabanı testleri (`npm test`) | 262 / 262 geçti |
+| Birim ve veritabanı testleri (`npm test`) | 267 / 267 geçti |
 | Uçtan uca testler (`npm run test:e2e`, Chrome) | 135 / 135 geçti. İkisi bilgisayar çok yüklüyken zaman aşımına uğradı, yük azalınca üçer kez geçti |
 | Safari motorunda elle kontrol (WebKit) | Sorun bulunmadı |
 | Tip denetimi ve lint | Temiz |
@@ -364,7 +364,7 @@ Bulunup düzeltilenler:
 - **Veritabanı:** `011_home_title.sql` yalnızca hazır gelen ana sayfa başlığını değiştiriyor, panelden yazılmış bir başlığa dokunmuyor. Yerel kayıtların hepsi yerinde kaldı.
 - **Bulunup düzeltilenler:** Yeni tarih sorgusu veritabanında hata veriyordu ve dört sayfayı düşürüyordu; birim testleri yakalamamıştı, artık bir veritabanı testi var. İki ayrı türde aynı adı taşıyan sayfalar dil düğmesinde birbirine karışabilirdi.
 - **Google’ın kendi denetimi** (Rich Results Test) canlı bir adres istediği için yapılmadı.
-- `npm test` 262 / 262. Uçtan uca 135 testten 133’ü tam çalıştırmada geçti. JavaScript’siz sayfa ve bir altyazı testi, bilgisayar başka programlarla doluyken zaman aşımına uğradı; kayıtta tek bir görselin küçültülmesi 19 saniye sürmüştü. Yalnız çalıştırıldıklarında üçer kez, 4 saniyenin altında geçtiler.
+- `npm test` 262 / 262 (GitHub anahtarının testleriyle bugün 267). Uçtan uca 135 testten 133’ü tam çalıştırmada geçti. JavaScript’siz sayfa ve bir altyazı testi, bilgisayar başka programlarla doluyken zaman aşımına uğradı; kayıtta tek bir görselin küçültülmesi 19 saniye sürmüştü. Yalnız çalıştırıldıklarında üçer kez, 4 saniyenin altında geçtiler.
 
 ## Üretim ayarlarıyla ayrıca denenenler
 
