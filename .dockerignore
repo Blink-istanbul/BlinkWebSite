@@ -1,0 +1,13 @@
+.git
+.next
+.data
+.env*
+node_modules
+test-results
+playwright-report
+tests
+tools
+brand
+*.md
+# original client films (1.8 GB); the web versions are in public/media
+*rnek_*/

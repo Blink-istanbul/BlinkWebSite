@@ -1,0 +1,109 @@
+/* Portal and admin. Same voice as the site, quieter: hairlines, tables, one accent. */
+@layer components {
+  .tool { font-size: 0.9688rem; line-height: 1.5; min-height: 100svh; }
+  .tool[data-tone="dark"] { color-scheme: dark; } .tool[data-tone="light"] { color-scheme: light; }
+  /* The bar of the client panel stays, and with it the client's logo in the corner. On a very low screen it would take too much room, so there it moves along. */
+  @media (min-height: 30rem) { .bar { position: sticky; top: 0; z-index: 30; background: var(--bg); } html:has(.bar) { scroll-padding-top: 7.5rem; } @media (min-width: 64rem) { html:has(.bar) { scroll-padding-top: 5.5rem; } } }
+  .logo { display: flex; min-width: 0; } .logo img { display: block; max-width: 100%; height: auto; } .logo[data-look="plate"] { padding: 0.45rem 0.65rem; background: var(--color-warm); }
+  /* A look to choose from: the tile is the panel's own black, so what stands there is what the client will see. */
+  .pick { display: block; cursor: pointer; } .pick > [data-tone] { outline: 1px solid var(--line); } .pick:has(:checked) > [data-tone] { outline: 2px solid var(--color-orange); } .pick:has(:focus-visible) > [data-tone] { outline: 3px solid var(--color-orange); outline-offset: 2px; }
+  .t1 { font-size: clamp(2rem, 3.4vw, 3.1rem); } .t2 { font-size: 1.55rem; line-height: 1; }
+  .inp { display: block; width: 100%; min-height: 2.75rem; padding: 0.5rem 0.75rem; background: transparent; border: 1px solid color-mix(in srgb, var(--fg) 42%, transparent); border-radius: 0; color: var(--fg); font-size: 1rem; line-height: 1.45; }
+  .inp:focus { outline: 2px solid var(--color-orange); outline-offset: -1px; border-color: var(--color-orange); }
+  .inp::placeholder { color: var(--dim); opacity: 1; }
+  textarea.inp { min-height: 5.5rem; resize: vertical; }
+  /* Safari writes today into an empty date, paler than a real one. How pale it takes from the color behind the text, so the field needs one of its own. */
+  input[type="date"].inp { background-color: var(--bg); }
+  select.inp { appearance: none; padding-right: 2rem; text-overflow: ellipsis; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23777' stroke-width='1.5'%3E%3Cpath d='m1 1 5 5 5-5'/%3E%3C/svg%3E") right 0.75rem center no-repeat; }
+  select.inp option { color: #090909; background: #f5f3ef; }
+  /* A choice in every line of a list: no frame until somebody is there, and the square of its state in front. */
+  select.inp-s { border-color: transparent; padding-left: 1.6rem; font-size: 0.9688rem; background: linear-gradient(var(--s, transparent), var(--s, transparent)) 0.55rem center / 0.55rem 0.55rem no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23777' stroke-width='1.5'%3E%3Cpath d='m1 1 5 5 5-5'/%3E%3C/svg%3E") right 0.75rem center no-repeat; }
+  select.inp-s:hover { border-color: color-mix(in srgb, var(--fg) 42%, transparent); } .inp-s:is([data-s="doing"], [data-s="waiting"]) { --s: var(--color-orange); font-weight: 500; } .inp-s[data-s="done"] { --s: var(--fg); }
+  .lbl { display: block; font-size: 0.875rem; font-weight: 500; margin-bottom: 0.3rem; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.75rem; padding: 0.35rem 1rem; border: 1px solid currentColor; font-weight: 500; white-space: nowrap; transition: background-color 0.18s, color 0.18s; }
+  .btn:hover { background: var(--fg); color: var(--bg); }
+  .btn-p { background: var(--fg); color: var(--bg); border-color: var(--fg); } .btn-p:hover { background: var(--color-orange); color: var(--color-obsidian); border-color: var(--color-orange); }
+  .btn-x { border-color: transparent; padding-inline: 0.5rem; }
+  .btn:disabled { opacity: 0.45; pointer-events: none; }
+  .tbl { width: 100%; border-collapse: collapse; }
+  .tbl th { text-align: left; font-weight: 500; font-size: 0.8438rem; color: var(--dim); padding: 0.55rem 1rem 0.55rem 0; border-bottom: 1px solid var(--fg); white-space: nowrap; vertical-align: bottom; }
+  .tbl td { padding: 0.8rem 1rem 0.8rem 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .tbl tr:last-child td { border-bottom-color: var(--line); } .tbl td:last-child, .tbl th:last-child { padding-right: 0; }
+  .tbl a.row { font-weight: 500; } .tbl tbody tr:hover a.row { text-decoration: underline; text-underline-offset: 3px; }
+  /* See Rows.tsx: narrow, a row is an entry with its values side by side in twos, each below its heading. An odd one out is the name, which then has the first line to itself. */
+  .fold { position: relative; container: fold / inline-size; overflow-x: auto; } .fold .tbl { min-width: var(--min, 42rem); } .fold td:last-child { text-align: right; }
+  @container fold (width < 42rem) {
+    .fold :is(.tbl, tbody, td, caption) { display: block; } .fold .tbl { min-width: 0; } .fold tbody { border-top: 1px solid var(--fg); }
+    .fold thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .fold tr { display: grid; grid-template-columns: var(--in, repeat(2, minmax(0, 1fr))); gap: 0.9rem 1rem; padding: 1rem 0 1.2rem; border-bottom: 1px solid var(--line); }
+    .fold td { padding: 0; border: 0; } .fold td:last-child { text-align: left; align-self: end; } .fold td:first-child:nth-last-child(odd) { grid-column: 1 / -1; }
+    .fold td[data-th]::before { content: attr(data-th); content: attr(data-th) / ""; display: block; margin-bottom: 0.15rem; font-size: 0.8438rem; color: var(--dim); }
+  }
+  .state { display: inline-flex; align-items: center; gap: 0.5rem; white-space: nowrap; }
+  .state::before { content: ""; width: 0.55rem; height: 0.55rem; background: var(--c, var(--color-soft)); flex: none; }
+  /* A sentence wraps, and its square stays with the first line. */
+  p.state { display: flex; align-items: flex-start; white-space: normal; } p.state::before { margin-top: calc((1lh - 0.55rem) / 2); }
+  .state[data-s="on"] { --c: var(--color-orange); } .state[data-s="done"] { --c: var(--fg); } .state[data-s="off"]::before { background: transparent; border: 1px solid var(--dim); }
+  .check { width: 1.35rem; height: 1.35rem; appearance: none; border: 1px solid currentColor; flex: none; } .check:checked { background: var(--color-orange) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23090909' stroke-width='2.2'%3E%3Cpath d='m3 8.5 3.3 3.3L13 4.5'/%3E%3C/svg%3E") center / 85% no-repeat; border-color: var(--color-obsidian); }
+  /* One file, one line: its name, what it is, and two things to do with it. A click anywhere on the line opens the preview. */
+  .file { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; column-gap: 1.25rem; border-bottom: 1px solid var(--line); }
+  .file-n { padding-top: 0.6rem; font-size: 1.0625rem; font-weight: 500; overflow-wrap: anywhere; transition: color 0.18s; }
+  .file-f { grid-area: 2 / 1 / auto / -1; padding-bottom: 0.7rem; color: var(--dim); font-variant-numeric: tabular-nums; }
+  .file-a { grid-area: 1 / 2; display: flex; justify-content: flex-end; gap: 1.25rem; font-weight: 500; }
+  .file-a > * { display: inline-flex; align-items: center; min-height: 2.9rem; }
+  .file-o::after { content: ""; position: absolute; inset: 0; } .file-d { position: relative; }
+  @media (hover: hover) { .file[data-look]:hover .file-n { color: var(--color-orange); } .file-a > :hover .ln-in { background-size: 100% 1px; background-position: 0 100%; } }
+  @media (max-width: 79.99rem) { .file-a { margin-bottom: -0.75rem; } .file-f > :not(:empty) ~ :not(:empty)::before { content: ", "; } }
+  @media (min-width: 80rem) { .file { grid-template-columns: minmax(0, 1fr) 6rem 4.75rem 6.75rem 9.75rem; } .file-n { padding-bottom: 0.6rem; } .file-f { display: contents; } .file-f > :nth-child(n + 2) { text-align: right; } .file-a { grid-area: 1 / 5; } }
+  /* Folders open downwards, like the list in the Finder: every level moves in by one step, and the columns on the right stay where they are. */
+  .tree { --step: 1.5rem; --icon: 1.65rem; } .tree li { position: relative; --x: calc(min(var(--n), 5) * var(--step)); }
+  .tree .file, .tree .rest, .dir { background: linear-gradient(var(--line), var(--line)) 100% 100% / calc(100% - var(--x) - var(--step)) 1px no-repeat; }
+  .tree .file { border: 0; } .tree .file, .tree .rest { padding-left: calc(var(--x) + var(--step) + var(--icon)); } .rest + ul { border-top: 1px solid var(--line); } .tree .rest + ul { border: 0; }
+  .dir { display: grid; grid-template-columns: var(--step) var(--icon) minmax(0, 1fr); padding: 0.65rem 2.4rem 0.65rem var(--x); font-size: 1.0625rem; font-weight: 500; }
+  summary.dir { list-style: none; } summary.dir::-webkit-details-marker { display: none; } summary.dir:focus-visible { outline: none; } summary.dir:focus-visible .dir-n { outline: 2px solid var(--focus, var(--color-orange)); outline-offset: 4px; }
+  .dir > svg { grid-column: 2; width: 1.05rem; height: 1lh; color: var(--dim); } .dir > .dir-c { grid-column: 1; width: 0.7rem; transition: transform 0.25s var(--ease-out), color 0.18s; }
+  /* The sign at the end of the line downloads the folder with everything in it. It lies on the line, not in it, so that it never opens the folder. */
+  .dir-d { position: absolute; z-index: 1; top: 0; right: 0; display: flex; align-items: center; justify-content: flex-end; width: 2.75rem; height: 2.9rem; color: var(--dim); transition: color 0.18s; } .dir-d svg { width: 1.05rem; height: 1.05rem; }
+  /* The number of files stands before it. Next to a long name on a phone it goes below. */
+  .dir-t { grid-column: 3; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; column-gap: 1.25rem; } .dir-n { overflow-wrap: anywhere; transition: color 0.18s; } li.dir { color: var(--dim); }
+  .dir-f { font-size: 0.9688rem; line-height: 1.5; font-weight: 400; color: var(--dim); font-variant-numeric: tabular-nums; }
+  details[open] > .dir > .dir-c { transform: rotate(90deg); color: var(--color-orange); }
+  /* On the page of the archive the outermost folders are its headings. */
+  .tree-l > ul > li.dir, .tree-l > ul > li > details > .dir { padding-block: 0.95rem; font-size: 1.55rem; line-height: 1; }
+  .tree-l > ul > li > .dir-d { height: 3.45rem; }
+  .tree-l > ul > li > .dir-t > .dir-n, .tree-l > ul > li > details > .dir :is(.dir-n, .dir-p) { font-family: var(--font-display); font-stretch: 62%; font-weight: 600; letter-spacing: -0.022em; word-spacing: 0.05em; }
+  @media (hover: hover) { summary.dir:hover :is(.dir-c, .dir-n), .dir-d:hover { color: var(--color-orange); } }
+  /* Projects are lines of the same kind. Closed, one is its name and how far it is, and the line below it fills up as far. */
+  .tree.jobs { --icon: 0rem; } .jobs .dir { position: relative; min-height: 3.54rem; padding-right: 0; } .jobs .dir::after { content: ""; position: absolute; left: var(--step); bottom: 0; width: calc((100% - var(--step)) * var(--p)); height: 2px; background: var(--color-orange); }
+  .jobs > ul > li[data-over] .dir::after { height: 1px; background: var(--dim); } .jobs .dir-t { flex-wrap: nowrap; } @media (max-width: 47.99rem) { .jobs .dir-t { display: grid; grid-template-columns: minmax(0, 1fr) auto; } .jobs .dir-f { grid-area: 2 / 1; } } .jobs .dir-n { min-width: 0; margin-right: auto; } .dir-p { flex: none; font-variant-numeric: tabular-nums; }
+  .job { display: grid; gap: 1rem; padding: 1.05rem 0 2.25rem var(--step); } .job-news { display: grid; column-gap: 1.25rem; } .job-news > details { grid-column: 1 / -1; }
+  .job-news summary { display: flex; align-items: center; gap: 0.6rem; width: fit-content; min-height: 2.75rem; cursor: pointer; list-style: none; color: var(--dim); transition: color 0.18s; } .job-news summary::-webkit-details-marker { display: none; } .job-news summary svg { width: 0.7rem; transition: transform 0.25s var(--ease-out); } .job-news details[open] svg { transform: rotate(90deg); color: var(--color-orange); } .job-news summary:hover { color: var(--fg); }
+  /* The steps of a plan, in the size of the files. Narrow, everything but the name goes below it. */
+  .step { display: grid; grid-template-columns: 1.65rem minmax(0, 1fr); padding-block: 0.65rem; border-bottom: 1px solid var(--line); line-height: 1.6rem; }
+  .step-n { font-size: 1.0625rem; } .step-t { grid-column: 2; line-height: 1.5; color: var(--dim); } .step-f { grid-column: 2; display: flex; flex-wrap: wrap; column-gap: 1.1rem; }
+  @media (min-width: 64rem) { .step { grid-template-columns: 1.65rem minmax(0, 1fr) var(--cols); } .step-t { grid-row: 2; } .step-f { display: contents; } .step-f > * { padding-left: 1.25rem; } .job-news { grid-template-columns: 5.5rem minmax(0, 1fr); } }
+  @media (max-width: 47.99rem) { .tree { --step: clamp(0.75rem, 4vw, 1rem); --icon: 1.45rem; } .tree .file, .tree .rest { padding-left: calc(var(--x) + var(--step)); } }
+  /* Where the browser can, a folder unrolls instead of jumping open. */
+  @media (prefers-reduced-motion: no-preference) {
+    .tree details { interpolate-size: allow-keywords; } .tree details::details-content { height: 0; overflow-y: clip; transition: height 0.32s var(--ease-out), content-visibility 0.32s allow-discrete; } .tree details[open]::details-content { height: auto; }
+  }
+  /* The plan as a line of days. Everything is placed in percent, so it always fits: names on the left, on a phone above their bars. */
+  .gantt { --name: 19rem; padding-top: 1rem; } .gantt-row { display: grid; grid-template-columns: var(--name) minmax(0, 1fr); align-items: center; min-height: 2.6rem; border-bottom: 1px solid var(--line); }
+  .gantt-n { display: flex; justify-content: space-between; align-items: baseline; gap: 0.1rem 1.25rem; min-width: 0; padding: 0.55rem 1.5rem 0.55rem 0; } .gantt-t { position: relative; height: 0.85rem; }
+  .gantt-t > i, .gantt-key i { background: var(--fg); box-shadow: 0 0 0 2px var(--bg); } .gantt-t > i { position: absolute; top: 0; height: 100%; min-width: 0.35rem; }
+  .gantt-t > i[data-point] { width: 0.85rem; margin-left: -0.425rem; }
+  .gantt :is(i[data-s="doing"], i[data-s="next"]) { background: var(--color-orange); } .gantt i[data-s="next"], .gantt i[data-s="todo"] { background: var(--bg); border: 1px solid var(--dim); } .gantt i[data-s="next"] { border-color: var(--color-orange); }
+  .gantt i[data-s="waiting"] { border: 1px solid var(--color-orange); background: repeating-linear-gradient(135deg, var(--color-orange) 0 3px, var(--bg) 3px 7px); }
+  .gantt-top { position: relative; height: 3rem; margin-left: var(--name); border-bottom: 1px solid var(--line); } .gantt-top > span { position: absolute; top: 0; font-weight: 500; white-space: nowrap; } .gantt-top > .gantt-w { top: auto; bottom: 0.3rem; } .gantt-top span > .gantt-w { display: block; } .gantt-w { font-size: 0.8438rem; font-weight: 400; color: var(--dim); font-variant-numeric: tabular-nums; }
+  .gantt-lines { position: absolute; inset: 0 0 0 var(--name); } .gantt-lines i { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--line); }
+  .gantt-lines i[data-now] { bottom: -1.6rem; width: 2px; margin-left: -1px; background: var(--color-orange); } .gantt-lines b { position: absolute; bottom: 0; left: 0.5rem; font-size: 0.8438rem; line-height: 1; font-weight: 500; font-style: normal; } .gantt-lines i[data-end] b { left: auto; right: 0.5rem; }
+  .gantt-key { display: flex; flex-wrap: wrap; gap: 0.4rem 1.75rem; margin-top: 2.9rem; color: var(--dim); } .gantt-key li { display: flex; align-items: center; gap: 0.6rem; } .gantt-key i { width: 1.6rem; height: 0.7rem; box-shadow: none; }
+  @media (max-width: 63.99rem) {
+    .gantt { --name: 0px; } .gantt-row { grid-template-columns: minmax(0, 1fr); padding-bottom: 0.85rem; } .gantt-n { width: fit-content; max-width: 100%; flex-wrap: wrap; justify-content: flex-start; padding: 0.6rem 0.6rem 0.4rem 0; background: var(--bg); }
+  }
+  .tool .overflow-x-auto { position: relative; }
+  .tool summary.flex { list-style: none; } .tool summary.flex::-webkit-details-marker { display: none; }
+  .tool summary.flex::before { content: "+"; order: 9; width: 1.4rem; text-align: right; font-size: 1.4rem; line-height: 1; margin-left: auto; color: var(--dim); }
+  .tool details[open] > summary.flex::before { content: "–"; }
+  .tool input[type="file"]::file-selector-button { min-height: 2.75rem; margin-right: 0.9rem; padding: 0.35rem 1rem; background: transparent; color: inherit; border: 1px solid currentColor; font: inherit; font-weight: 500; cursor: pointer; }
+}

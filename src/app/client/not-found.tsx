@@ -1,0 +1,2 @@
+import Link from "next/link";
+export default function NotFound() { return <main data-tone="dark" className="tool grid place-items-center p-8 text-center"><div><h1 className="display t1">Not here.</h1><p className="mt-4">This page doesn’t exist or isn’t part of your account.<br /><span lang="tr">Bu sayfa yok ya da hesabınıza ait değil.</span></p><Link href="/client" className="btn mt-8">Client Portal <span lang="tr">/ Müşteri Paneli</span></Link></div></main>; }

@@ -1,0 +1,5 @@
+# Films, images and music are compressed already, trying again only costs time.
+*.mp4 binary -delta
+*.jpg binary -delta
+*.mp3 binary -delta
+*.command text eol=lf

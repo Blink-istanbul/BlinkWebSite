@@ -1,0 +1,317 @@
+# Yayına alma
+
+**Şu anki durum:** Site yalnızca bu bilgisayarda; yayınlanmadı ve hiçbir şey satın alınmadı. Supabase’de “Blink” projesi açıldı (İrlanda). Kurulumun nerede kaldığını `npm run live` söyler. Araçların hepsi taklit hesaplar ve sahte bir sunucuyla baştan sona denendi; gerçek Resend ve gerçek bir sunucu henüz görülmedi ([Neler denendi](#neler-denendi)).
+
+Seçilen yol: **kendi sunucunuz + ücretsiz Supabase.** Müşteriler onlarca gigabaytlık klasör indirdiği için site saatlerce açık kalabilen bir sunucuda durmalı. Başka yollar en altta.
+
+## Nerede kaldığınızı görmek
+
+```bash
+npm run live
+```
+
+Bütün adımları listeler, bitenleri işaretler ve sıradakini söyler. Yarıda kalan bir adımı yeniden çalıştırabilirsiniz, kaldığı yerden sürer.
+
+## Sizin açacağınız hesaplar
+
+| Ne | Nerede | Ücret |
+| --- | --- | --- |
+| Veritabanı ve giriş | [supabase.com](https://supabase.com/dashboard), plan: **Free** | 0 |
+| Sunucu | Root yetkisi veren, Ubuntu 24.04 ya da 26.04 kurulu herhangi bir sanal sunucu. En az 1 GB bellek, 20 GB disk. Örnek: [Natro VPS Pro 1](https://www.natro.com/sunucu-kiralama/vps-cloud-server) | Aralık 2026’da ayda 4,99 $ (12 aylık) ya da 6,99 $ (6 aylık); KDV’yi sepette denetleyin |
+| E-posta gönderimi | [resend.com](https://resend.com), plan: **Free** | 0 |
+| DNS kayıtları | Alan adınızı yönettiğiniz yer | 0 |
+
+**1 GB neden yetiyor:** Ölçüldü. Görseller önceden hazırlanmışken site, 60 sayfa isteği aynı anda gelirken 237 MB, 40 kişi film izlerken 303 MB, üç kişi aynı anda 24 MB dosya yüklerken 398 MB kullanıyor. Görselleri sunucuya küçülttürmek 742 MB istiyordu, bu yüzden bunu yayın aracı bu bilgisayarda yapar. Daha büyük pakete geçmek gerekirse sunucuyu yeniden kurmanız gerekmez.
+
+## Adımlar
+
+Her satır bir adım. Anahtar ve şifreleri yalnızca kendi Terminal pencerenize yazarsınız, ekranda görünmezler.
+
+### 1. Supabase
+
+1. [supabase.com/dashboard](https://supabase.com/dashboard) adresinde boş bir proje açın: plan **Free**, bölge Frankfurt ya da İrlanda. BLINK için açıldı: “Blink”, İrlanda.
+2. [Hesap → Access Tokens](https://supabase.com/dashboard/account/tokens) sayfasında bir anahtar oluşturun. Süresi kısa olsun, iş bitince silin.
+3. Çalıştırın. Kod, projenin adresinde `project/` sözcüğünden sonra gelen 20 harftir:
+
+```bash
+npm run live -- setup --project abcdefghijklmnopqrst
+```
+
+Araç önce projenin içine yalnızca bakar, boş değilse **hiçbir şeye dokunmadan durur**. Ne yapacağını yazar ve “evet” demenizi bekler. Sonra dışarıdan üyeliği, şifresiz bağlantıyı ve Supabase’in veri arayüzünü (Data API) kapatır; veritabanına yeni bir şifre verir ve tabloları kurar; bu bilgisayardaki içeriği, ayarları ve iki müşteri panelini (logo, projeler, adımlar, Drive klasörü) taşır ve iki tarafı karşılaştırır; dışarıdan bakıp her şeyin kapalı olduğunu denetler; sizin yönetim hesabınızı açar. Demo müşteriler, demo ekip ve deneme talepleri taşınmaz.
+
+Müşterilerin yeni şifreleri `.data/live/musteri-girisleri.md` dosyasına yazılır. Yereldeki şifreleri yayında geçmez.
+
+Projeyi araç da açabilir. `--project` yazmazsanız hesabınızdaki projeleri sorar; hiçbirini istemezseniz Frankfurt’ta `blink-web` adında yenisini açar. Organizasyonun planı ücretsiz değilse hiçbir şey açmadan durur.
+
+### 2. Sunucu
+
+Ubuntu 24.04 seçin. Sunucu hazır olunca IP adresiyle çalıştırın:
+
+```bash
+npm run live -- server 203.0.113.10
+```
+
+Araç bu bilgisayar için bir giriş anahtarı oluşturur ve tek bir satır gösterir. O satırı sağlayıcının panelindeki **konsola** bir kez yapıştırırsınız; Natro’da konsol [panel.natro.com](https://panel.natro.com) içindedir ve klavyenin İngilizce olması gerekir. Gerisi kendiliğinden: güncellemeler, Node.js 26, Caddy, güvenlik duvarı, yalnızca anahtarla giriş, gece güvenlik güncellemeleri, 2 GB yedek bellek.
+
+Site dışarıdan açılmıyorsa sağlayıcının kendi güvenlik duvarına bakın: 22, 80 ve 443 açık olmalı.
+
+### 3. Siteyi göndermek
+
+```bash
+npm run live -- release
+```
+
+Siteyi yayın ayarlarıyla derler, görselleri bütün boyutlarda önceden hazırlar (1.993 dosya), sunucuya yalnızca değişenleri gönderir ve yeni sürümü başlatır. İlk gönderim yarım gigabayttır; bağlantı koparsa aynı komut kaldığı yerden sürer. Yeni sürüm yanıt vermezse **bir önceki kendiliğinden geri gelir.** Sunucudan o sırada dosya indiren biri varsa önce sorar. Yerelde açık olan siteye dokunmaz.
+
+### 4. Alan adı
+
+```bash
+npm run live -- domain
+```
+
+Hangi DNS kayıtlarını ekleyeceğinizi yazar ve onlar yerleşmeden hiçbir şey yapmaz.
+
+| Kayıt | Nereye | Ne zaman |
+| --- | --- | --- |
+| `client` (A) | Sunucunun IP adresi | Hemen. Müşteri paneli |
+| `admin` (A) | Sunucunun IP adresi | Hemen. Yönetim paneli |
+| `www` ve kök `@` (A) | Sunucunun IP adresi | Yeni site hazır olunca. Oradaki eski BLINK sitesi o anda bu siteyle yer değiştirir |
+
+**Önce yalnızca paneller açılabilir**, ana adresteki site o sırada yerinde kalır. `www` ve kök çevrildikten sonra aynı komutu yeniden çalıştırın. Yeni site ilk başta şifrelidir: kullanıcı adı `blink`, şifre `.data/live/on-izleme-sifresi.txt` dosyasında. Paneller bu şifreyi sormaz, kendi girişleri var.
+
+Alan adınızdaki **MX, TXT ve diğer kayıtlara dokunmayın**, `hello@blink-istanbul.com` kutusu onlarla çalışıyor. Kayıtların nerede yönetildiğini bilmiyorsanız araç alan adının ad sunucularını da yazar, firma çoğu zaman oradan anlaşılır.
+
+#### Eski siteden geçiş
+
+`www` ve kök adreste eski BLINK sitesi duruyor. Paneller ona dokunmaz. Ana adresi çevirmeden önce:
+
+- **E-posta:** Kutu çoğu zaman eski siteyle aynı yerdedir. MX kaydı ana adresi gösteriyorsa ana adres çevrilince e-posta gelmez olur, çünkü yeni sunucuda posta kutusu yok. `domain` komutu buna her seferinde bakar ve ne yapılacağını `.data/live/dns-eski-site.md` dosyasına yazar.
+- **Geri dönüş:** Aynı dosyada eski sitenin kayıtları durur. İkisini geri yazmak eski siteyi geri getirir.
+- **Eski paket:** Yeni site açıldıktan sonra da hemen iptal etmeyin. Posta kutusu ya da alan adının kayıtları orada olabilir.
+- **Eski bağlantılar:** Google’daki ve başka sitelerdeki adresler boşa düşmesin diye eski sayfalar yenilerine yönlendirilir (`next.config.ts` içindeki `redirects`). Eski sitenin adres listesi henüz çıkarılmadı.
+
+### 5. E-posta
+
+Resend’de hesap açın, **API Keys** sayfasında “Full access” bir anahtar oluşturun, sonra:
+
+```bash
+npm run live -- mail
+```
+
+İlk çalıştırmada eklenecek üç DNS kaydını yazar (`.data/live/dns-eposta.md`). Ekledikten yarım saat sonra yeniden çalıştırın. Araç siteye yalnızca gönderebilen ayrı bir anahtar verir, müşterilere giden davet ve şifre e-postalarını BLINK görünümüyle ayarlar. Ardından:
+
+```bash
+npm run live -- settings
+```
+
+### 6. Yedeği denemek
+
+Sunucu ilk yedeği o gece 03:20’de alır. Ertesi gün:
+
+```bash
+npm run live -- backups
+```
+
+Yedekleri bu bilgisayara indirir, sonuncusunu geçici bir veritabanına gerçekten geri yükler ve içinde ne olduğunu yazar.
+
+### 7. Siteyi açmak
+
+Aşağıdaki [Yayından önce](#yayından-önce) listesi bittiğinde:
+
+```bash
+npm run live -- open
+```
+
+Geri almak için `npm run live -- close`.
+
+## Yayından önce
+
+Yönetim → Genel bakış sayfasındaki liste canlı durumu gösterir. Elle bakılacaklar:
+
+- [ ] Sosyal hesaplar girildi (adres, telefon ve e-posta hazır) ve `hello@blink-istanbul.com` kutusuna gelen e-posta okunabiliyor
+- [ ] Gizlilik, çerez ve koşullar metinleri bir hukukçudan geçti, Ayarlar’da onaylandı
+- [ ] Geçici görseller değiştirildi ya da bilerek bırakıldı
+- [ ] Eski sitenin sayfa adresleri çıkarıldı ve yeni sayfalara yönlendirildi
+- [ ] `.data/live/dns-eski-site.md` okundu, e-posta ana adresten bağımsız
+- [ ] Yazılardaki doğrulanacak bilgiler kontrol edildi
+- [ ] Telefonunuzdan bir deneme talebi gönderildi: panelde göründü, iki e-posta da geldi
+- [ ] Mandal Ajans ve Kadooglu Holding yeni şifreleriyle yayındaki panele girdi: logo, projeler ve Drive klasörü yerinde
+- [ ] Gerçek bir Google Drive klasöründe film Arşiv’de oynadı, belge açıldı, bir dosya ve bütün bir klasör indi
+- [ ] Yayındaki panelde bir müşteriye yeni şifre verildi: eski şifreyle girilemiyor (Supabase ile gerçek hesapta henüz denenmedi)
+- [ ] İki ayrı müşteri hesabıyla girildi, birbirlerinin dosyalarını görmedikleri doğrulandı
+- [ ] `https://www.alanadiniz.com/api/health` yanıtı `{"ok":true}`
+- [ ] `https://www.alanadiniz.com/robots.txt` siteye izin veriyor, `/sitemap.xml` açılıyor
+
+## Yayından sonra
+
+| İş | Komut |
+| --- | --- |
+| Değişen siteyi yayına almak | `npm run live -- release` |
+| Dışarıdan bakmak: site, paneller, veritabanı | `npm run live -- check` |
+| Yedekleri bu bilgisayara almak ve denemek | `npm run live -- backups` |
+| Değişen bir ayarı göndermek (`.data/live/site.env`) | `npm run live -- settings` |
+
+- **İzleme:** `https://client.alanadiniz.com/api/health` adresini bir izleme servisine verin. Veritabanı yanıt vermezse 503 döner.
+- **Ücretsiz Supabase** bir hafta hiç kullanılmayan projeyi durdurur. Gece yedeği her gece bağlandığı için bunun olmaması gerekir. Durursa Supabase panelinde “Resume project” ile açılır, kayıtlar silinmez.
+- Uygulanmış bir migration dosyasını değiştirmeyin, yenisini ekleyin. `release` yeni olanları kendisi uygular, öncesinde yedek alır.
+- `APP_SECRET` değişince yalnızca hatalı giriş ve form sayaçları baştan başlar. Oturumlar ve şifreler etkilenmez.
+
+### Yedekler nerede
+
+| Ne | Nerede | Ne kadar |
+| --- | --- | --- |
+| Veritabanı ve hesaplar | Sunucuda `/var/lib/blink/backups`, her gece 03:20 | Son 14 gece, ayrıca 12 ayın ilk yedeği |
+| Yüklenen dosyalar (talepler, panelden yüklenen görseller) | Sunucuda ve Supabase’de özel `yedek` klasöründe | Silinen dosya 30 gün daha durur |
+| İkisi de | Bu bilgisayarda `.data/live/yedekler`, `backups` komutunu çalıştırdıkça | Siz silene kadar |
+
+50 MB’tan büyük yüklemeler ücretsiz Supabase’e sığmaz, yalnızca sunucuda ve bu bilgisayarda durur. Yedek alınamazsa `hello@` kutusuna e-posta gelir ve Yönetim → Genel bakış listesinde “Gece yedeği” satırı açılır.
+
+### Bir şey bozulursa
+
+- **Yeni sürüm açılmıyor:** Önceki sürüm kendiliğinden döner. Sunucuda son üç sürüm durur.
+- **Sunucu gitti:** Yeni bir sunucu alın, `server <yeni IP>`, `upload`, DNS kayıtlarını yeni IP’ye çevirip `domain`, en son `files`. Kayıtlar Supabase’de olduğu için etkilenmez.
+- **Supabase projesi gitti:** `npm run live -- setup --from-backup`. Yeni bir proje açar, bu bilgisayardaki son yedeği yükler, herkes eski şifresiyle girer. Ardından `release` ve `mail`.
+- **Sunucuyu sağlayıcının panelinden yeniden kurdunuz:** `server`, `upload`, `domain`, `files`. Araç sunucunun kimliğinin değiştiğini görür ve bunu sizin yapıp yapmadığınızı sorar.
+- **Sunucunun süresi doldu:** Natro sözleşmesine göre erişim iki gün sonra kapanır, veriler yedinci gün silinir. Yenileme gününü takviminize yazın.
+
+### `.data/live` klasörü
+
+Yayındaki sitenin bütün anahtarları, sunucu girişi ve yedekler burada durur. **Bu klasörü kimseye göndermeyin ve kaybetmeyin**, bilgisayar değiştirirken yanınıza alın. Yayın paketine girmez.
+
+## Kodun GitHub kopyası
+
+Kod, özel [Blink-istanbul/BlinkWebSite](https://github.com/Blink-istanbul/BlinkWebSite) deposunda saklanır. Depo siteyi yayınlamaz, onu sunucuya yine `npm run live -- release` gönderir.
+
+- **Depoda olanlar:** sitenin kodu, görselleri, web için hazırlanmış filmleri ve bu belgeler
+- **Depoda olmayanlar:** `.data` (müşteri kayıtları, giriş bilgileri, anahtarlar, yedekler), `.env.local` (Google anahtarı) ve `Örnek_İşler` (1,8 GB özgün film). Bunlar yalnızca bu bilgisayarda durur, ayrıca yedekleyin
+
+Değişiklikleri kaydetmek, sonra göndermek için:
+
+```bash
+git add -A && git commit -m "Ne değişti"
+```
+
+```bash
+npm run github
+```
+
+İlk seferde GitHub erişim anahtarını sorar; Mac onu Anahtar Zinciri’nde saklar. Yükleme yarıda kesilirse aynı komut kaldığı yerden sürer.
+
+## Neler denendi
+
+Bu bilgisayarda, gerçek alan adları bu bilgisayara yönlendirilerek ve HTTPS üzerinden:
+
+- Kurulum, elle açılmış bir projede: yanlış anahtar, başka hesabın projesi, boş olmayan proje, “hayır” yanıtı, kısa ve tutmayan şifre. Aracın kendi açtığı projede: ücretli plan, yarıda kesilme
+- Bağlantı hızı: İrlanda, Frankfurt’a göre panel sayfalarına en çok 0,1 saniye ekliyor (taklit gecikmeyle ölçüldü). Herkese açık sayfalar etkilenmiyor
+- İki panelin taşınması ve iki tarafın satır satır karşılaştırılması. Oturum açmamış birinin hiçbir tabloyu okuyamadığı
+- Yayın, ikinci yayın, bozuk sürümün geri alınması, süren indirmeyi bekleme, web sunucusunun reddettiği ayar
+- Alan adında başka bir site varken: kayıtların yeri, ana adrese bağlı e-posta, sertifikaya izin vermeyen kayıt, eski kayıtların saklanması
+- Yayınlanan paketle: site, film, form ve iki e-posta, iki müşterinin girişi, davet, unutulan şifre, yönetimden görsel yükleme
+- Gece yedeği, yedekten tam geri dönüş, yüklenen dosyaların geri gelmesi, dosya deposu yanıt vermediğinde uyarı e-postası
+
+**Denenemeyenler, çünkü gerçek hesap ve sunucu ister:** Supabase ve Resend’in kendileri, `deploy/server.sh` (Ubuntu kurulumu), systemd ve Caddy ayarları, sertifikaların alınması, görsel kitaplığının Linux sürümü. İlk gerçek kurulumda bunlara birlikte bakın.
+
+## Başka yollar
+
+| | Vercel | Elle kurulan sunucu ya da Docker |
+| --- | --- | --- |
+| Panelden dosya yükleme sınırı | 4 MB | 120 MB |
+| Formdaki ek dosya sınırı | 4 MB | 25 MB |
+| Arşiv’den klasör indirmek | Yalnızca küçük klasörler: işlev, süre sınırında kesilir | Sınır yok |
+
+Kadooglu Holding’in WorldFood klasörü 50 GB. Böyle bir indirme saatlerce sürer, bu yüzden Vercel bu site için uygun değil. Yine de o yolu ya da kendi düzeninizi seçerseniz:
+
+### Supabase’i elle kurmak
+
+Veritabanı, giriş ve özel dosya deposu için. Avrupa bölgesi seçin (ör. Frankfurt).
+
+1. Proje oluşturun, **Transaction pooler** bağlantı dizesini alın: `DATABASE_URL`.
+2. Project settings → Database → SSL sertifikasını indirin. `base64 -i prod-ca.crt` çıktısı `DATABASE_CA_BASE64` olur, `DATABASE_SSL=verify` kalır.
+3. Storage’da iki **özel** (private) klasör açın: `briefs` ve `media`. Herkese açık yapmayın, dosyaları site kendisi sunar.
+4. Authentication → Sign In / Providers: yeni kullanıcı kaydını kapatın. Hesapları yalnızca panel oluşturur.
+5. Authentication → URL Configuration: Site URL `https://www.alanadiniz.com`, Redirect URLs `https://www.alanadiniz.com/api/auth/callback**`.
+6. Authentication → Email Templates. Bağlantıları şöyle değiştirin, yoksa davet e-postası yalnızca gönderildiği tarayıcıda açılır:
+   - **Invite user:** `{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=invite`
+   - **Reset password:** `{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=recovery`
+   - `RedirectTo` adresini site verir: müşteriler için `/client`, ekip için `/admin` şifre ekranı. Yukarıdaki adres izinli değilse Supabase bu değeri sessizce yok sayar.
+   - **Invite user** metnine kullanıcı adını da yazın: `Kullanıcı adınız: {{ .Data.username }}`. Şifre belirleme ekranında her durumda görünür. Reset password metnine yazmayın: ad sonradan değişmişse Supabase eskisini gösterir.
+7. Authentication → SMTP: Supabase’in kendi e-posta servisi yalnızca deneme içindir. Resend SMTP bilgilerini girin (INTEGRATIONS.md).
+
+### Ortam değişkenleri
+
+`.env.example` hepsini açıklar. Yayın için **zorunlu** olanlar:
+
+| Değişken | Not |
+| --- | --- |
+| `NEXT_PUBLIC_SITE_URL` | `https://www.alanadiniz.com`, sonda `/` yok |
+| `DATABASE_URL`, `DATABASE_SSL`, `DATABASE_CA_BASE64` | Yukarıda |
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Tarayıcıya gider, gizli değildir |
+| `SUPABASE_SERVICE_ROLE_KEY` | **Gizli.** Asla `NEXT_PUBLIC_` ile başlatmayın |
+| `APP_SECRET` | En az 32 karakter: `openssl rand -base64 48` |
+
+E-posta, Drive, HubSpot ve analitik değişkenleri INTEGRATIONS.md içinde. Eksik olan servis çalışmaz ama siteyi durdurmaz: örneğin Resend yoksa talepler yine veritabanına yazılır ve panelde görünür.
+
+`NEXT_PUBLIC_` ile başlayanlar **derleme sırasında** sayfalara yazılır. Değiştirince yeniden derlemek gerekir.
+
+`DATABASE_URL` da derleme sırasında tanımlı olmalı. Yoksa yeni sürüm bir saate kadar paneldeki metinler yerine başlangıç metinlerini gösterir. Derleme bu durumda uyarı yazar.
+
+### Veritabanını hazırlamak
+
+Yukarıdaki değerleri `.env.local` dosyasına yazın (bu dosya depoya girmez), sonra:
+
+```bash
+npm run db:migrate
+```
+
+```bash
+npm run db:seed
+```
+
+```bash
+npm run admin:create -- siz@sirket.com "Ad Soyad"
+```
+
+Son komut Supabase üzerinden **gerçek bir davet e-postası gönderir**. Şifre hiçbir yerde yazılmaz, kişi kendisi belirler. Komut, hesabın kullanıcı adını ekrana yazar. İşiniz bitince `.env.local` dosyasını kaldırın, yoksa `npm run dev` canlı veritabanına bağlanır.
+
+### Vercel
+
+1. Kodu özel bir Git deposuna koyun, Vercel’de projeyi içe aktarın. Çerçeve ayarı kendiliğinden gelir.
+2. Ortam değişkenlerini Production için girin. Preview için ayrı bir Supabase projesi kullanın ya da boş bırakın.
+3. Fonksiyon bölgesini veritabanına yakın seçin (`fra1`).
+4. Yayınlayın. Preview adresleri arama motorlarına kendiliğinden kapalıdır.
+
+### Elle kurulan sunucu
+
+Yukarıdaki değişkenler ortamda ya da `.env.local` içinde tanımlıyken:
+
+```bash
+BUILD_STANDALONE=1 npm run build
+```
+
+Sonra `.next/standalone` klasörünü, içine `.next/static` (→ `.next/static`) ve `public` klasörlerini kopyalayıp `HOSTNAME=0.0.0.0 PORT=3000 node server.js` ile çalıştırın. Bu paket yerelde üretim ayarlarıyla denendi.
+
+[Dockerfile](Dockerfile) aynı adımları yapar. Kullanımı dosyanın başında yazar; değişkenler imaja girmez. **Docker bu bilgisayarda kurulu olmadığı için imaj denenmedi**, ilk kurulumda bunu göz önünde bulundurun.
+
+Ters vekilde dört şey şart:
+
+- `Host` başlığı olduğu gibi iletilmeli (alt alan adları buna bakar).
+- `X-Real-IP` ziyaretçinin gerçek IP’siyle **üzerine yazılmalı**. Form sınırı (saatte 8 gönderim) bu değere göre çalışır.
+- İstek boyutu sınırı en az 125 MB olmalı (Nginx: `client_max_body_size 125m`).
+- Klasör ve film indirmeleri beklemeden geçmeli: Nginx’te `proxy_buffering off` ve `proxy_read_timeout 1h`. Caddy’de ayar gerekmez.
+
+`HOSTNAME=127.0.0.1` kullanmayın, sonsuz yönlendirmeye yol açar.
+
+`STORAGE_ADAPTER=local` seçerseniz `UPLOAD_DIR` kalıcı bir diske bakmalı ve yedeklenmeli.
+
+### Alan adı (elle)
+
+| Kayıt | Nereye |
+| --- | --- |
+| `www` | Ana site |
+| kök alan (`alanadiniz.com`) | `www` adresine kalıcı yönlendirme |
+| `client` | Aynı uygulama. Portal açılır |
+| `admin` | Aynı uygulama. Yönetim paneli açılır |
+
+Vercel’de dördünü de aynı projeye ekleyin. HTTPS şart: oturum çerezleri HTTPS’te güvenli işaretlenir.
+
+Site, tarayıcılara `includeSubDomains` içeren bir HSTS başlığı gönderir. Yani `www.alanadiniz.com` altındaki adresler iki yıl boyunca yalnızca HTTPS ile açılır. Aynı kök alanda HTTPS’siz eski bir servis varsa kök alanı bu uygulamaya bağlamadan önce onu düzeltin.

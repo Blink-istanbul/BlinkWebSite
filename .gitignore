@@ -1,0 +1,16 @@
+node_modules
+.next
+.data
+.env
+.env.local
+.env.*.local
+*.tsbuildinfo
+next-env.d.ts
+test-results
+playwright-report
+.DS_Store
+.claude/settings.local.json
+tools/cgi/out
+tools/cgi/__pycache__
+# original client films (1.8 GB); the web versions are in public/media
+*rnek_*/

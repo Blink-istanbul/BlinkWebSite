@@ -1,0 +1,35 @@
+[Unit]
+Description=BLINK site
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=0
+ConditionPathExists=/srv/blink/current/server.js
+
+[Service]
+User=blink
+Group=blink
+WorkingDirectory=/srv/blink/current
+EnvironmentFile=/etc/blink/site.env
+EnvironmentFile=/etc/blink/server.env
+# 0.0.0.0 on purpose: with 127.0.0.1 Next.js takes its own rewrites for another site. The firewall keeps port 3000 closed.
+Environment=PORT=3000 HOSTNAME=0.0.0.0
+ExecStart=/usr/bin/node server.js
+Restart=always
+RestartSec=2
+TimeoutStopSec=30
+# If memory ever runs out, the site is what restarts. The server itself stays reachable.
+MemoryMax=80%
+OOMScoreAdjust=500
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/blink /srv/blink/releases
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target

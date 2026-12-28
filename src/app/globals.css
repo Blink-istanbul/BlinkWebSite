@@ -1,0 +1,140 @@
+@import "tailwindcss";
+
+@theme {
+  --color-obsidian: #090909;
+  --color-charcoal: #171717;
+  --color-warm: #f5f3ef;
+  --color-orange: #ff4d00;
+  --color-soft: #a3a3a3;
+  --color-muted: #747474;
+  --font-display: var(--f-display), "Arial Narrow", sans-serif;
+  --font-sans: var(--f-body), "Helvetica Neue", Arial, sans-serif;
+  --ease-lid: cubic-bezier(0.7, 0, 0.2, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --breakpoint-xs: 26rem;
+}
+
+@layer base {
+  :root { --gut: clamp(1.25rem, 3.1vw, 4rem); --head: 4.75rem; color-scheme: light dark; }
+  html { background: var(--color-obsidian); -webkit-text-size-adjust: 100%; font-synthesis: none; overflow-anchor: none; }
+  body { font-family: var(--font-sans); font-size: 1rem; line-height: 1.55; color: var(--color-warm); background: var(--color-obsidian); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+  html.lenis, html.lenis body { height: auto; }
+  .lenis.lenis-stopped { overflow: clip; }
+  ::selection { background: var(--color-orange); color: var(--color-obsidian); }
+  :focus-visible { outline: 2px solid var(--focus, var(--color-orange)); outline-offset: 4px; }
+  button, summary { cursor: pointer; }
+  h1, h2, h3, h4 { text-wrap: balance; }
+  p, li { text-wrap: pretty; }
+  img, video { display: block; max-width: 100%; }
+  dialog { max-width: none; max-height: none; margin: 0; padding: 0; border: 0; color: inherit; background: none; }
+
+  /* Every section says what it stands on. Header, focus rings and rules follow. */
+  [data-tone="dark"] { --bg: var(--color-obsidian); --fg: var(--color-warm); --dim: #a8a6a2; --line: rgb(245 243 239 / 0.17); --focus: var(--color-orange); }
+  [data-tone="light"] { --bg: var(--color-warm); --fg: var(--color-obsidian); --dim: #5d5b57; --line: rgb(9 9 9 / 0.16); --focus: var(--color-obsidian); }
+  [data-tone="orange"] { --bg: var(--color-orange); --fg: var(--color-obsidian); --dim: #1d0a02; --line: rgb(9 9 9 / 0.3); --focus: var(--color-obsidian); }
+  [data-tone] { background-color: var(--bg); color: var(--fg); }
+  [data-tone].bare { background-color: transparent; }
+}
+
+@layer components {
+  .wrap { padding-inline: var(--gut); }
+  .sec { padding-block: clamp(4.5rem, 9.5vw, 10rem); }
+
+  /* ── display type: tall, narrow, tight. The width axis is part of the voice. */
+  .display { font-family: var(--font-display); font-stretch: 62%; font-weight: 600; text-transform: uppercase; line-height: 0.84; letter-spacing: -0.022em; word-spacing: 0.05em; font-kerning: normal; }
+  :lang(tr) .display, .display:lang(tr) { line-height: 0.97; }
+  .d1 { font-size: min(14.4vw, 10.4svh); }
+  @media (min-width: 40rem) { .d1 { font-size: min(10.4vw, 16svh); } }
+  .d2 { font-size: clamp(min(2.7rem, 11.6vw), 7.4vw, 8.25rem); }
+  .d3 { font-size: clamp(min(2.2rem, 10vw), 5vw, 5.5rem); }
+  .d4 { font-size: clamp(1.7rem, 2.9vw, 3.1rem); line-height: 0.92; }
+  .d5 { font-size: clamp(1.3rem, 1.7vw, 1.85rem); line-height: 0.98; letter-spacing: -0.012em; }
+  .lead { font-size: clamp(1.125rem, 1.3vw, 1.4rem); line-height: 1.4; letter-spacing: -0.012em; }
+  .small { font-size: 0.875rem; line-height: 1.45; }
+  .dim { color: var(--dim); }
+  .rule { border-top: 1px solid var(--line); }
+  .measure { max-width: 34rem; }
+
+  /* The logo's square i-dot, used as a marker, a bullet and a full stop. */
+  .dot { display: inline-block; width: 0.5em; height: 0.5em; background: var(--color-orange); flex: none; }
+  .dot-blink { animation: dot-blink 5.5s infinite; transform-origin: center; }
+
+  /* ── links */
+  .ln { background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat; transition: background-size 0.45s var(--ease-out); padding-bottom: 0.08em; }
+  .ln-in { background-size: 0 1px; }
+  @media (hover: hover) { .ln:hover { background-size: 0 1px; background-position: 100% 100%; } .ln-in:hover { background-size: 100% 1px; background-position: 0 100%; } }
+
+  /* The call to action: a word, an arrow, a line that closes like a lid. */
+  .cta { position: relative; display: inline-flex; align-items: center; gap: 0.7em; min-height: 3.25rem; padding: 0.2rem 1.35rem 0.25rem; font-weight: 500; font-size: 1.0625rem; line-height: 1.2; letter-spacing: -0.01em; border: 1px solid currentColor; isolation: isolate; overflow: hidden; transition: color 0.28s var(--ease-lid) 0.05s; white-space: nowrap; }
+  .cta::before, .cta::after { content: ""; position: absolute; z-index: -1; left: 0; right: 0; height: 50.5%; background: var(--cta-hover, var(--fg)); transform: scaleY(0); transition: transform 0.38s var(--ease-lid); }
+  .cta::before { top: 0; transform-origin: top; } .cta::after { bottom: 0; transform-origin: bottom; }
+  .cta svg { transition: transform 0.45s var(--ease-out); }
+  .cta-solid { background: var(--fg); color: var(--bg); border-color: var(--fg); --cta-hover: var(--color-orange); }
+  [data-tone="orange"] .cta-solid { --cta-hover: var(--color-warm); }
+  @media (hover: hover) { .cta:hover { color: var(--bg); } .cta-solid:hover { color: var(--color-obsidian); } .cta:hover::before, .cta:hover::after { transform: scaleY(1); } .cta:hover svg { transform: translate(0.16em, -0.16em); } }
+  .cta:active::before, .cta:active::after { transform: scaleY(1); }
+  .cta:disabled { opacity: 0.45; pointer-events: none; }
+
+  /* ── forms */
+  .field { display: block; width: 100%; background: transparent; border: 0; border-bottom: 1px solid var(--line-strong, color-mix(in srgb, var(--fg) 45%, transparent)); padding: 0.65rem 0 0.7rem; font-size: 1.1875rem; line-height: 1.4; color: var(--fg); border-radius: 0; transition: border-color 0.2s; }
+  .field::placeholder { color: var(--dim); opacity: 1; }
+  .field:focus { outline: none; border-bottom-color: var(--color-orange); box-shadow: 0 1px 0 0 var(--color-orange); }
+  .field[aria-invalid="true"] { border-bottom-color: var(--color-orange); }
+  /* What the browser fills in by itself keeps our colors instead of its pale blue. */
+  .field:autofill, .inp:autofill { -webkit-text-fill-color: var(--fg); caret-color: var(--fg); box-shadow: inset 0 0 0 4rem var(--bg); }
+  .field:autofill:focus { box-shadow: inset 0 0 0 4rem var(--bg), 0 1px 0 0 var(--color-orange); }
+  select.field { appearance: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23888' stroke-width='1.5'%3E%3Cpath d='m1 1 5 5 5-5'/%3E%3C/svg%3E") right center no-repeat; padding-right: 1.5rem; }
+  select.field option { color: #090909; background: #f5f3ef; }
+
+  .prose-b > * + * { margin-top: 1.15em; }
+  .prose-b h2 { font-family: var(--font-display); font-stretch: 62%; font-weight: 600; text-transform: uppercase; font-size: clamp(2rem, 3.2vw, 3rem); line-height: 0.95; letter-spacing: -0.015em; margin-top: 1.9em; }
+  .prose-b h3 { font-weight: 600; font-size: 1.25rem; line-height: 1.3; letter-spacing: -0.01em; margin-top: 1.9em; }
+  .prose-b h2 + *, .prose-b h3 + * { margin-top: 0.7em; }
+  .prose-b ul { display: grid; gap: 0.55em; }
+  .prose-b li { position: relative; padding-left: 1.3em; }
+  .prose-b li::before { content: ""; position: absolute; left: 0; top: 0.58em; width: 0.42em; height: 0.42em; background: var(--color-orange); }
+  .prose-b a { text-decoration: underline; text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+  .prose-b a:hover { text-decoration-color: var(--color-orange); text-decoration-thickness: 2px; }
+}
+
+@layer utilities {
+  .no-bar { scrollbar-width: none; } .no-bar::-webkit-scrollbar { display: none; }
+  .stack > * { grid-area: 1 / 1; }
+}
+
+/* ── signature motion ───────────────────────────────────────────────────────
+   --ap0 / --ap1 are generated in src/lib/lids.ts: a closed and an open eye with
+   the same number of points, so the browser can move between them. */
+@media (prefers-reduced-motion: no-preference) {
+  html.js [data-ap]:not(.in, [data-ap="now"]) > :first-child { clip-path: var(--ap0); }
+  html.js [data-ap]:not([data-ap="now"]) > :first-child { clip-path: var(--ap1); transition: clip-path 1.25s var(--ease-lid) var(--d, 0s); }
+  html.js [data-ap].done > :first-child { clip-path: none; }
+  html.js [data-lines]:not(h1) .l { clip-path: inset(-14% -4% -14% -4%); transition: clip-path 0.95s var(--ease-lid), transform 1.1s var(--ease-out); transition-delay: calc(var(--d, 0s) + var(--i, 0) * 0.09s); }
+  html.js [data-lines]:not(.in, h1) .l { clip-path: inset(50% -4% 50% -4%); transform: scaleY(1.14); }
+  html.js [data-fade] { transition: opacity 0.9s var(--ease-out) var(--d, 0s), transform 1s var(--ease-out) var(--d, 0s); }
+  /* First screen: starts with the first paint instead of waiting for the script. */
+  html.js [data-ap="now"] > :first-child { animation: ap-now 1.25s var(--ease-lid) 0.1s backwards; }
+  html.js h1[data-lines] .l { animation: line-now 0.95s var(--ease-lid) calc(0.05s + var(--d, 0s) + var(--i, 0) * 0.09s) backwards; }
+  html.js [data-fade="now"] { animation: fade-now 0.9s var(--ease-out) 0.05s both; }
+  html.js [data-fade]:not(.in, [data-fade="now"]) { opacity: 0; transform: translateY(14px); }
+}
+.l { display: block; }
+@keyframes ap-now { from { clip-path: var(--ap0); } to { clip-path: var(--ap1); } }
+@keyframes line-now { from { clip-path: inset(50% -4% 50% -4%); transform: scaleY(1.14); } to { clip-path: inset(-14% -4% -14% -4%); } }
+@keyframes fade-now { from { opacity: 0.01; transform: translateY(14px); } }
+
+@keyframes dot-blink { 0%, 93%, 100% { transform: scaleY(1); } 95.5% { transform: scaleY(0.06); } 97% { transform: scaleY(0.06); } }
+@keyframes scroll-hint { 0% { transform: translateY(-110%); } 55%, 100% { transform: translateY(210%); } }
+
+/* The music button: four bars that move at the tempo of the loop, one height to a beat, and a line through them when it is off. */
+.eq { position: relative; display: inline-flex; align-items: center; gap: 3px; height: 1rem; }
+.eq i { display: block; width: 2px; height: 100%; background: currentColor; opacity: 0.5; transform: scaleY(var(--a)); transition: opacity 0.3s; }
+.eq::after { content: ""; position: absolute; left: 50%; top: 50%; width: 1.5rem; height: 2px; margin: -1px 0 0 -0.75rem; background: currentColor; transform: rotate(-42deg); transition: transform 0.35s var(--ease-lid); }
+.eq-on i { opacity: 1; animation: eq 2s ease-in-out infinite; } .eq-on::after { transform: rotate(-42deg) scaleX(0); }
+.eq i:nth-child(1) { --a: 0.45; --b: 0.8; --c: 0.3; --d: 0.65; } .eq i:nth-child(2) { --a: 0.95; --b: 0.4; --c: 0.75; --d: 1; } .eq i:nth-child(3) { --a: 0.65; --b: 1; --c: 0.45; --d: 0.3; } .eq i:nth-child(4) { --a: 0.3; --b: 0.6; --c: 0.95; --d: 0.45; }
+@keyframes eq { 0%, 100% { transform: scaleY(var(--a)); } 25% { transform: scaleY(var(--b)); } 50% { transform: scaleY(var(--c)); } 75% { transform: scaleY(var(--d)); } }
+
+html.calm .dot-blink, html.calm .hint, html.calm .eq i { animation: none; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.001s !important; animation-iteration-count: 1 !important; transition-duration: 0.001s !important; transition-delay: 0s !important; } }
+html.has-cursor .cursor-zone, html.has-cursor .cursor-zone * { cursor: none; }
+@media print { .no-print { display: none !important; } }

@@ -1,0 +1,4 @@
+{ "version": "0.0.1", "configurations": [
+  { "name": "blink-dev", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev"], "port": 4300 },
+  { "name": "blink-preview", "runtimeExecutable": "npm", "runtimeArgs": ["run", "start:local"], "port": 4301 }
+] }

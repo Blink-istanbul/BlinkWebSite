@@ -1,0 +1,18 @@
+type P = { className?: string; size?: number };
+const S = ({ size = 16, className, children }: P & { children: React.ReactNode }) => <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true" focusable="false" className={className}>{children}</svg>;
+export const Arrow = (p: P) => <S {...p}><path d="M3 13 13 3M5 3h8v8" /></S>;
+export const ArrowRight = (p: P) => <S {...p}><path d="M1 8h13M9 3l5 5-5 5" /></S>;
+export const ArrowLeft = (p: P) => <S {...p}><path d="M15 8H2M7 3 2 8l5 5" /></S>;
+export const Chevron = (p: P) => <S {...p}><path d="m5 2.5 5.5 5.5L5 13.5" /></S>;
+export const FolderIcon = (p: P) => <S {...p}><path d="M1.2 3h5l1.5 1.8h7.1v8.4H1.2z" strokeWidth="1.3" /></S>;
+export const Download = (p: P) => <S {...p}><path d="M8 1.6v8.8M4.2 6.9 8 10.7l3.8-3.8M1.8 14h12.4" /></S>;
+export const Close = (p: P) => <S {...p}><path d="m2.5 2.5 11 11M13.5 2.5l-11 11" /></S>;
+export const Plus = (p: P) => <S {...p}><path d="M8 1.5v13M1.5 8h13" /></S>;
+export const Play = (p: P) => <S {...p}><path d="M4 2.5v11l9.5-5.5z" fill="currentColor" stroke="none" /></S>;
+export const Pause = (p: P) => <S {...p}><path d="M5 2.5v11M11 2.5v11" strokeWidth="2.6" /></S>;
+export const SoundOn = (p: P) => <S {...p}><path d="M2 6v4h2.5L8 13V3L4.5 6zM10.5 5.5a3.5 3.5 0 0 1 0 5M12.5 3.5a6.4 6.4 0 0 1 0 9" /></S>;
+export const SoundOff = (p: P) => <S {...p}><path d="M2 6v4h2.5L8 13V3L4.5 6zM11 6l4 4M15 6l-4 4" /></S>;
+export const Expand = (p: P) => <S {...p}><path d="M2 6V2h4M14 6V2h-4M2 10v4h4M14 10v4h-4" /></S>;
+export const Captions = (p: P) => <S {...p}><path d="M1.5 3h13v10h-13zM4 9.5h3M9 9.5h3" /></S>;
+export const Person = (p: P) => <S {...p}><path d="M8 8.2a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM2.2 14.6c.5-2.6 2.8-4.1 5.8-4.1s5.3 1.5 5.8 4.1" /></S>;
+export const Check = (p: P) => <S {...p}><path d="m2.5 8.5 3.5 3.5 7.5-8" /></S>;
