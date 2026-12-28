@@ -261,9 +261,10 @@ Bu bilgisayarda, gerçek alan adları bu bilgisayara yönlendirilerek ve HTTPS �
 - Yayınlanan paketle: site, film, form ve iki e-posta, iki müşterinin girişi, davet, unutulan şifre, yönetimden görsel yükleme
 - Gece yedeği, yedekten tam geri dönüş, yüklenen dosyaların geri gelmesi, dosya deposu yanıt vermediğinde uyarı e-postası
 
-Gerçek Supabase projesiyle, 29 Aralık 2026’da, yalnızca okuyarak:
+Gerçek Supabase projesiyle, 29 Aralık 2026’da (`share` dışında yalnızca okuyarak):
 
-- Kayıtlar bu bilgisayardakiyle satır satır aynı; tek fark, bekleyen `011_home_title.sql` adımındaki ana sayfa başlığı
+- Kayıtlar bu bilgisayardakiyle satır satır aynı
+- `npm run live -- share`, BLINK’in onayıyla: yalnızca ana sayfanın başlığı değişti, öteki 332 kayıt aynı kaldı. Yeni `briefs` ve `media` alanlarına dışarıdan girilemiyor
 - Derleme ve site haritasındaki 112 adresin hepsi
 - Veritabanı kuralları: Mandal Ajans yalnızca kendini, Kadooglu Holding yalnızca kendini görüyor, kaydı olmayan biri hiçbir şey görmüyor
 - Giriş servisi açık, dışarıdan üyelik kapalı, iki Drive klasörü açılıyor

@@ -374,10 +374,11 @@ Bulunup düzeltilenler:
 
 ## Gerçek verilerle (29 Aralık 2026)
 
-Depodaki sürümün temiz bir kopyası, yayındaki sitenin ayarlarıyla. Gerçek projede yalnızca okundu, hiçbir şey yazılmadı.
+Depodaki sürümün temiz bir kopyası, yayındaki sitenin ayarlarıyla. Gerçek projede yalnızca okundu; tek yazma, sonda BLINK’in onayıyla çalıştırılan `share` komutuydu.
 
 - **Bulunan hata:** İlk derleme durdu. 138 sayfa 11 süreçte birden üretilirken her biri veritabanına yeniden soruyor, sıradaki bağlantı 5 saniyelik süreyi aşıyordu. Bu bilgisayardaki veritabanı çok yakın olduğu için burada hiç görülmemişti. Düzeltmeden sonra aynı derleme 27 saniye, sayfaların üretimi 5 saniye.
-- Kayıtlar bu bilgisayardakiyle satır satır karşılaştırıldı: tek fark, bekleyen `011_home_title.sql` adımındaki ana sayfa başlığı.
+- Kayıtlar bu bilgisayardakiyle satır satır karşılaştırıldı: tek fark ana sayfanın başlığıydı (`011_home_title.sql`), o da `share` ile eşitlendi. Önce ve sonra alınan yedeklere göre öteki 332 kayıt değişmedi. Yeni `briefs` ve `media` alanları dışarıya kapalı.
+- Ardından aynı kopya, verilecek ayar dosyasıyla eksiksiz geçti: `npm run check`, 21 saniyelik derleme, açılış.
 - Site haritasındaki 112 adresin hepsi 200. Sayfaların kullandığı görsel, film ve ses dosyalarının hepsi açılıyor.
 - Yetki kuralları, her hesabın yerine geçilerek: Kadooglu Holding 1 müşteri ve 7 proje, Mandal Ajans 1 müşteri, kaydı olmayan biri hiçbir şey görüyor.
 - Giriş servisi açık, dışarıdan üyelik kapalı, üç hesap girişe hazır. İki Drive klasörü de açılıyor.
