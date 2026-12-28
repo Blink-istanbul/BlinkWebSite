@@ -23,7 +23,7 @@ export async function signIn(to, commit) {
     const none = /could not read (Username|Password)/.test(r.stderr), unknown = /Authentication failed|error: 401/.test(r.stderr), shut = /error: 403|not found/i.test(r.stderr);
     if (none && asked) throw new Stop("Mac anahtarı Anahtar Zinciri’ne kaydedemedi. Anahtar Zinciri Erişimi uygulamasını açıp kilidini kaldırın ve komutu yeniden çalıştırın.");
     if (!none && !unknown && !shut) throw new Stop(`GitHub’a ulaşılamadı. İnternet bağlantınızı kontrol edip komutu yeniden çalıştırın.\n  ${r.stderr.trim().split("\n").slice(-2).join("\n  ")}`);
-    if (shut) { keep("reject"); console.log(`  Anahtar geçerli ama ${repo} deposuna yazamıyor. Yenisini oluştururken 2. adımda ${repo} deposunu işaretleyin.`); }
+    if (shut) { keep("reject"); console.log(`  Anahtar geçerli ama ${repo} deposuna yazamıyor. Yenisi gerekmez: GitHub’da anahtarın adına, sonra “Access on ${owner}” satırındaki “Edit” düğmesine basın. 2. ve 3. adımdaki seçimleri yapıp “Update” deyin ve aynı anahtarı yeniden yapıştırın.`); }
     else if (unknown) console.log(asked ? "  GitHub bu anahtarı tanımadı. Tamamını kopyaladığınızdan emin olup yeniden yapıştırın." : "Bu Mac’te kayıtlı anahtar artık geçerli değil.");
     // The names of the fields and buttons are the ones of the page.
     if (!asked) console.log(`
@@ -31,8 +31,9 @@ GitHub’a yüklemek için bir anahtar gerekiyor. Hesap şifreniz burada çalı�
   1. Bu sayfayı GitHub’a giriş yaptığınız tarayıcıda açın, alanların çoğu dolu gelir:
      https://github.com/settings/personal-access-tokens/new?name=BLINK+sitesi&target_name=${owner}&expires_in=30&contents=write
   2. “Repository access” altında “Only select repositories” seçin, listeden ${repo} deposunu işaretleyin
-  3. En altta “Generate token” deyin
-  4. Çıkan, github_pat_ ile başlayan metni kopyalayıp buraya yapıştırın
+  3. “Permissions” altında Contents satırında “Read and write” yazmalı. Satır yoksa “Add permissions” ile ekleyin
+  4. En altta “Generate token” deyin
+  5. Çıkan, github_pat_ ile başlayan metni kopyalayıp buraya yapıştırın
 `);
     keep("approve", keyIn(await ask("GitHub anahtarı (yapıştırıp Enter’a basın, ekranda görünmez)", { hidden: true, check: wrongKey })));
   }
