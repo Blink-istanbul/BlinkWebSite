@@ -2,7 +2,7 @@
 
 Son güncelleme: 29 Aralık 2026
 
-**Site, müşteri paneli ve yönetim paneli bu bilgisayarda eksiksiz çalışıyor. Yayına alınmadı.** Yayın için dış hesaplar, nihai görseller ve birkaç onay gerekiyor.
+**Site, müşteri paneli ve yönetim paneli 29 Aralık 2026’dan beri [blink-istanbul.com](https://blink-istanbul.com) adresinde yayında.** Depodaki yeni bir sürüm, yeniden yayınlanınca orada görünür. Bazı izinler, metinler ve hesaplar hâlâ eksik.
 
 ## Aşamalar
 
@@ -13,38 +13,37 @@ Son güncelleme: 29 Aralık 2026
 | 3 | Özgün geçici görseller ve filmler (127 dosya) | Bitti |
 | 4 | Herkese açık site, İngilizce ve Türkçe | Bitti |
 | 5 | Formlar, e-posta ve talep kaydı | Bitti, gerçek e-posta denenmedi |
-| 6 | Müşteri paneli ve yönetim paneli | Bitti. İki gerçek müşterinin Drive klasörü bağlı ve 1.391 gerçek dosyayla denendi. Gerçek Supabase’de her müşterinin yalnızca kendini gördüğü doğrulandı; şifreyle giriş orada henüz denenmedi |
+| 6 | Müşteri paneli ve yönetim paneli | Bitti. İki gerçek müşterinin Drive klasörü bağlı ve 1.391 gerçek dosyayla denendi. Gerçek Supabase’de her müşterinin yalnızca kendini gördüğü doğrulandı, müşteri girişi yayındaki sitede çalışıyor |
 | 7 | Test, hız ve erişilebilirlik | Bitti ([TEST_REPORT.md](TEST_REPORT.md)) |
 | 8 | Belgeler | Bitti |
-| 9 | Yayın | **Hazırlandı, site henüz yayında değil.** Araçlar bu bilgisayarda taklit hesaplarla denendi ([DEPLOYMENT.md](DEPLOYMENT.md)). Supabase kuruldu, içerik ve iki müşteri paneli orada. Site gerçek verilerle derleniyor ve açılıyor. Kod özel GitHub deposunda; oradan başka biri de yayınlayabilir ([adımlar](DEPLOYMENT.md#depodan-yayınlamak)). Bu bilgisayardan yayınlamak için sırada sunucu var, nerede kaldığınızı `npm run live` söyler |
+| 9 | Yayın | **Yayında.** 29 Aralık 2026’da depodan Hostinger’a kuruldu ([adımlar](DEPLOYMENT.md#depodan-yayınlamak), [sınırlar](DEPLOYMENT.md#hostinger)). Kendi sunucunuza kurmak isterseniz `npm run live` hazır, o yol gerçek bir sunucuda denenmedi |
 
 ## Ne var
 
 - 14 tür herkese açık sayfa: ana sayfa, işler, 12 vaka, 6 hizmet, 8 uzmanlık sayfası, AI Lab ve 9 deney, ajanslar, stüdyo, 6 yazı, proje başlat, iletişim, üç yasal sayfa, 404. Hepsi iki dilde
-- Müşteri paneli, koyu tema: sağ üstteki düğmeden kullanıcı adı ve şifreyle giriş. Genel Bakış (logo ve devam eden projeler), Projeler (Arşiv gibi aşağı açılan liste; kapalıyken ad ve yüzde, açılınca günler, güncellemeler ve planın listesi, panosu, zaman çizelgesi), Arşiv (Mac’teki gibi aşağı açılan, iç içe klasörler; klasörün tamamı tek tıkla iner, her dosyada önizle ve indir), Belgeler (sözleşmeler ve proje belgeleri). Sol üst köşede her sekmede müşterinin kendi logosu durur
+- Müşteri paneli, koyu tema: sağ üstteki düğmeden kullanıcı adı ve şifreyle giriş. Genel Bakış (logo ve devam eden projeler), Projeler (iş takip programı gibi: bütün projeler bir arada, liste, pano ve zaman çizelgesi olarak; satırlar aşağı açılır), Arşiv (Mac’teki gibi aşağı açılan, iç içe klasörler; klasörün tamamı iner, onlarca gigabaytlık olanı da; her dosyada önizle ve indir), Belgeler (sözleşmeler ve proje belgeleri). Sol üst köşede her sekmede müşterinin kendi logosu durur
 - Müşteri panellerini yönetim panelinden siz açarsınız: şirket adı, logo, kullanıcı adı, şifre ve Drive klasörü tek sayfada. Projeleri ekler, düzenler, bitirir ve silersiniz ([adımlar](CONTENT_GUIDE.md#yeni-müşteri-paneli-açmak))
-- İki gerçek müşteri: **Mandal Ajans** ve **Kadooglu Holding.** Her biri Arşiv’inde yalnızca kendi Drive klasörünü görüyor. Kullanıcı adları ve ilk şifreler, yönetim panelinin girişiyle birlikte `.data/musteri-girisleri.md` dosyasında; girişler yayına kadar yalnızca bu bilgisayarda çalışır
+- İki gerçek müşteri: **Mandal Ajans** ve **Kadooglu Holding.** Her biri Arşiv’inde yalnızca kendi Drive klasörünü görüyor. Kullanıcı adları ve ilk şifreler, yönetim panelinin girişiyle birlikte `.data/musteri-girisleri.md` dosyasında; bu girişler yalnızca bu bilgisayarda çalışır, yayındakiler `.data/live/musteri-girisleri.md` içinde
 - Yönetim paneli: talepler, müşteriler, projeler, teklif ve faturalar (yalnızca ekibin kaydı), içerik, medya, ayarlar, kişiler, kayıtlar
 - Beş rol: Süper Yönetici, Yönetici, Editör, Satış Yöneticisi, Müşteri
 
-## Yayını durduranlar
+## Yayındayken eksik olanlar
 
 | Ne | Kimden |
 | --- | --- |
-| Bir sunucu almak. Kalan her şeyi `npm run live` yapar, adımlar [DEPLOYMENT.md](DEPLOYMENT.md) içinde | Siz |
-| Cloudflare’e giriş, `blink-istanbul.com` alan adının kayıtları orada. `www` adresinde eski BLINK sitesi var, yeni site açılana kadar yerinde kalır. Paneller ondan bağımsız açılabilir | Siz |
+| `client.` ve `admin.blink-istanbul.com` adreslerini siteye bağlamak. 29 Aralık 2026’da ikisi de yoktu. Paneller `/client` ve `/admin` yollarıyla açılıyor, ama e-postadaki şifre ve davet bağlantıları bu iki adrese gider | Siteyi yayınlayan kişi |
 | Resend hesabı ve `blink-istanbul.com` alan adının orada doğrulanması. Bu yapılmadan site e-posta gönderemez | Siz |
 | Gizlilik, çerez ve koşullar metinlerinin incelenmesi. E-posta ve posta adresi yazıldı; ticaret unvanı, kayıtlı adres, vergi ve MERSİS numarası eksik | Siz ve hukukçu |
 | 12 markanın filmleri için yazılı yayın izni: marka, filmdeki kişiler (oyuncular, sporcu, çocuklar, sahibinden.com müşterileri) ve müzik. Önce Deichmann, Folkart, Tat ve Netflix: açılış filmi, showreel ve paylaşım görseli bu dört filmden kesildi | Siz ve markalar |
 
-## Yayını durdurmayan ama bekleyenler
+## Bekleyenler
 
-- **Search Console** açıldı, Cloudflare’e tek bir TXT kaydı girilince doğrulanır. **Google İşletme Profili** henüz yok; bilgileri ve metinleri hazır, posta kodu, çalışma saatleri, gerçek fotoğraflar ve doğrulama sizden ([GOOGLE_SETUP.md](GOOGLE_SETUP.md))
+- **Search Console** açıldı, alan adına tek bir TXT kaydı girilince doğrulanır. Kayıtlar artık Hostinger’da. **Google İşletme Profili** henüz yok; bilgileri ve metinleri hazır, posta kodu, çalışma saatleri, gerçek fotoğraflar ve doğrulama sizden ([GOOGLE_SETUP.md](GOOGLE_SETUP.md))
 - Sosyal hesap adresleri (Instagram, LinkedIn, Vimeo, Behance). Boşken sitede görünmüyor
 - **Mandal Ajans’ın dosyaları.** Dört klasörü (Ankol, BizBize 2025, BizBize 2026, Gourmoji) 28 Aralık’ta boştu. Kadooglu Holding’in arşivi dolu: WorldFood klasöründe 1.391 dosya. Drive’a konan dosya Arşiv’de kendiliğinden görünür
 - **Mandal Ajans’ın logosu.** Yüklenene kadar panelinde adı yazıyor: Müşteriler → müşteri → Logo. Kadooglu Holding’in logosu 28 Aralık’ta yüklendi
 - İki müşterinin e-posta adresi, isteğe bağlı. Yazılı olmadıkça “Şifremi unuttum” onlara çalışmaz, yeni şifreyi siz verirsiniz
-- Yayına alırken iki müşteri paneli projeleri, logoları ve klasörleriyle taşınır ama **yeni şifre alır**: yerel şifreler yayında geçmez. Yenileri `.data/live/musteri-girisleri.md` dosyasına yazılır, onlara siz iletirsiniz
+- **İki müşterinin yayındaki girişleri** `.data/live/musteri-girisleri.md` dosyasında, onlara siz iletirsiniz. Bu bilgisayardaki şifreler yayında geçmez
 - Yeni bir müşterinin Drive klasörü önce siteyle paylaşılır, sonra panelde bağlanır, adımlar [CONTENT_GUIDE.md](CONTENT_GUIDE.md#müşterinin-arşiv-klasörünü-bağlamak) içinde
 - Nihai görseller. Marka filmleri dışındaki 129 dosyanın hepsi demo malzemesi: parfüm, hamburger, otomobil, After Earth, Wake the World, Future Skin, iki çikolata dünyası ve AI Lab’deki bütün deneyler Dreamina’da yapay zekâyla üretildi ([notlar](tools/media/dreamina.md)), kalanlar geçici CGI ([ASSET_MANIFEST.md](ASSET_MANIFEST.md))
 - Altı yazıda doğrulanacak toplam 28 bilgi. O zamana kadar arama motorlarına kapalılar
@@ -85,8 +84,9 @@ Müşteri dosyalarının üçüncü taraf yapay zekâ araçlarına yüklenip yü
 ## Bilinen sınırlar
 
 - Yayın araçları gerçek bir sunucuda ve gerçek Resend’le çalışmadı, bunlar taklitlerle denendi. Supabase kurulumu 28 Aralık 2026’da gerçek projede çalıştı ve sonucu denetlendi: 21 tablo, kayıtlar bu bilgisayardakiyle aynı, dışarıdan hiçbir tablo görünmüyor. 29 Aralık’ta site o veritabanıyla derlendi ve açıldı, yalnızca okuyarak
-- Dış servislerden yalnızca Google Drive gerçek hesapla denendi: 1.391 dosyalık gerçek bir arşiv, film, fotoğraf ve klasör indirme. Gerçek bir PDF henüz denenmedi. 50 GB’lık bir klasör baştan sona indirilmedi; bu bilgisayarda ölçülen hızlarla (saniyede 3-10 MB) 1,5-5 saat sürer. Docker imajı denenmedi
-- Vercel’de panelden ve formdan yükleme sınırı 4 MB. Büyük klasörlerin indirilmesi de orada yarıda kesilir; bunun için kendi sunucunuz gerekir ([DEPLOYMENT.md](DEPLOYMENT.md))
+- Dış servislerden yalnızca Google Drive gerçek hesapla denendi: 1.391 dosyalık gerçek bir arşiv, film, fotoğraf ve klasör indirme. Gerçek bir PDF henüz denenmedi. 50 GB’lık bir klasör baştan sona indirilmedi: bir bölümü bu bilgisayarda indirildi, yayındaki sitede hız ölçüldü (saniyede yaklaşık 12 MB, 50 GB için 70 dakika). Docker imajı denenmedi
+- Safari ve Firefox bilgisayardaki bir klasöre yazamaz. Orada büyük klasör ZIP parçalarıyla iner, 9 GB’tan büyük tek bir dosya ise inmez; bunun için Chrome ya da Edge gerekir
+- Vercel’de panelden ve formdan yükleme sınırı 4 MB, büyük ZIP’ler de orada süre sınırında kesilir ([DEPLOYMENT.md](DEPLOYMENT.md))
 - Panelden şifreyle hesap açmak ve şifre yenilemek yerel girişle ve taklit bir Supabase’le denendi, gerçek Supabase’le denenmedi
 - Form eklerinde virüs taraması yok
 - Panelde sürüm geçmişi ve iki adımlı doğrulama ekranı yok
@@ -96,6 +96,8 @@ Müşteri dosyalarının üçüncü taraf yapay zekâ araçlarına yüklenip yü
 
 ## Değişiklik kaydı
 
+- **29 Aralık 2026, akşam:** Yayındaki sitede 50 GB’lık klasör inmiyordu. Barındırma hizmeti (Hostinger) 10 GB’tan büyük bir yanıtı geri çeviriyor, tarayıcı da “Siteye ulaşılamadı” diyordu. Artık 9 GB’tan büyük bir klasörün indirme işareti bir pencere açıyor. Chrome ve Edge’de klasör, seçilen yere dosya dosya doğrudan iniyor: ilerleme her sekmede sayfanın alt kenarında duruyor, bağlantı kesilirse kendiliğinden sürüyor, sonradan devam edilince yalnızca eksik dosyalar iniyor. Öteki tarayıcılarda aynı klasör 9 GB’lık ZIP’lere bölünüyor. İndirme başlayamazsa nedeni artık klasörün satırında, açık bir cümleyle yazıyor. Veritabanı değişmedi, yayında yeni bir ayar gerekmiyor.
+- **29 Aralık 2026, akşamüstü:** Müşteri paneli yeniden tasarlandı. Bilgisayarda logo ve dört sekme solda sabit bir sütunda, telefonda sekmeler ekranın altında. **Projeler** bir iş takip programı gibi: aşama, durum, teslim ve ilerleme sütunları olan bir tablo, bütün projelerin işlerini bir arada gösteren bir pano ve her projenin bir çubuk olduğu bir zaman çizelgesi. Genel Bakış’ta devam eden projeler birer alan oldu ve tıklayınca listede açılıyor. Arşiv ve Belgeler sütun başlıkları ve ince dosya simgeleri aldı. Giriş sayfaları aynı dile geçti. Veritabanı değişmedi.
 - **29 Aralık 2026, gece:** Depo yayına hazırlandı. Site ilk kez gerçek Supabase projesiyle çalıştırıldı ve bir hata çıktı: bütün sayfalar aynı anda üretilirken bağlantı sırası süre aşımına uğruyor, derleme duruyordu. Artık her süreç aynı soruyu bir kez soruyor, derleme 27 saniye sürüyor. İndirilen kopya kendiliğinden demo verilerle açılmıyor: ayar dosyasını istiyor, `npm run check` neyin bağlı olduğunu yazıyor, eksik ayarla yayın derlemesi duruyor. Demo için `npm run demo`. Ayar dosyasını ve Supabase’i `npm run live -- share` hazırlıyor. Site başka bir yerde yayınlanırsa yedeği `npm run backup` alıyor.
 - **29 Aralık 2026:** Kod özel GitHub deposuna yüklendi. Yükleme komutu artık anahtarı adım adım anlatıyor, yanlış bir şey yapıştırılırsa ne olduğunu söylüyor ve depoya başka biri değişiklik gönderdiyse duruyor. README’ye kodla çalışacak kişi için bir başlangıç bölümü eklendi, adımları temiz bir kopyayla denendi.
 - **28 Aralık 2026, gece geç:** Site arama motorları için elden geçirildi. Ana sayfa ve sekiz bölüm sayfası kendi başlığını ve açıklamasını aldı, hepsi panelden değişir. Stüdyo arama motorlarına adresi ve telefonuyla yerel bir işletme olarak tanıtılıyor; posta kodu, çalışma saatleri, harita bağlantısı ve konum için Ayarlar → İletişim’de yer açıldı. Site haritası 112 adresin gerçek tarihini, 422 görseli ve 64 filmi içeriyor. Dil düğmesi doğrudan karşılığına gidiyor, hizmet ve uzmanlık sayfaları birbirine bağlandı. Search Console açıldı ([GOOGLE_SETUP.md](GOOGLE_SETUP.md)), önce ve sonra sayıları [SEO_STRATEGY.md](SEO_STRATEGY.md#denetim) içinde. Yayın aracı artık Cloudflare’i de tanıyor. Bu sürüm bu bilgisayarda; canlı veritabanındaki ana sayfa başlığı ilk yayında değişecek.

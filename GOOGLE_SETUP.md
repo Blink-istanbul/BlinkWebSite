@@ -6,26 +6,26 @@ Search Console ve Google İşletme Profili. Giriş, DNS kaydı ve doğrulama siz
 
 ## 1. Search Console
 
-**Açıldı, doğrulama bekliyor.** `blink-istanbul.com` 28 Aralık 2026’da şirketin Google hesabına (`hello@blink-istanbul.com`) alan mülkü olarak eklendi; bütün alt alan adlarını birlikte kapsar. Tek eksik, alan adının size ait olduğunu gösteren bir DNS kaydı. Google’a göre kayıtlar **Cloudflare**’de duruyor.
+**Açıldı, doğrulama bekliyor.** `blink-istanbul.com` 28 Aralık 2026’da şirketin Google hesabına (`hello@blink-istanbul.com`) alan mülkü olarak eklendi; bütün alt alan adlarını birlikte kapsar. Tek eksik, alan adının size ait olduğunu gösteren bir DNS kaydı. Kayıtlar 29 Aralık 2026’dan beri **Hostinger**’da duruyor (ad sunucuları `dns-parking.com`), ondan önce Cloudflare’deydi.
 
-Yeni sitenin yayında olmasını beklemeyin. Alan adında bugün eski BLINK sitesi var ve Google’ın onun hangi sayfalarını bildiği burada görünür. Yayın günü eski adresleri yeni sayfalara yönlendirmek için bu liste işe yarar.
+Yeni site artık yayında. Google’ın eski BLINK sitesinden hangi sayfaları bildiği burada görünür; eski adresleri yeni sayfalara yönlendirmek için bu liste işe yarar.
 
-1. [dash.cloudflare.com](https://dash.cloudflare.com) → `blink-istanbul.com` → **DNS** → **Records** → **Add record**:
+1. Hostinger hesabında (hPanel) `blink-istanbul.com` alan adının DNS kayıtlarını açın ve yeni bir kayıt ekleyin. Hesap sizde değilse siteyi yayınlayan kişi ekleyebilir:
 
    | Alan | Değer |
    | --- | --- |
    | Type | TXT |
    | Name | `@` |
-   | Content | `google-site-verification=nXrYzgXX2OjUfp0D9EF4MzibnR-h94g2_lbVi8EZf20` |
-   | TTL | Auto |
+   | Value | `google-site-verification=nXrYzgXX2OjUfp0D9EF4MzibnR-h94g2_lbVi8EZf20` |
+   | TTL | Olduğu gibi kalsın |
 
-   **Save**’e basın. Yalnızca ekleyin, orada duran kayıtlara dokunmayın, e-postanız onlarla çalışıyor.
+   Yalnızca ekleyin, orada duran kayıtlara dokunmayın, e-postanız onlarla çalışıyor.
 2. [Search Console](https://search.google.com/search-console/welcome?hl=tr)’u aynı Google hesabıyla açın, **Doğrulama işlemini tamamlayın** → `blink-istanbul.com` → **Doğrula**. Kaydın görünmesi iki üç gün sürebilir, olmazsa ertesi gün yeniden deneyin.
 3. Kaydı sonra da silmeyin, silinirse doğrulama düşer.
 
-Search Console’daki **Doğrulamayı başlat** düğmesi aynı işi Google’a Cloudflare hesabınıza erişim izni vererek yapar. Kaydı elle eklemek yeterli.
+Search Console’daki **Doğrulamayı başlat** düğmesi aynı işi Google’a DNS hesabınıza erişim izni vererek yapar. Kaydı elle eklemek yeterli.
 
-**Yeni site herkese açıldığı gün**, daha önce değil:
+**Doğrulama tamamlanınca:**
 
 1. **Site Haritaları** bölümüne `https://www.blink-istanbul.com/sitemap.xml` yazıp **Gönder**’e basın.
 2. En üstteki arama kutusuna sırayla şu adresleri yazın, her birinde **Canlı URL’yi test et**, sonra **Dizine ekleme iste**: `https://www.blink-istanbul.com/`, `https://www.blink-istanbul.com/tr`, `https://www.blink-istanbul.com/tr/hizmetler`, `https://www.blink-istanbul.com/tr/iletisim`. Günlük bir sınır var, kalanını site haritası halleder.

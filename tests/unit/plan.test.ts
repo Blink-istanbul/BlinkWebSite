@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { fMonth, fPercent, fSpan, lPhase, lState } from "@/lib/say";
-import { hostOf, isLate, moveOn, noteText, PHASES, piecesOf, progress, shareOf, spread, stageOf, STATES, stepLines, STEPS, taskText, timeline, underWay, upNext, type State, type Task } from "@/lib/tasks";
+import { fMonth, fPercent, fSpan, lPhase, lStand, lState } from "@/lib/say";
+import { hostOf, isLate, moveOn, noteText, PHASES, piecesOf, progress, shareOf, spanOf, spread, stageOf, standOf, STATES, stepLines, STEPS, taskText, timeline, underWay, upNext, type State, type Task } from "@/lib/tasks";
 import { isDay } from "@/lib/today";
 
 const today = "2026-12-28"; let n = 0;
@@ -38,6 +38,12 @@ describe("how far a project is", () => {
   it("is the share of its steps for the client, of its stages while it has none, and complete once it is over", () => {
     expect(["approved", "in_production", "delivery", "completed", "archived"].map((s) => shareOf(s, progress([])))).toEqual([0, 0.25, 0.75, 1, 1]); expect(["in_production", "completed"].map((s) => shareOf(s, progress(steps("done", "todo"))))).toEqual([0.5, 1]);
   });
+  it("stands where its steps stand: it waits for the client as soon as one of them does", () => {
+    expect([standOf("in_production", steps("done", "waiting", "doing")), standOf("in_production", steps("done", "todo")), standOf("approved", steps("doing", "todo")), standOf("approved", steps("todo", "todo")), standOf("approved", []), standOf("pre_production", [])]).toEqual(["waiting", "doing", "doing", "todo", "todo", "doing"]);
+    for (const over of ["completed", "archived"]) expect(standOf(over, steps("waiting", "todo")), "nothing is asked any more once it is over").toBe("done");
+    // Said of a whole project, "to do" would sound as if somebody had forgotten it.
+    expect((["en", "tr"] as const).map((l) => STATES.map((k) => lStand(l, k)))).toEqual([["Not started", "In progress", "Waiting for you", "Completed"], ["Başlamadı", "Devam ediyor", "Sizi bekliyor", "Tamamlandı"]]);
+  });
   it("writes the share the way each language does", () => { expect([fPercent("tr", 0.67), fPercent("en", 0.67), fPercent("tr", 1), fPercent("en", 0)]).toEqual(["%67", "67%", "%100", "0%"]); });
   it("knows the stages behind it, and the one it is in", () => {
     expect(stageOf("approved")).toEqual({ past: 0, now: null }); expect(stageOf("post_production")).toEqual({ past: 2, now: "post_production" }); expect(stageOf("delivery")).toEqual({ past: 3, now: "delivery" }); expect(stageOf("archived")).toEqual({ past: 4, now: null });
@@ -74,16 +80,17 @@ describe("days and spans", () => {
 });
 
 describe("the timeline", () => {
-  const p = { starts_on: "2026-12-01", due_on: "2027-01-09", delivered_on: null }, name = (d: string) => fMonth("en", d); // 40 days
-  it("needs a step with a day", () => { expect(timeline(p, [step()], today, name)).toBeNull(); expect(timeline({ starts_on: null, due_on: null, delivered_on: null }, [step({ due_on: today })], today, name)).toMatchObject({ from: today, to: today }); });
+  const p = { starts_on: "2026-12-01", due_on: "2027-01-09" }, name = (d: string) => fMonth("en", d); // 40 days
+  it("needs a day, wherever it comes from", () => { expect(timeline([step(), step()], today, name)).toBeNull(); expect(timeline([], today, name)).toBeNull(); expect(timeline([step(), step({ due_on: today })], today, name)).toMatchObject({ from: today, to: today }); });
+  it("shows a project as far as its steps reach, also where they lie outside its own days", () => { expect(spanOf([p, step({ starts_on: "2026-11-20" }), step({ due_on: "2027-02-01" }), step()])).toEqual({ starts_on: "2026-11-20", due_on: "2027-02-01" }); expect(spanOf([p])).toEqual({ starts_on: "2026-12-01", due_on: "2027-01-09" }); expect(spanOf([step(), step()])).toEqual({ starts_on: null, due_on: null }); });
   it("places a step from its first to its last day, and a single day as a point in the middle of it", () => {
-    const t = timeline(p, [step({ due_on: today })], today, name)!; expect([t.from, t.to]).toEqual(["2026-12-01", "2027-01-09"]);
+    const t = timeline([p, step({ due_on: today })], today, name)!; expect([t.from, t.to]).toEqual(["2026-12-01", "2027-01-09"]);
     expect(t.bar(step({ starts_on: "2026-12-05", due_on: "2026-12-14" }))).toEqual({ left: 10, width: 25, point: false }); expect(t.bar(step({ due_on: "2026-12-05" }))).toEqual({ left: 11.25, width: 0, point: true }); expect(t.bar(step({ starts_on: "2026-12-05" }))).toMatchObject({ point: true }); expect(t.bar(step())).toBeNull(); expect(t.today).toBe(68.75);
   });
-  it("grows with a step outside the planned days, and knows nothing of a today that lies elsewhere", () => { const t = timeline(p, [step({ starts_on: "2026-11-20", due_on: "2027-02-01" })], "2027-03-01", name)!; expect([t.from, t.to, t.today]).toEqual(["2026-11-20", "2027-02-01", null]); });
+  it("grows with a step outside the planned days, and knows nothing of a today that lies elsewhere", () => { const t = timeline([p, step({ starts_on: "2026-11-20", due_on: "2027-02-01" })], "2027-03-01", name)!; expect([t.from, t.to, t.today]).toEqual(["2026-11-20", "2027-02-01", null]); });
   it("names the months and the Mondays, with the year where it changes", () => {
-    const t = timeline(p, [step({ due_on: today })], today, name)!; expect(t.months).toEqual([{ at: 0, label: "Dec" }, { at: 77.5, label: "Jan", year: "2027" }]); expect(t.weeks.map((w) => w.label)).toEqual(["7", "14", "21", "28", "4"]);
-    expect(timeline({ ...p, starts_on: "2026-11-28" }, [step({ due_on: today })], today, name)!.months.map((m) => m.label), "no room for November").toEqual(["", "Dec", "Jan"]);
+    const t = timeline([p, step({ due_on: today })], today, name)!; expect(t.months).toEqual([{ at: 0, label: "Dec" }, { at: 77.5, label: "Jan", year: "2027" }]); expect(t.weeks.map((w) => w.label)).toEqual(["7", "14", "21", "28", "4"]);
+    expect(timeline([{ ...p, starts_on: "2026-11-28" }], today, name)!.months.map((m) => m.label), "no room for November").toEqual(["", "Dec", "Jan"]);
   });
-  it("stays readable for a long project", () => { const t = timeline({ starts_on: "2025-02-10", due_on: "2027-06-30", delivered_on: null }, [step({ due_on: today })], today, name)!; expect(t.months).toHaveLength(29); expect(t.months.filter((m) => m.label).map((m) => [m.label, m.year].filter(Boolean).join(" "))).toEqual(["Jul 2025", "Dec", "May 2026", "Oct", "Mar 2027"]); expect(t.weeks).toEqual([]); });
+  it("stays readable for a long project", () => { const t = timeline([{ starts_on: "2025-02-10", due_on: "2027-06-30" }], today, name)!; expect(t.months).toHaveLength(29); expect(t.months.filter((m) => m.label).map((m) => [m.label, m.year].filter(Boolean).join(" "))).toEqual(["Jul 2025", "Dec", "May 2026", "Oct", "Mar 2027"]); expect(t.weeks).toEqual([]); });
 });

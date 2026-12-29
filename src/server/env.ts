@@ -48,6 +48,8 @@ export const env = {
   supabaseServiceKey: e.SUPABASE_SERVICE_ROLE_KEY || null,
   briefsBucket: e.SUPABASE_BRIEFS_BUCKET || "briefs",
   uploadDir: e.UPLOAD_DIR || ".data/uploads",
+  /** No answer of the site is longer than this, in bytes. What is larger travels in pieces: hosters refuse long answers, Hostinger every one over 10 GiB (measured on 29 December 2026). */
+  most: (Number(e.DOWNLOAD_LIMIT_GB) || 9) * 1e9,
   googleEmail: e.GOOGLE_SERVICE_ACCOUNT_EMAIL || null,
   googleKey: e.GOOGLE_SERVICE_ACCOUNT_KEY_BASE64 ? Buffer.from(e.GOOGLE_SERVICE_ACCOUNT_KEY_BASE64, "base64").toString("utf8") : null,
   resendKey: e.RESEND_API_KEY || null,

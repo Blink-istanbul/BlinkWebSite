@@ -47,6 +47,8 @@ export const stageOf = (status: string): { past: number; now: Phase | null } => 
 };
 /** How far a project is, as the client reads it: by its steps, and while there are none by the stages behind it. Whatever is over is complete. */
 export const shareOf = (status: string, own: { all: number; share: number }) => { const { past } = stageOf(status); return past === PHASES.length ? 1 : own.all ? own.share : past / PHASES.length; };
+/** Where a whole project stands, in the words of its steps: over, waiting for the client, at work, or not begun. */
+export const standOf = (status: string, list: { status: State }[]): State => { const { past, now } = stageOf(status); return past === PHASES.length ? "done" : list.some((t) => t.status === "waiting") ? "waiting" : now || list.some((t) => t.status !== "todo") ? "doing" : "todo"; };
 /** What the studio is at. Where it has only ticked what is done, the first open step comes next. */
 export const underWay = (list: Task[]) => list.filter((t) => t.status === "doing" || t.status === "waiting");
 export const upNext = (list: Task[]) => (underWay(list).length ? undefined : list.find((t) => t.status === "todo"));
@@ -79,12 +81,15 @@ export function spread(from: string, to: string, shares: number[]): { starts_on:
   });
 }
 
+/** From one day to another. A step can have only one of them, or none yet. */
+export type Span = { starts_on: string | null; due_on: string | null };
 export type Bar = { left: number; width: number; point: boolean };
 export type Tick = { at: number; label: string; year?: string };
-/** Where everything stands on a line of days that is as wide as the page, in percent. Null when no step has a day yet. */
-export function timeline(p: { starts_on: string | null; due_on: string | null; delivered_on: string | null }, list: Task[], today: string, month: (day: string) => string) {
-  if (!list.some((t) => t.starts_on || t.due_on)) return null;
-  const days = [p.starts_on, p.due_on, p.delivered_on, ...list.flatMap((t) => [t.starts_on, t.due_on])].filter((d) => d !== null).sort(), from = days[0], to = days.at(-1)!, n = daysBetween(from, to) + 1;
+/** From the first day of anything to the last one: a project reaches as far as its steps do, also where they lie outside its own days. */
+export function spanOf(list: Span[]): Span { const days = list.flatMap((x) => [x.starts_on, x.due_on]).filter((d) => d !== null).sort(); return { starts_on: days[0] ?? null, due_on: days.at(-1) ?? null }; }
+/** Where everything stands on a line of days that is as wide as the page, in percent. Null when nothing has a day yet. */
+export function timeline(list: Span[], today: string, month: (day: string) => string) {
+  const { starts_on: from, due_on: to } = spanOf(list); if (!from || !to) return null; const n = daysBetween(from, to) + 1;
   const at = (d: string) => (daysBetween(from, d) / n) * 100, inside = (d: string) => d >= from && d <= to;
   // The first day of every month. With many of them only some are named, and the month the line begins in only when there is room for its name. The year stands where it changes, and at the beginning when it isn't this one.
   const firsts: string[] = []; for (let d = new Date(`${from.slice(0, 7)}-01`); d.toISOString().slice(0, 10) <= to; d.setUTCMonth(d.getUTCMonth() + 1)) firsts.push(d.toISOString().slice(0, 10));
@@ -94,7 +99,7 @@ export function timeline(p: { starts_on: string | null; due_on: string | null; d
   // Mondays, as long as their numbers have room.
   const step = n <= 62 ? 7 : n <= 124 ? 14 : 0, weeks: Tick[] = [];
   if (step) for (let d = plus(from, (8 - new Date(from).getUTCDay()) % 7); d <= to; d = plus(d, step)) weeks.push({ at: at(d), label: String(Number(d.slice(8))) });
-  const bar = (t: Task): Bar | null => {
+  const bar = (t: Span): Bar | null => {
     const a = t.starts_on ?? t.due_on, b = t.due_on ?? t.starts_on; if (!a || !b) return null;
     return a === b ? { left: at(a) + 50 / n, width: 0, point: true } : { left: at(a), width: ((daysBetween(a, b) + 1) / n) * 100, point: false };
   };

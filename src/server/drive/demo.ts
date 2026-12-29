@@ -31,7 +31,7 @@ async function readTree(): Promise<Map<string, Node>> {
       const r = rel ? `${rel}/${d.name}` : d.name;
       const s = await stat(path.join(ROOT, r)).catch(() => null); if (!s) return; // deleted a moment ago
       const id = demoId(r), ext = path.extname(d.name).toLowerCase();
-      map.set(id, { id, name: d.name.normalize("NFC"), mime: d.isDirectory() ? "folder" : MIME[ext] ?? "application/octet-stream", size: d.isDirectory() ? null : s.size, modified: s.mtime.toISOString(), folder: d.isDirectory(), thumb: [".jpg", ".png", ".webp"].includes(ext), rel: r, parent });
+      map.set(id, { id, name: d.name.normalize("NFC"), mime: d.isDirectory() ? "folder" : MIME[ext] ?? "application/octet-stream", size: d.isDirectory() ? null : s.size, modified: s.mtime.toISOString(), created: s.birthtime.toISOString(), folder: d.isDirectory(), thumb: [".jpg", ".png", ".webp"].includes(ext), rel: r, parent });
       if (d.isDirectory()) await walk(r, id);
     }));
   };

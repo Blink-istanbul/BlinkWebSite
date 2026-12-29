@@ -1,6 +1,6 @@
 "use client";
 /* eslint-disable react-hooks/immutability -- the <video> element is controlled directly */
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type MouseEventHandler } from "react";
 import type { Media } from "@/server/content";
 import { track } from "@/lib/analytics";
 import { hushMusic } from "@/lib/music";
@@ -12,7 +12,7 @@ const hasSound = (el: HTMLVideoElement) => { const e = el as HTMLVideoElement & 
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
 /** Full-screen player for the showreel and for client films. Space/K play, arrows seek and change volume, M mute, F full screen, C captions, Esc close. */
-export function Player({ film, t, onClose, locale, reel = true, quiet = false, save }: { film: Pick<Media, "id" | "src" | "video" | "duration" | "captions">; t: T; onClose: () => void; locale: string; reel?: boolean; /** Films in the client panel are nobody's business but the client's: nothing is measured. */ quiet?: boolean; save?: { href: string; text: string } }) {
+export function Player({ film, t, onClose, locale, reel = true, quiet = false, save }: { film: Pick<Media, "id" | "src" | "video" | "duration" | "captions">; t: T; onClose: () => void; locale: string; reel?: boolean; /** Films in the client panel are nobody's business but the client's: nothing is measured. */ quiet?: boolean; save?: { href: string; text: string; onClick?: MouseEventHandler } }) {
   const dlg = useRef<HTMLDialogElement>(null), v = useRef<HTMLVideoElement>(null), shut = useRef<HTMLButtonElement>(null), idle = useRef(0), told = useRef(false);
   const [s, set] = useState({ playing: false, muted: false, volume: 1, at: 0, len: film.duration ?? 0, error: false, ui: true, full: false, cc: false, line: "", sound: !reel });
   const up = useCallback((p: Partial<typeof s>) => set((x) => ({ ...x, ...p })), []);
@@ -66,8 +66,8 @@ export function Player({ film, t, onClose, locale, reel = true, quiet = false, s
       </video>
       {s.line && <p lang={lang} data-caption="" className={`pointer-events-none absolute inset-x-0 px-[var(--gut)] text-center text-[clamp(1.0625rem,1.7vw,1.75rem)] leading-[1.35] transition-[bottom] portrait:bottom-auto! portrait:top-[calc(50%+28.125vw+1rem)] ${s.ui ? "bottom-28" : "bottom-10"}`}><span className="bg-obsidian/80 box-decoration-clone px-2.5 py-1 whitespace-pre-line">{s.line}</span></p>}
       {!s.playing && !s.error && <button type="button" onClick={toggle} aria-label={t.play} data-big="1" className="absolute left-1/2 top-1/2 grid size-24 -translate-1/2 place-items-center bg-warm text-obsidian hover:bg-orange"><Play size={30} /></button>}
-      {s.error && <div role="alert" className="absolute inset-0 grid place-content-center gap-5 bg-obsidian/80 px-6 text-center"><p className="lead max-w-md">{t.error}</p>{save ? <a href={save.href} className="cta mx-auto">{save.text}</a> : <button type="button" className="cta mx-auto" onClick={() => { up({ error: false }); v.current!.load(); toggle(); }}>{t.retry}</button>}</div>}
-      <div className={`absolute inset-x-0 top-0 flex items-center justify-end gap-x-2 p-[var(--gut)] transition-opacity ${s.ui ? "" : "opacity-0"} ${save ? "bg-linear-to-b from-obsidian/85 to-transparent" : ""}`}>{save && <><p className="mr-auto min-w-0 truncate font-medium">{t.title}</p><a href={save.href} className="inline-flex min-h-11 items-center px-3 font-medium hover:text-orange">{save.text}</a></>}<button type="button" ref={shut} onClick={end} className="inline-flex min-h-11 items-center gap-3 bg-obsidian/60 px-3 font-medium hover:text-orange"><span>{t.close}</span><Close /></button></div>
+      {s.error && <div role="alert" className="absolute inset-0 grid place-content-center gap-5 bg-obsidian/80 px-6 text-center"><p className="lead max-w-md">{t.error}</p>{save ? <a href={save.href} download onClick={save.onClick} className="cta mx-auto">{save.text}</a> : <button type="button" className="cta mx-auto" onClick={() => { up({ error: false }); v.current!.load(); toggle(); }}>{t.retry}</button>}</div>}
+      <div className={`absolute inset-x-0 top-0 flex items-center justify-end gap-x-2 p-[var(--gut)] transition-opacity ${s.ui ? "" : "opacity-0"} ${save ? "bg-linear-to-b from-obsidian/85 to-transparent" : ""}`}>{save && <><p className="mr-auto min-w-0 truncate font-medium">{t.title}</p><a href={save.href} download onClick={save.onClick} className="inline-flex min-h-11 items-center px-3 font-medium hover:text-orange">{save.text}</a></>}<button type="button" ref={shut} onClick={end} className="inline-flex min-h-11 items-center gap-3 bg-obsidian/60 px-3 font-medium hover:text-orange"><span>{t.close}</span><Close /></button></div>
       <div className={`absolute inset-x-0 bottom-0 bg-linear-to-t from-obsidian/85 to-transparent px-[var(--gut)] pb-5 pt-20 transition-opacity ${s.ui ? "" : "opacity-0"}`}>
         <input type="range" min={0} max={s.len || 1} step={0.1} value={s.at} onChange={(e) => seek(Number(e.target.value))} aria-label={t.seek} aria-valuetext={`${clock(s.at)} / ${clock(s.len)}`} className="block h-6 w-full cursor-pointer accent-orange" />
         <div className="mt-1 flex items-center gap-1">

@@ -2,8 +2,6 @@
 @layer components {
   .tool { font-size: 0.9688rem; line-height: 1.5; min-height: 100svh; }
   .tool[data-tone="dark"] { color-scheme: dark; } .tool[data-tone="light"] { color-scheme: light; }
-  /* The bar of the client panel stays, and with it the client's logo in the corner. On a very low screen it would take too much room, so there it moves along. */
-  @media (min-height: 30rem) { .bar { position: sticky; top: 0; z-index: 30; background: var(--bg); } html:has(.bar) { scroll-padding-top: 7.5rem; } @media (min-width: 64rem) { html:has(.bar) { scroll-padding-top: 5.5rem; } } }
   .logo { display: flex; min-width: 0; } .logo img { display: block; max-width: 100%; height: auto; } .logo[data-look="plate"] { padding: 0.45rem 0.65rem; background: var(--color-warm); }
   /* A look to choose from: the tile is the panel's own black, so what stands there is what the client will see. */
   .pick { display: block; cursor: pointer; } .pick > [data-tone] { outline: 1px solid var(--line); } .pick:has(:checked) > [data-tone] { outline: 2px solid var(--color-orange); } .pick:has(:focus-visible) > [data-tone] { outline: 3px solid var(--color-orange); outline-offset: 2px; }
@@ -45,65 +43,170 @@
   p.state { display: flex; align-items: flex-start; white-space: normal; } p.state::before { margin-top: calc((1lh - 0.55rem) / 2); }
   .state[data-s="on"] { --c: var(--color-orange); } .state[data-s="done"] { --c: var(--fg); } .state[data-s="off"]::before { background: transparent; border: 1px solid var(--dim); }
   .check { width: 1.35rem; height: 1.35rem; appearance: none; border: 1px solid currentColor; flex: none; } .check:checked { background: var(--color-orange) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23090909' stroke-width='2.2'%3E%3Cpath d='m3 8.5 3.3 3.3L13 4.5'/%3E%3C/svg%3E") center / 85% no-repeat; border-color: var(--color-obsidian); }
-  /* One file, one line: its name, what it is, and two things to do with it. A click anywhere on the line opens the preview. */
-  .file { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; column-gap: 1.25rem; border-bottom: 1px solid var(--line); }
-  .file-n { padding-top: 0.6rem; font-size: 1.0625rem; font-weight: 500; overflow-wrap: anywhere; transition: color 0.18s; }
-  .file-f { grid-area: 2 / 1 / auto / -1; padding-bottom: 0.7rem; color: var(--dim); font-variant-numeric: tabular-nums; }
-  .file-a { grid-area: 1 / 2; display: flex; justify-content: flex-end; gap: 1.25rem; font-weight: 500; }
-  .file-a > * { display: inline-flex; align-items: center; min-height: 2.9rem; }
-  .file-o::after { content: ""; position: absolute; inset: 0; } .file-d { position: relative; }
-  @media (hover: hover) { .file[data-look]:hover .file-n { color: var(--color-orange); } .file-a > :hover .ln-in { background-size: 100% 1px; background-position: 0 100%; } }
-  @media (max-width: 79.99rem) { .file-a { margin-bottom: -0.75rem; } .file-f > :not(:empty) ~ :not(:empty)::before { content: ", "; } }
-  @media (min-width: 80rem) { .file { grid-template-columns: minmax(0, 1fr) 6rem 4.75rem 6.75rem 9.75rem; } .file-n { padding-bottom: 0.6rem; } .file-f { display: contents; } .file-f > :nth-child(n + 2) { text-align: right; } .file-a { grid-area: 1 / 5; } }
-  /* Folders open downwards, like the list in the Finder: every level moves in by one step, and the columns on the right stay where they are. */
-  .tree { --step: 1.5rem; --icon: 1.65rem; } .tree li { position: relative; --x: calc(min(var(--n), 5) * var(--step)); }
-  .tree .file, .tree .rest, .dir { background: linear-gradient(var(--line), var(--line)) 100% 100% / calc(100% - var(--x) - var(--step)) 1px no-repeat; }
-  .tree .file { border: 0; } .tree .file, .tree .rest { padding-left: calc(var(--x) + var(--step) + var(--icon)); } .rest + ul { border-top: 1px solid var(--line); } .tree .rest + ul { border: 0; }
-  .dir { display: grid; grid-template-columns: var(--step) var(--icon) minmax(0, 1fr); padding: 0.65rem 2.4rem 0.65rem var(--x); font-size: 1.0625rem; font-weight: 500; }
-  summary.dir { list-style: none; } summary.dir::-webkit-details-marker { display: none; } summary.dir:focus-visible { outline: none; } summary.dir:focus-visible .dir-n { outline: 2px solid var(--focus, var(--color-orange)); outline-offset: 4px; }
-  .dir > svg { grid-column: 2; width: 1.05rem; height: 1lh; color: var(--dim); } .dir > .dir-c { grid-column: 1; width: 0.7rem; transition: transform 0.25s var(--ease-out), color 0.18s; }
-  /* The sign at the end of the line downloads the folder with everything in it. It lies on the line, not in it, so that it never opens the folder. */
-  .dir-d { position: absolute; z-index: 1; top: 0; right: 0; display: flex; align-items: center; justify-content: flex-end; width: 2.75rem; height: 2.9rem; color: var(--dim); transition: color 0.18s; } .dir-d svg { width: 1.05rem; height: 1.05rem; }
-  /* The number of files stands before it. Next to a long name on a phone it goes below. */
-  .dir-t { grid-column: 3; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; column-gap: 1.25rem; } .dir-n { overflow-wrap: anywhere; transition: color 0.18s; } li.dir { color: var(--dim); }
-  .dir-f { font-size: 0.9688rem; line-height: 1.5; font-weight: 400; color: var(--dim); font-variant-numeric: tabular-nums; }
-  details[open] > .dir > .dir-c { transform: rotate(90deg); color: var(--color-orange); }
-  /* On the page of the archive the outermost folders are its headings. */
-  .tree-l > ul > li.dir, .tree-l > ul > li > details > .dir { padding-block: 0.95rem; font-size: 1.55rem; line-height: 1; }
-  .tree-l > ul > li > .dir-d { height: 3.45rem; }
-  .tree-l > ul > li > .dir-t > .dir-n, .tree-l > ul > li > details > .dir :is(.dir-n, .dir-p) { font-family: var(--font-display); font-stretch: 62%; font-weight: 600; letter-spacing: -0.022em; word-spacing: 0.05em; }
-  @media (hover: hover) { summary.dir:hover :is(.dir-c, .dir-n), .dir-d:hover { color: var(--color-orange); } }
-  /* Projects are lines of the same kind. Closed, one is its name and how far it is, and the line below it fills up as far. */
-  .tree.jobs { --icon: 0rem; } .jobs .dir { position: relative; min-height: 3.54rem; padding-right: 0; } .jobs .dir::after { content: ""; position: absolute; left: var(--step); bottom: 0; width: calc((100% - var(--step)) * var(--p)); height: 2px; background: var(--color-orange); }
-  .jobs > ul > li[data-over] .dir::after { height: 1px; background: var(--dim); } .jobs .dir-t { flex-wrap: nowrap; } @media (max-width: 47.99rem) { .jobs .dir-t { display: grid; grid-template-columns: minmax(0, 1fr) auto; } .jobs .dir-f { grid-area: 2 / 1; } } .jobs .dir-n { min-width: 0; margin-right: auto; } .dir-p { flex: none; font-variant-numeric: tabular-nums; }
-  .job { display: grid; gap: 1rem; padding: 1.05rem 0 2.25rem var(--step); } .job-news { display: grid; column-gap: 1.25rem; } .job-news > details { grid-column: 1 / -1; }
-  .job-news summary { display: flex; align-items: center; gap: 0.6rem; width: fit-content; min-height: 2.75rem; cursor: pointer; list-style: none; color: var(--dim); transition: color 0.18s; } .job-news summary::-webkit-details-marker { display: none; } .job-news summary svg { width: 0.7rem; transition: transform 0.25s var(--ease-out); } .job-news details[open] svg { transform: rotate(90deg); color: var(--color-orange); } .job-news summary:hover { color: var(--fg); }
-  /* The steps of a plan, in the size of the files. Narrow, everything but the name goes below it. */
-  .step { display: grid; grid-template-columns: 1.65rem minmax(0, 1fr); padding-block: 0.65rem; border-bottom: 1px solid var(--line); line-height: 1.6rem; }
-  .step-n { font-size: 1.0625rem; } .step-t { grid-column: 2; line-height: 1.5; color: var(--dim); } .step-f { grid-column: 2; display: flex; flex-wrap: wrap; column-gap: 1.1rem; }
-  @media (min-width: 64rem) { .step { grid-template-columns: 1.65rem minmax(0, 1fr) var(--cols); } .step-t { grid-row: 2; } .step-f { display: contents; } .step-f > * { padding-left: 1.25rem; } .job-news { grid-template-columns: 5.5rem minmax(0, 1fr); } }
-  @media (max-width: 47.99rem) { .tree { --step: clamp(0.75rem, 4vw, 1rem); --icon: 1.45rem; } .tree .file, .tree .rest { padding-left: calc(var(--x) + var(--step)); } }
-  /* Where the browser can, a folder unrolls instead of jumping open. */
-  @media (prefers-reduced-motion: no-preference) {
-    .tree details { interpolate-size: allow-keywords; } .tree details::details-content { height: 0; overflow-y: clip; transition: height 0.32s var(--ease-out), content-visibility 0.32s allow-discrete; } .tree details[open]::details-content { height: auto; }
-  }
-  /* The plan as a line of days. Everything is placed in percent, so it always fits: names on the left, on a phone above their bars. */
-  .gantt { --name: 19rem; padding-top: 1rem; } .gantt-row { display: grid; grid-template-columns: var(--name) minmax(0, 1fr); align-items: center; min-height: 2.6rem; border-bottom: 1px solid var(--line); }
-  .gantt-n { display: flex; justify-content: space-between; align-items: baseline; gap: 0.1rem 1.25rem; min-width: 0; padding: 0.55rem 1.5rem 0.55rem 0; } .gantt-t { position: relative; height: 0.85rem; }
-  .gantt-t > i, .gantt-key i { background: var(--fg); box-shadow: 0 0 0 2px var(--bg); } .gantt-t > i { position: absolute; top: 0; height: 100%; min-width: 0.35rem; }
-  .gantt-t > i[data-point] { width: 0.85rem; margin-left: -0.425rem; }
-  .gantt :is(i[data-s="doing"], i[data-s="next"]) { background: var(--color-orange); } .gantt i[data-s="next"], .gantt i[data-s="todo"] { background: var(--bg); border: 1px solid var(--dim); } .gantt i[data-s="next"] { border-color: var(--color-orange); }
-  .gantt i[data-s="waiting"] { border: 1px solid var(--color-orange); background: repeating-linear-gradient(135deg, var(--color-orange) 0 3px, var(--bg) 3px 7px); }
-  .gantt-top { position: relative; height: 3rem; margin-left: var(--name); border-bottom: 1px solid var(--line); } .gantt-top > span { position: absolute; top: 0; font-weight: 500; white-space: nowrap; } .gantt-top > .gantt-w { top: auto; bottom: 0.3rem; } .gantt-top span > .gantt-w { display: block; } .gantt-w { font-size: 0.8438rem; font-weight: 400; color: var(--dim); font-variant-numeric: tabular-nums; }
-  .gantt-lines { position: absolute; inset: 0 0 0 var(--name); } .gantt-lines i { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--line); }
-  .gantt-lines i[data-now] { bottom: -1.6rem; width: 2px; margin-left: -1px; background: var(--color-orange); } .gantt-lines b { position: absolute; bottom: 0; left: 0.5rem; font-size: 0.8438rem; line-height: 1; font-weight: 500; font-style: normal; } .gantt-lines i[data-end] b { left: auto; right: 0.5rem; }
-  .gantt-key { display: flex; flex-wrap: wrap; gap: 0.4rem 1.75rem; margin-top: 2.9rem; color: var(--dim); } .gantt-key li { display: flex; align-items: center; gap: 0.6rem; } .gantt-key i { width: 1.6rem; height: 0.7rem; box-shadow: none; }
-  @media (max-width: 63.99rem) {
-    .gantt { --name: 0px; } .gantt-row { grid-template-columns: minmax(0, 1fr); padding-bottom: 0.85rem; } .gantt-n { width: fit-content; max-width: 100%; flex-wrap: wrap; justify-content: flex-start; padding: 0.6rem 0.6rem 0.4rem 0; background: var(--bg); }
-  }
   .tool .overflow-x-auto { position: relative; }
   .tool summary.flex { list-style: none; } .tool summary.flex::-webkit-details-marker { display: none; }
   .tool summary.flex::before { content: "+"; order: 9; width: 1.4rem; text-align: right; font-size: 1.4rem; line-height: 1; margin-left: auto; color: var(--dim); }
   .tool details[open] > summary.flex::before { content: "–"; }
   .tool input[type="file"]::file-selector-button { min-height: 2.75rem; margin-right: 0.9rem; padding: 0.35rem 1rem; background: transparent; color: inherit; border: 1px solid currentColor; font: inherit; font-weight: 500; cursor: pointer; }
+
+  /* The way in. The form lies on the same surface as the lists behind it. */
+  .door .t1 { font-size: clamp(1.9rem, 2.6vw, 2.4rem); } .door .lbl { color: var(--dim); } .door .inp { min-height: 3rem; background-color: var(--bg); } .door-do { display: grid; gap: 0.35rem; margin-top: 0.5rem; } .door-do > .btn { min-height: 3rem; } .door-do > a { display: flex; align-items: center; width: fit-content; min-height: 2.75rem; color: var(--dim); transition: color 0.18s; } .door-do > a:hover { color: var(--fg); }
+  @media (min-width: 64rem) { .door-in { background: #0f0f0f; } }
+
+  /* ── The client panel ─────────────────────────────────────────────────────────────
+     An app, not a page: the client's logo and the four tabs stay where they are, and what one came for fills the rest. Flat surfaces, hairlines, square corners.
+     Orange is kept for what waits for the client, for today, and for the dot of the logo. */
+  .app, .app-in { --s1: #0f0f0f; --s2: #171717; --s3: #212121; --mid: #7d7b76; --line: rgb(245 243 239 / 0.13); --in: clamp(0.85rem, 1.4vw, 1.25rem); }
+  .app { --gut: max(clamp(1.25rem, 3vw, 3.25rem), env(safe-area-inset-left), env(safe-area-inset-right)); } .app .t1 { font-size: clamp(1.7rem, 2.3vw, 2.15rem); }
+  .side { background: var(--bg); } .side-l { display: flex; min-width: 0; align-items: center; gap: 0.75rem 1.25rem; font-family: var(--font-display); font-stretch: 62%; font-size: clamp(1.25rem, 1.05rem + 0.6vw, 1.5rem); font-weight: 600; line-height: 1.1; letter-spacing: -0.01em; word-spacing: 0.05em; }
+  .side-f { display: flex; align-items: center; gap: 0 1.25rem; } .side-s { display: inline-flex; align-items: center; gap: 0.8rem; min-height: 2.75rem; font-weight: 500; } .side-s:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .tab { display: block; font-weight: 500; color: var(--dim); transition: color 0.18s, background-color 0.18s; } .tab:hover, .tab[aria-current] { color: var(--fg); } .tab .q { transition: fill 0.18s; } .tab[aria-current] .q, [data-wait] .q { fill: var(--color-orange); }
+  .page { display: flex; flex-direction: column; min-width: 0; } .page > main { flex: 1; width: 100%; max-width: 94rem; margin-inline: auto; padding: 1.25rem var(--gut) 3.5rem; }
+  @media (max-width: 63.99rem) {
+    .side { z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; min-height: 4rem; padding: 0.5rem var(--gut); border-bottom: 1px solid var(--line); }
+    .side-l { flex-wrap: wrap; row-gap: 0.15rem; }
+    /* On a phone the tabs lie at the lower edge, where the thumb is. */
+    .tabs { position: fixed; z-index: 30; inset: auto 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 0 calc(var(--gut) - 0.9rem) env(safe-area-inset-bottom); background: var(--bg); border-top: 1px solid var(--line); }
+    .tab-in { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.3rem; min-height: 3.75rem; font-size: 0.7188rem; line-height: 1; white-space: nowrap; }
+    .page { min-height: calc(100svh - 4rem); padding-bottom: calc(3.75rem + env(safe-area-inset-bottom)); } html:has(.app) { scroll-padding: 5rem 0 5rem; }
+  }
+  @media (max-width: 63.99rem) and (min-height: 30rem) { .side { position: sticky; top: 0; } }
+  /* On a very low screen the bar on top moves along, and the tabs are words only. */
+  @media (max-width: 63.99rem) and (max-height: 29.99rem) { .tab-in { min-height: 2.75rem; font-size: 0.8125rem; } .tab svg { display: none; } .tab[aria-current] { text-decoration: underline; text-decoration-color: var(--color-orange); text-decoration-thickness: 2px; text-underline-offset: 6px; } .page { padding-bottom: calc(2.75rem + env(safe-area-inset-bottom)); } }
+  @media (min-width: 64rem) {
+    .app { display: grid; grid-template-columns: 15.5rem minmax(0, 1fr); }
+    .side { position: sticky; top: 0; display: flex; flex-direction: column; height: 100dvh; padding: 1.5rem 1.25rem 1rem; overflow-y: auto; border-right: 1px solid var(--line); }
+    .side-l { flex-direction: column; align-items: flex-start; justify-content: center; min-height: 3rem; }
+    .tabs { display: grid; gap: 2px; margin: 2rem -0.5rem auto; } .tab:hover { background: var(--s1); } .tab[aria-current] { background: var(--s2); } .tab-in { display: flex; align-items: center; gap: 0.85rem; min-height: 2.75rem; padding: 0 0.75rem; }
+    .side-f { flex-wrap: wrap; margin-top: 2rem; padding-top: 0.6rem; border-top: 1px solid var(--line); } .side-f > .side-s { flex: 1 0 100%; }
+    .page > main { padding-top: 1.5rem; }
+  }
+  .page-h { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 2rem; min-height: 3rem; margin-bottom: 1rem; }
+  .empty { padding: 1.35rem var(--in); border: 1px solid var(--line); background: var(--s1); color: var(--dim); }
+
+  /* The signs of the plan. See Plan.tsx. */
+  .mark { flex: none; display: inline-grid; place-items: center; width: 0.95rem; height: 0.95rem; border: 1px solid var(--mid); color: var(--dim); }
+  .mark[data-s="doing"] { border-color: var(--fg); background: linear-gradient(var(--fg), var(--fg)) 50% calc(100% - 2px) / calc(100% - 4px) calc((100% - 4px) * var(--f, 0.5)) no-repeat; }
+  .mark[data-s="next"] { border-color: var(--fg); background: linear-gradient(var(--fg), var(--fg)) center / 0.3rem 0.3rem no-repeat; } .mark[data-s="waiting"] { border-color: var(--color-orange); background: var(--color-orange); }
+  .tag { display: inline-block; padding: 0 0.45rem; background: var(--color-orange); color: var(--color-obsidian); font-size: 0.8438rem; font-weight: 500; line-height: 1.4rem; white-space: nowrap; }
+  .meter { position: relative; display: block; height: 2px; background: var(--s3); } .meter::before { content: ""; position: absolute; inset: 0 auto 0 0; width: calc(var(--p) * 100%); background: var(--fg); }
+  .meter i { position: absolute; top: 50%; left: calc(var(--p) * (100% - 0.45rem)); width: 0.45rem; height: 0.45rem; margin-top: -0.225rem; background: var(--color-orange); } .meter[data-over]::before { background: var(--mid); } .meter[data-over] i { background: var(--mid); }
+
+  /* The three forms of the plan, and beside them how much there is. */
+  .views { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 2rem; margin-bottom: 1rem; border-bottom: 1px solid var(--line); } .views:empty { display: none; } .views > [role="tablist"] { display: flex; gap: 1.6rem; }
+  .view { position: relative; display: inline-flex; align-items: center; gap: 0.55rem; min-height: 2.75rem; color: var(--dim); font-weight: 500; white-space: nowrap; transition: color 0.18s; } .view:hover, .view[aria-selected="true"] { color: var(--fg); }
+  @media (max-width: 22.99rem) { .views > [role="tablist"] { gap: 1.25rem; } .view > svg { display: none; } }
+  .view::after { content: ""; position: absolute; inset: auto 0 -1px; height: 2px; background: var(--fg); transform: scaleX(0); transform-origin: 0 50%; transition: transform 0.35s var(--ease-out); } .view[aria-selected="true"]::after { transform: none; }
+  .find { display: flex; width: min(100%, 17rem); margin-block: 0.3rem; border: 1px solid color-mix(in srgb, var(--fg) 42%, transparent); } .find:focus-within { outline: 2px solid var(--color-orange); outline-offset: -1px; } .find input { flex: 1; min-width: 0; min-height: 2.25rem; padding: 0 0.75rem; background: transparent; outline: none; } .find input::placeholder { color: var(--dim); opacity: 1; } .find button { display: grid; place-items: center; width: 2.5rem; color: var(--dim); } .find button:hover { color: var(--fg); }
+  .sums { display: flex; flex-wrap: wrap; gap: 0.1rem 1.5rem; color: var(--dim); } .sums li { display: flex; align-items: center; gap: 0.35rem; } .sums .mark { margin-right: 0.2rem; } .sums b { font-weight: 500; color: var(--fg); font-variant-numeric: tabular-nums; }
+
+  @media (max-width: 47.99rem) { .sums li:not([data-s="waiting"]) { display: none; } .views > .find { order: -1; width: 100%; } }
+
+  /* The list. One grid for the projects and for their steps, so that everything stands below its heading. Narrow, a line is the name and the percentage, and the rest goes below. */
+  .plan { container: plan / inline-size; border: 1px solid var(--line); background: var(--s1); }
+  .row { position: relative; display: grid; grid-auto-flow: dense; grid-template-columns: 1.35rem minmax(0, 1fr) auto; align-items: baseline; padding: 0.95rem var(--in); } .row-h { display: none; }
+  .row-n { grid-column: 2; display: flex; align-items: baseline; gap: 0.7rem; min-width: 0; } .row-n .mark { align-self: flex-start; margin-top: calc((1lh - 0.95rem) / 2); } .row-t { overflow-wrap: anywhere; } .row-p { grid-column: 3; padding-left: 1rem; } .row-x { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .row-i { grid-column: 2 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.1rem 0.9rem; min-width: 0; } .row-g, .row-d { color: var(--dim); } .row-d { margin-left: auto; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .job-h { list-style: none; border-top: 1px solid var(--line); transition: background-color 0.18s; } .job-h::-webkit-details-marker { display: none; } .job-h .row-t { font-weight: 500; } .job-h .row-x { font-weight: 500; }
+  .job-h > .dir-c { align-self: start; width: 0.7rem; height: 1lh; margin-top: 0.02rem; } .job-h:focus-visible { outline-offset: -2px; } details[open] > .job-h { background: var(--s2); }
+  .part { padding: 0.6rem var(--in) 0.55rem; border-top: 1px solid var(--line); background: var(--bg); font-size: 0.8438rem; font-weight: 500; } .part span { margin-left: 0.55rem; font-weight: 400; color: var(--dim); }
+  .job { padding-bottom: 0.9rem; border-top: 1px solid var(--line); background: var(--bg); } .job-top, .job-none, .job-files { padding: 1rem var(--in) 0 calc(var(--in) + 1.35rem); } .job-top { display: grid; gap: 0.7rem; padding-bottom: 0.9rem; border-bottom: 1px solid var(--line); } .job-none { color: var(--dim); } .job-files { display: flex; flex-wrap: wrap; align-items: center; column-gap: 1.25rem; padding-top: 0.35rem; }
+  .job dl { display: flex; flex-wrap: wrap; gap: 0.15rem 1.75rem; } .job dl > div { display: flex; gap: 0.5rem; } .job dt { color: var(--dim); }
+  .job-news { display: grid; column-gap: 1.25rem; } .job-news > details { grid-column: 1 / -1; } @media (min-width: 64rem) { .job-news { grid-template-columns: 5rem minmax(0, 1fr); } }
+  .more > summary { display: flex; align-items: center; gap: 0.6rem; width: fit-content; min-height: 2.75rem; list-style: none; color: var(--dim); transition: color 0.18s; } .more > summary::-webkit-details-marker { display: none; } .more > summary > svg { width: 0.7rem; transition: transform 0.25s var(--ease-out); } .more[open] > summary > svg { transform: rotate(90deg); } .more > summary:hover { color: var(--fg); }
+  .step { padding-block: 0.65rem; } .step + .step::before { content: ""; position: absolute; top: 0; left: calc(var(--in) + 1.35rem); right: var(--in); height: 1px; background: var(--line); } .step > .row-g { grid-column: 2 / -1; font-size: 0.8438rem; } .step[data-s="done"] .row-t { color: var(--dim); } .step > .row-p > .meter { display: none; } .step .row-x { color: var(--dim); } .step > :is(.row-i, .row-m) { padding-left: 1.65rem; } .row-m { grid-column: 2 / -1; min-width: 0; color: var(--dim); } .row-g:empty { display: none; }
+  /* Narrow, how far a project has come lies on its lower edge. */
+  @container plan (width < 42rem) {
+    .job-h { padding-bottom: 1.15rem; } .job-h .row-p > .meter { position: absolute; z-index: 1; left: calc(var(--in) + 1.35rem); right: var(--in); bottom: -1px; }
+    .job-h .row-i:has([data-s="waiting"]) .row-g, .job-h .row-s:not([data-s="waiting"]) { display: none; }
+  }
+  /* Wider, status, day and progress stand below their headings. The stage has its own column only where there is room for it. */
+  @container plan (width >= 42rem) {
+    .row { grid-template-columns: 1.35rem minmax(0, 1fr) 8.25rem 10.75rem 7.5rem; } .row-i { display: contents; } .row-s { grid-column: -4; } .row-d { grid-column: -3; margin: 0; } .row-s, .row-d { padding-left: 1.25rem; }
+    .row-p { grid-column: -2; display: flex; align-items: baseline; gap: 0.9rem; } .row-p > .meter, .step > .row-p > .meter { display: block; flex: 1; align-self: center; } .row-p > .row-x { min-width: 2.6rem; text-align: right; }
+    .row-n, .row-s, .row-d, .row-p { grid-row: 1; } .job-h .row-g { grid-area: 2 / 2; } .step:has(> .row-g:not(:empty)) > .row-n, .step:has(> .row-g:not(:empty)) :is(.row-s, .row-d), .step:has(> .row-g:not(:empty)) > .row-p { grid-row: 2; } .step > .row-m { grid-row: 3; }
+    .row-h { display: grid; padding-block: 0.6rem; font-size: 0.8438rem; color: var(--dim); } .row-h .row-g { display: none; } .row-h > .row-p { justify-content: flex-end; } .job .job-day { display: none; }
+  }
+  @container plan (width >= 58rem) {
+    .row { grid-template-columns: 1.35rem minmax(0, 1fr) 10rem 8.5rem 10.75rem 9.5rem; } .row-h .row-g { display: block; } .row .row-g, .step > .row-g { grid-area: 1 / 3; padding-left: 1.25rem; font-size: inherit; }
+    .step:has(> .row-g:not(:empty)) > .row-n, .step:has(> .row-g:not(:empty)) :is(.row-s, .row-d), .step:has(> .row-g:not(:empty)) > .row-p { grid-row: 1; }
+  }
+
+  /* The board. */
+  .board { container: board / inline-size; } .lanes { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; align-items: start; }
+  .lane { padding: 0 0.6rem 0.6rem; border: 1px solid var(--line); background: var(--s1); } .lane-h { display: flex; align-items: center; gap: 0.6rem; min-height: 2.9rem; padding-inline: 0.35rem; font-weight: 500; } .lane ul { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
+  .lane > .more { margin-top: 0.35rem; } .lane > .more > summary { padding-inline: 0.35rem; }
+  .card { display: grid; grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; gap: 0.15rem; padding: 0.75rem 0.85rem 0.8rem; border: 1px solid var(--line); background: var(--s2); } .card-p { font-size: 0.8438rem; color: var(--dim); } .card-n { font-weight: 500; line-height: 1.4; } .card-f { display: flex; justify-content: space-between; gap: 1rem; margin-top: 0.3rem; font-size: 0.8438rem; color: var(--dim); font-variant-numeric: tabular-nums; } .card > .meter { margin-top: 0.55rem; }
+  .card[data-s="waiting"] { border-left: 2px solid var(--color-orange); } .card[data-s="done"] .card-n { font-weight: 400; color: var(--dim); }
+  @container board (width < 34rem) { .lane[data-none] { display: none; } }
+  @container board (width >= 34rem) { .lanes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @container board (width >= 54rem) { .lanes { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+  /* The line of days. Everything is placed in percent, so it always fits: names on the left, and where it is narrow above their bars. */
+  .gantt { --rb: var(--s1); container: gantt / inline-size; border: 1px solid var(--line); background: var(--s1); }
+  .g-top { height: 3.75rem; padding-inline: calc(var(--in) + var(--name, 0rem)) var(--in); border-bottom: 1px solid var(--line); } .g-top > div { position: relative; height: 100%; } .g-top span { position: absolute; top: 0.55rem; font-weight: 500; white-space: nowrap; } .g-top [data-end] { transform: translateX(-100%); }
+  .g-top .g-w { top: auto; bottom: 0.3rem; font-size: 0.8125rem; font-weight: 400; color: var(--dim); font-variant-numeric: tabular-nums; } .g-top b { position: absolute; bottom: 0; padding: 0 0.4rem; background: var(--color-orange); color: var(--color-obsidian); font-size: 0.8125rem; font-weight: 500; line-height: 1.35rem; transform: translateX(-50%); } .g-top b[data-start] { transform: none; }
+  .g-lines { position: absolute; z-index: 1; pointer-events: none; inset: 0 var(--in) 0 calc(var(--in) + var(--name, 0rem)); } .g-lines i { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--line); } .g-lines i[data-now] { width: 2px; margin-left: -1px; background: var(--color-orange); }
+  .g-row { position: relative; display: grid; grid-template-columns: 1.35rem minmax(0, 1fr); align-items: center; align-content: center; padding: 0.55rem var(--in) 0.6rem; } summary.g-row { list-style: none; transition: background-color 0.18s; } summary.g-row::-webkit-details-marker { display: none; } summary.g-row:focus-visible { outline-offset: -2px; }
+  .gantt li + li > details > summary.g-row, .gantt details[open] > summary.g-row { border-top: 1px solid var(--line); } .gantt details[open] { --rb: #151515; background: var(--rb); } .g-n { grid-column: 2; position: relative; z-index: 2; display: flex; align-items: baseline; justify-content: space-between; gap: 0.1rem 1rem; } .g-n > span:nth-child(2) { margin-left: auto; white-space: nowrap; } .g-s > .g-n { flex-wrap: wrap; }
+  .g-t { grid-column: 1 / -1; position: relative; z-index: 2; height: 1.25rem; } .g-t > i, .g-foot i { background: var(--fg); } .g-t > i { position: absolute; top: 50%; height: 0.6rem; min-width: 0.35rem; margin-top: -0.3rem; } .g-t > i[data-point] { width: 0.7rem; height: 0.7rem; margin: -0.35rem 0 0 -0.35rem; }
+  .g-t > .g-p { height: 0.4rem; margin-top: -0.2rem; background: linear-gradient(var(--fg), var(--fg)) 0 0 / calc(var(--p) * 100%) 100% no-repeat var(--s3); outline: 1px solid var(--mid); }
+  .gantt i[data-s="done"] { background: var(--mid); } .gantt i[data-s="waiting"] { background: var(--color-orange); } .gantt i:is([data-s="todo"], [data-s="next"]) { background: var(--s1); border: 1px solid var(--dim); } .gantt i[data-s="next"] { border-color: var(--fg); } .g-s { font-size: 0.9375rem; } .g-s[data-s="done"] .g-n { color: var(--dim); }
+  .g-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 2.5rem; padding: 0.85rem var(--in); border-top: 1px solid var(--line); color: var(--dim); } .g-foot ul { display: flex; flex-wrap: wrap; gap: 0.25rem 1.4rem; } .g-foot li { display: flex; align-items: center; gap: 0.55rem; } .g-foot i { width: 1.2rem; height: 0.55rem; }
+  /* The colors are those of the steps, so they are explained as soon as a project is open. */
+  .gantt:not(:has(details[open])) .g-foot ul, .gantt:not(:has(details[open])) .g-foot:not(:has(p)) { display: none; }
+  /* Narrow, no line runs through a word. */
+  @container gantt (width < 42rem) { .g-n { background: var(--rb); } .g-top [data-near] { display: none; } }
+  @container gantt (width >= 42rem) { .g-top, .g-lines, .g-row { --name: 16rem; } .g-row { grid-template-columns: 1.35rem calc(var(--name) - 1.35rem) minmax(0, 1fr); min-height: 2.75rem; padding-block: 0.35rem; } .g-n { padding-right: 1.5rem; } .g-t { grid-column: 3; } }
+  @container gantt (width >= 48rem) { .g-top, .g-lines, .g-row { --name: 18rem; } }
+  @container gantt (width >= 66rem) { .g-top, .g-lines, .g-row { --name: 22rem; } }
+
+  /* The first page: a field for each project under way. The fields of a row share their lines, so that names and progress stand level. */
+  .part-h { margin-bottom: 0.9rem; font-weight: 500; } .part-h span { margin-left: 0.55rem; font-weight: 400; color: var(--dim); }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); border: solid var(--line); border-width: 1px 0 0 1px; } .tiles > li { display: grid; grid-row: span 4; grid-template-rows: subgrid; border: solid var(--line); border-width: 0 1px 1px 0; }
+  .tile { display: grid; grid-row: span 4; grid-template-rows: subgrid; padding: 1.05rem 1.2rem 1rem; background: var(--s1); transition: background-color 0.18s; } .tile:hover { background: var(--s2); } .tile:focus-visible { outline-offset: -2px; }
+  .tile-h, .tile-f { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; } .tile-x { font-weight: 500; font-variant-numeric: tabular-nums; } .tile-n { display: grid; align-content: end; gap: 0.35rem; min-height: 5.75rem; padding-block: 1.75rem 1.1rem; font-family: var(--font-display); font-stretch: 62%; font-weight: 600; font-size: 1.6rem; line-height: 1.08; letter-spacing: -0.015em; word-spacing: 0.05em; overflow-wrap: anywhere; } .tile-c { font-family: var(--font-sans); font-stretch: normal; font-size: 0.9688rem; font-weight: 400; line-height: 1.35; letter-spacing: 0; word-spacing: 0; color: var(--dim); }
+  .tile-f { margin-top: 0.95rem; } .tile-t { display: flex; align-items: baseline; gap: 0.6rem; min-width: 0; } .tile-t .mark { align-self: flex-start; margin-top: calc((1lh - 0.95rem) / 2); } .tile-d { white-space: nowrap; color: var(--dim); font-variant-numeric: tabular-nums; }
+
+  /* Folders open downwards, like the list in the Finder: every level moves in by one step, and the columns on the right stay where they are. */
+  .files { container: files / inline-size; border: 1px solid var(--line); background: var(--s1); } .tree li { position: relative; --x: calc(var(--in) + min(var(--n, 0), 5) * var(--step, 1rem)); }
+  .file, .dir { position: relative; display: grid; align-items: baseline; border-top: 1px solid var(--line); transition: background-color 0.18s; } .files li:first-child > .file { border-top: 0; }
+  .file { grid-template-columns: minmax(0, 1fr) auto; padding: 0.55rem var(--in) 0.6rem calc(var(--x, var(--in)) + var(--ar, 0rem)); }
+  .dir { grid-template-columns: 1.35rem minmax(0, 1fr); padding: 0.75rem calc(var(--in) + 2.4rem) 0.75rem var(--x); } summary.dir { list-style: none; } summary.dir::-webkit-details-marker { display: none; } summary.dir:focus-visible { outline-offset: -2px; } li.dir { color: var(--dim); }
+  .dir-c { grid-column: 1; width: 0.7rem; height: 1lh; align-self: start; color: var(--dim); transition: transform 0.25s var(--ease-out), color 0.18s; } details[open] > summary > .dir-c { transform: rotate(90deg); color: var(--fg); }
+  .dir-n, .file-n { display: flex; align-items: baseline; gap: 0.7rem; min-width: 0; font-weight: 500; overflow-wrap: anywhere; } .dir-n { grid-column: 2; } .dir-n > svg, .file-n > svg { flex: none; align-self: flex-start; width: 1.05rem; height: 1lh; color: var(--dim); }
+  .dir-f, .file-f { color: var(--dim); font-variant-numeric: tabular-nums; } .dir-f { grid-column: 2; padding-left: 1.75rem; } .file-f { grid-area: 2 / 1 / auto / -1; padding-left: 1.75rem; } :is(.dir-f, .file-f) > :not(:empty) { display: inline-block; white-space: nowrap; } :is(.dir-f, .file-f) > :has(~ :not(:empty)):not(:empty) { margin-right: 0.3em; } :is(.dir-f, .file-f) > :has(~ :not(:empty)):not(:empty)::after { content: ","; }
+  .file-a { grid-area: 1 / 2; margin-block: -0.62rem; display: flex; justify-content: flex-end; font-weight: 500; color: var(--dim); transition: color 0.18s; } .file:is(:hover, :focus-within) .file-a { color: var(--fg); } .file-a > * { display: inline-flex; align-items: center; justify-content: flex-end; gap: 0.6rem; min-width: 2.75rem; min-height: 2.75rem; }
+  .file-o::after { content: ""; position: absolute; inset: 0; } .file-d { position: relative; margin-left: 0.9rem; } .file-d svg, .dir-d svg { flex: none; width: 1.05rem; height: 1.05rem; } .file-d > .ln { display: none; }
+  /* The sign at the end of the line downloads the folder with everything in it. It lies on the line, not in it, so that it never opens the folder. */
+  .dir-d { position: absolute; z-index: 1; top: 1px; right: var(--in); display: flex; align-items: center; justify-content: flex-end; width: 2.75rem; height: 2.9rem; color: var(--dim); transition: color 0.18s; }
+  .files-h { display: none; } .rest { display: flex; align-items: center; min-height: 2.75rem; padding: 0 var(--in) 0 calc(var(--x, var(--in)) + var(--ar, 0rem) + 1.75rem); border-top: 1px solid var(--line); font-weight: 500; } .tree { --ar: 1.35rem; } .files-g { padding: 0.75rem var(--in) 0.6rem; border-top: 1px solid var(--line); background: var(--bg); font-size: 0.8438rem; font-weight: 500; } .files > :first-child { border-top: 0; }
+  @media (hover: hover) { summary.dir:hover, summary.job-h:hover, .file[data-look]:hover { background: var(--s2); } summary.g-row:hover { --rb: #1b1b1b; background: var(--rb); } :is(.dir-d, .file-d):hover { color: var(--color-orange); } .file-a > :hover .ln-in { background-size: 100% 1px; background-position: 0 100%; } }
+  @container files (width >= 50rem) {
+    .file { grid-template-columns: minmax(0, 1fr) 6.5rem 5.5rem 10.5rem 11.25rem; padding-block: 0.1rem; } .dir { grid-template-columns: 1.35rem minmax(0, 1fr) 6.5rem 5.5rem 21.75rem; padding-right: var(--in); padding-block: 0.7rem; } .files-h { display: grid; grid-template-columns: minmax(0, 1fr) 6.5rem 5.5rem 10.5rem 11.25rem; padding: 0.6rem var(--in); font-size: 0.8438rem; color: var(--dim); }
+    .files-h > *, .dir > *, .dir-f > *, .file > *, .file-f > * { grid-row: 1; } .dir-f > :nth-child(1) { grid-column: 3; } .dir-f > :nth-child(2) { grid-column: 4; } .dir-f > :only-child { grid-column: 3 / 5; } .file-f > :nth-child(1) { grid-column: 2; } .file-f > :nth-child(2) { grid-column: 3; } .file-f > :nth-child(3) { grid-column: 4; } .file-n { grid-column: 1; } .dir-f, .file-f { display: contents; } .files-h > :nth-child(3), .dir-f > :nth-child(2), .file-f > :nth-child(2) { text-align: right; } .files-h > :nth-child(4), .file-f > :nth-child(3) { padding-left: 1.75rem; } :is(.dir-f, .file-f) > * { color: var(--dim); } :is(.dir-f, .file-f) > :not(:empty) { white-space: normal; } :is(.dir-f, .file-f) > :has(~ :not(:empty)):not(:empty) { margin-right: 0; } :is(.dir-f, .file-f) > :has(~ :not(:empty)):not(:empty)::after { content: none; }
+    .file-a { grid-area: 1 / 5; margin: 0; } .file-a > * { min-width: 0; } .file-d { margin-left: 1.4rem; } .file-d > .ln { display: inline; } .dir-d { height: 2.85rem; } .tree { --step: 1.6rem; }
+  }
+  .dir-f[data-now="bad"] > * { color: var(--fg); white-space: normal; } @container files (width >= 50rem) { .dir-f[data-now="bad"] > :only-child { grid-column: 3 / -1; margin-right: 3rem; } }
+
+  /* What no single download can hold: a small window with the ways to take it along. */
+  .sheet { inset: 0; margin: auto; width: min(35rem, calc(100% - 2 * var(--gut))); height: fit-content; max-height: calc(100dvh - 2rem); overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--line); background: var(--s1); } .sheet::backdrop { background: rgb(9 9 9 / 0.8); } html:has(.sheet[open]) { overflow: hidden; }
+  .sheet-h, .sheet section, .sheet-w:not(:empty) { padding: 1.2rem 1.4rem 1.35rem; } .sheet section, .sheet-w:not(:empty) { border-top: 1px solid var(--line); }
+  .sheet-h { position: relative; padding-right: 4rem; } .sheet-h h2 { font-family: var(--font-display); font-stretch: 62%; font-weight: 600; font-size: 1.6rem; line-height: 1.08; letter-spacing: -0.015em; word-spacing: 0.05em; overflow-wrap: anywhere; } .sheet-h p { margin-top: 0.35rem; color: var(--dim); font-variant-numeric: tabular-nums; } .sheet-h button { position: absolute; top: 0.7rem; right: 0.65rem; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; transition: color 0.18s; } .sheet-h button:hover { color: var(--color-orange); }
+  .sheet h3 { font-weight: 500; } .sheet h3 span { margin-left: 0.55rem; font-weight: 400; color: var(--dim); } .sheet section > p { color: var(--dim); } .sheet h3 + p { margin-top: 0.25rem; } .sheet .btn { margin-top: 1rem; } .sheet section > .sheet-q { margin-top: 0.8rem; font-size: 0.8438rem; overflow-wrap: anywhere; } .sheet-w:not(:empty) { padding-block: 0.9rem; }
+  .bags { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.75rem, 1fr)); margin-top: 1rem; border: solid var(--line); border-width: 1px 0 0 1px; } .bags > li { border: solid var(--line); border-width: 0 1px 1px 0; } .bags a { display: flex; align-items: center; gap: 0.75rem; min-height: 2.75rem; padding: 0 0.85rem; font-variant-numeric: tabular-nums; transition: background-color 0.18s; } .bags a:hover { background: var(--s2); } .bags a:focus-visible { outline-offset: -2px; } .bags b { min-width: 1ch; font-weight: 500; } .bags span { color: var(--dim); } .bags svg { width: 0.95rem; height: 0.95rem; margin-left: auto; color: var(--dim); } .bags a:hover svg { color: var(--color-orange); } .bags a[data-has] :is(b, svg) { color: var(--mid); }
+
+  /* What is being saved lies at the lower edge of every tab, and the line on top of it says how far it is. */
+  .save { position: sticky; z-index: 20; bottom: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.15rem 1.5rem; padding: 0.95rem var(--gut) 0.9rem; background: var(--s2); } .save > .meter { position: absolute; inset: 0 0 auto; }
+  .save-n { display: flex; flex-wrap: wrap; gap: 0 0.9rem; min-width: 0; overflow-wrap: anywhere; } .save-n b { font-weight: 500; } .save-n span, .save-f { color: var(--dim); } .save-f { font-variant-numeric: tabular-nums; } .save-f span { white-space: nowrap; }
+  .save-a { display: flex; align-items: center; justify-content: flex-end; gap: 0.5rem; margin-top: 0.55rem; } .save-a > p { margin-right: auto; font-family: var(--font-display); font-stretch: 62%; font-weight: 600; font-size: 1.6rem; line-height: 1; letter-spacing: -0.015em; font-variant-numeric: tabular-nums; }
+  @media (max-width: 63.99rem) { .save { bottom: calc(3.75rem + env(safe-area-inset-bottom)); } html:has(.save) { scroll-padding-bottom: 15rem; } }
+  @media (max-width: 63.99rem) and (max-height: 29.99rem) { .save { position: relative; bottom: 0; } }
+  @media (min-width: 48rem) { .save { grid-template-columns: minmax(0, 1fr) auto; } .save-n, .save-f { grid-column: 1; } .save-a { grid-area: 1 / 2 / 3; margin: 0; } .save-a > p { margin-right: 1rem; } }
+  @media (min-width: 64rem) { html:has(.save) { scroll-padding-bottom: 7rem; } }
+
+  /* Where the browser can, a line unrolls instead of jumping open. */
+  @media (prefers-reduced-motion: no-preference) {
+    .tree details { interpolate-size: allow-keywords; } .tree details::details-content { height: 0; overflow-y: clip; transition: height 0.32s var(--ease-out), content-visibility 0.32s allow-discrete; } .tree details[open]::details-content { height: auto; }
+  }
 }

@@ -1,22 +1,23 @@
 # Test raporu
 
-29 Aralık 2026. Testler bu bilgisayarda (macOS), yayın derlemesi üzerinde yapıldı: çoğu demo verisiyle, [bir bölümü gerçek Supabase projesiyle](#gerçek-verilerle-29-aralık-2026). İnternetteki gerçek bir adreste henüz hiçbir şey ölçülmedi.
+29 Aralık 2026. Testler bu bilgisayarda (macOS), yayın derlemesi üzerinde yapıldı: çoğu demo verisiyle, [bir bölümü gerçek Supabase projesiyle](#gerçek-verilerle-29-aralık-2026). Yayındaki sitede yalnızca Arşiv indirmeleri ölçüldü ([sonuçlar](#büyük-klasörler-29-aralık-2026-akşam)).
 
 ## Özet
 
 | Kontrol | Sonuç |
 | --- | --- |
-| Birim ve veritabanı testleri (`npm test`) | 273 / 273 geçti |
-| Uçtan uca testler (`npm run test:e2e`, Chrome) | 135 / 135 geçti, `-- --workers=2` ile 6 dakikada. Bilgisayar başka programlarla doluyken varsayılan beş süreçle bazıları zaman aşımına uğruyor |
+| Birim ve veritabanı testleri (`npm test`) | 295 / 295 geçti |
+| Uçtan uca testler (`npm run test:e2e`, Chrome) | 145 / 145 geçti, `-- --workers=2` ile 6 dakikada. Bilgisayar başka programlarla doluyken varsayılan beş süreçle bazıları zaman aşımına uğruyor |
 | Safari motorunda elle kontrol (WebKit) | Sorun bulunmadı |
 | Tip denetimi ve lint | Temiz |
 | Yayın derlemesi | Başarılı |
 | Sunucu paketi (standalone) | Çalıştı |
 | Docker imajı | **Denenmedi**, Docker kurulu değil |
-| Google Drive, gerçek hesapla | Bağlantı, izinler, 1.391 dosyalık gerçek arşiv, 947 MB’lık film, fotoğraflar ve klasör indirme çalıştı. Gerçek PDF **denenmedi** |
+| Google Drive, gerçek hesapla | Bağlantı, izinler, 1.391 dosyalık gerçek arşiv, 947 MB’lık film, fotoğraflar ve klasör indirme çalıştı, 50 GB’lık klasör de iki yoldan inmeye başlıyor. Gerçek PDF **denenmedi** |
 | Yayın provası: elle açılmış boş Supabase projesinden açık siteye | 61 / 61 geçti, taklit hesaplar ve sahte bir sunucuyla |
-| Supabase | Kurulum gerçek projede çalıştı, sonucu yalnızca okunarak denetlendi: 21 tablo, kayıtlar bu bilgisayardakiyle aynı, dışarıdan hiçbir tablo görünmüyor. Site onunla derlendi ve 112 adresin hepsi açıldı. Şifreyle giriş ve dosya yükleme orada **denenmedi** |
-| Diğer dış servisler ve gerçek sunucu | **Denenmedi**, anahtar yok |
+| Supabase | Kurulum gerçek projede çalıştı, sonucu yalnızca okunarak denetlendi: 21 tablo, kayıtlar bu bilgisayardakiyle aynı, dışarıdan hiçbir tablo görünmüyor. Site onunla derlendi ve 112 adresin hepsi açıldı. Müşteri girişi yayındaki sitede çalışıyor, dosya yükleme orada **denenmedi** |
+| Yayındaki site (Hostinger) | Arşiv indirmelerinin sınırı ve hızı ölçüldü, yalnızca okuyarak |
+| Diğer dış servisler | **Denenmedi**, anahtar yok |
 
 ## Uçtan uca testlerin kapsamı
 
@@ -34,7 +35,7 @@
 
 **İki panel, iki giriş:** Bir müşterinin paneli ile yönetim paneli aynı tarayıcıda yan yana açık kalıyor. Birinden çıkmak ötekini kapatmıyor. Yönetim girişine yazılan müşteri hesabı oturum açmıyor, sayfa nedenini söylüyor. O sırada açık olan müşteri paneli de açık kalıyor.
 
-**Müşteri paneli:** Genel Bakış’ta logodan başka görsel yok ve yalnızca devam eden projeler listeleniyor; satırın her yerine tıklanınca proje olduğu yerde açılıyor. Projeler sekmesi bir liste: hepsi kapalı başlıyor, kapalı satırda yalnızca ad ve yüzde var, yazılar ve satırlar Arşiv’inkiyle aynı boyda çıkıyor. Açılınca günler, güncellemeler ve plan görünüyor; liste, pano ve zaman çizelgesi klavyeyle de geziliyor. Sayfa yenilenince ya da başka sekmeden dönünce açık olanlar açık kalıyor. Müşteri hiçbir şeyi değiştiremiyor. Arşiv’de klasörler, iç içe olanlar da, tıklayınca aşağı açılıyor ve sayfa yenilenince açık kalıyor. Arşiv ve Belgeler’de sayfada fotoğraf ya da film yok, her dosyada yalnızca önizleme ve indirme var: film oynuyor, fotoğraflar oklarla geziliyor, PDF sayfa içinde açılıyor, inen dosyanın adı doğru. Klasör, yanındaki işaretle tek bir ZIP olarak iniyor: bilgisayarın kendi programı onu hatasız açıyor, iç klasörler yerinde, büyüklüğü önceden biliniyor. Belgeler’de yalnızca Sözleşmeler ve Proje belgeleri başlıkları çıkıyor. Bütün sayfaların zemini koyu. Bir klasör cevap vermezse sayfa bunu söylüyor, mesaj dar telefonda da sığıyor. Eski adresler yeni sekmelere yönleniyor.
+**Müşteri paneli:** Genel Bakış’ta logodan başka görsel yok ve yalnızca devam eden projeler var; bir alanın her yerine tıklanınca proje, Projeler listesinde açık ve görünür olarak geliyor. Projeler sekmesinde devam edenler ve bitenler ayrı duruyor, kapalı satır projenin adını, aşamasını, durumunu, teslim gününü ve yüzdesini yazıyor, yazılar Arşiv’inkiyle aynı boyda çıkıyor. Açılınca günler, güncellemeler ve işler görünüyor, işler projenin sütunlarıyla aynı hizada. Pano ve zaman çizelgesi yalnızca devam edenleri gösteriyor, üç biçim klavyeyle de geziliyor. Sayfa yenilenince ya da başka sekmeden dönünce açık olanlar ve seçilen biçim yerinde kalıyor. Müşteri hiçbir şeyi değiştiremiyor. Telefonda sekmeler ekranın alt kenarında, her biri en az 44 piksel, sayfanın sonu arkalarında kalmıyor. Arşiv’de klasörler, iç içe olanlar da, tıklayınca aşağı açılıyor ve sayfa yenilenince açık kalıyor. Arşiv ve Belgeler’de sayfada fotoğraf ya da film yok, her dosyada yalnızca önizleme ve indirme var: film oynuyor, fotoğraflar oklarla geziliyor, PDF sayfa içinde açılıyor, inen dosyanın adı doğru. Klasör, yanındaki işaretle tek bir ZIP olarak iniyor: bilgisayarın kendi programı onu hatasız açıyor, iç klasörler yerinde, büyüklüğü önceden biliniyor. Belgeler’de yalnızca Sözleşmeler ve Proje belgeleri başlıkları çıkıyor. Bütün sayfaların zemini koyu. Bir klasör cevap vermezse sayfa bunu söylüyor, mesaj dar telefonda da sığıyor. Eski adresler yeni sekmelere yönleniyor.
 
 **Müşteri ayrımı:** İki ayrı müşteri birbirinin proje, dosya ve önizleme görseline doğru kimliği bilse de ulaşamıyor. Teklif ve faturalar hiçbir müşteri sayfasında geçmiyor, veritabanı da müşteriye onlardan satır vermiyor. Sözleşme yetkisi olmayan kişi sözleşmeleri görmüyor ve adresini bilse de açamıyor. Oturumsuz istek 401 alıyor. Kapatılan hesabın erişimi hemen kesiliyor.
 
@@ -44,7 +45,9 @@
 
 **Müşterinin Arşiv klasörü:** Yönetim panelinden iki geçici müşteri açılıyor, her birine kendi klasörü bağlanıyor. Klasörler Arşiv’de Drive’daki düzeniyle iç içe duruyor, fareyle ve klavyeyle açılıyor, boş olan “Henüz dosya yok” diyor, PDF’ler de orada kalıyor. Birinin klasörü, onun içindeki bir klasör ya da ikisini birden saran klasör öbür müşteriye bağlanamıyor. Dosyanın ya da klasörün adresini bilen öbür müşteri 404 alıyor. Telefon genişliğinde yana taşma yok.
 
-**Proje planı:** Yönetim panelinde tarihleriyle gelen standart adımlar, tek tek ve toplu ekleme, dört durum, fareyle ve klavyeyle başka aşamaya taşıma, Esc ile vazgeçme, düzenleme, silme ve sonraki aşamaya geçme deneniyor. Adetli bir işte 8/15 adının yanında yazıyor ve yüzdeye hazır olanı kadar ekleniyor. Ters tarih, yanlış yazılmış yıl, güvensiz bağlantı ve toplamdan fazla hazır parça nedeni yazılarak reddediliyor, yazılan metin kaybolmuyor. Müşteri yüzdeyi, kalan süreyi, kendisini bekleyen işi, bağlantısını ve güncellemeleri kendi panelinde görüyor; “gecikti” yalnızca yönetimde yazıyor. Zaman çizelgesinde çubukların sırası ve bugünün yeri ölçülüyor. Yönetimdeki önizleme aynı ekranı gösteriyor.
+**Büyük klasör:** Sınır bu testlerde 20 MB’a indiriliyor, böylece 50 MB’lık bir arşiv “büyük” sayılıyor. İndirme işareti pencereyi açıyor. ZIP parçaları aynı yere açılınca klasörün tamamı çıkıyor, her dosya bayt bayt aynı. Klasör olarak indirme başka sekmeye geçince sürüyor, *Durdur* ile duruyor, *Sürdür* ile kaldığı yerden devam ediyor; aynı yer ikinci kez seçilince yalnızca eksik ve yarım dosyalar iniyor. Bağlantı gidince bekliyor ve kendiliğinden sürüyor, oturum kapanınca bunu söylüyor. Tek başına fazla büyük bir dosya kendi yolundan iniyor, bunu yapamayan tarayıcıya Chrome ya da Edge öneriliyor. Başlayamayan bir indirme nedenini klasörün satırında yazıyor. Öbür müşteri 404, oturumsuz istek 401 alıyor. Pencere ve çubuk 1440, 390 ve 320 pikselde, iki dilde erişilebilir ve taşmıyor.
+
+**Proje planı:** Yönetim panelinde tarihleriyle gelen standart adımlar, tek tek ve toplu ekleme, dört durum, fareyle ve klavyeyle başka aşamaya taşıma, Esc ile vazgeçme, düzenleme, silme ve sonraki aşamaya geçme deneniyor. Adetli bir işte 8/15 adının yanında yazıyor ve yüzdeye hazır olanı kadar ekleniyor. Ters tarih, yanlış yazılmış yıl, güvensiz bağlantı ve toplamdan fazla hazır parça nedeni yazılarak reddediliyor, yazılan metin kaybolmuyor. Müşteri yüzdeyi, durumu, kalan süreyi, kendisini bekleyen işi, bağlantısını ve güncellemeleri kendi panelinde görüyor; panoda her kart projesinin adını taşıyor, “gecikti” yalnızca yönetimde yazıyor. Zaman çizelgesinde çubukların sırası ve bugünün yeri ölçülüyor. Yönetimdeki önizleme aynı ekranı gösteriyor.
 
 **Proje klasörü:** Paylaşılmamış ya da başka yere bağlı klasör reddediliyor, bağlanan klasörün dosyaları müşterinin Arşiv’inde çıkıyor ve proje oraya bağlantı veriyor, bağlantı kesilince ikisi de kayboluyor.
 
@@ -123,8 +126,11 @@ Lighthouse 13.9, yerel yayın derlemesi. Sıralama: performans / erişilebilirli
 | `/ai-lab/gravity-disappeared` | Mobil | 100 / 100 / 100 | 0,9 sn | 0 |
 | `/capabilities/ai-filmmaking` | Mobil | 100 / 100 / 100 | 1,6 sn | 0 |
 | `/start-a-project` | Mobil | 100 / 100 / 100 | 0,9 sn | 0 |
-| Müşteri paneli, Genel Bakış | Mobil | 100 / 100 / 100 | 0,6 sn | 0 |
-| Müşteri paneli, Arşiv (1.391 gerçek dosya) | Mobil | 100 / 100 / 100 | 1,3 sn | 0 |
+| Müşteri paneli, Genel Bakış | Mobil | 100 / 100 / 100 | 1,0 sn | 0 |
+| Müşteri paneli, Projeler | Mobil | 99 / 100 / 100 | 2,1 sn | 0 |
+| Müşteri paneli, Projeler | Masaüstü | 100 / 100 / 100 | 0,4 sn | 0 |
+| Müşteri paneli, Arşiv (2.117 gerçek dosya) | Mobil | 90 / 100 / 100 | 2,0 sn | 0 |
+| Müşteri paneli, Belgeler | Mobil | 100 / 100 / 100 | 1,6 sn | 0 |
 | Yönetim, Yeni müşteri paneli | Mobil | 100 / 100 / 100 | 0,6 sn | 0 |
 | Yönetim, müşterinin sayfası | Masaüstü | 100 / 100 / 100 | 0,2 sn | 0 |
 
@@ -387,6 +393,42 @@ Depodaki sürümün temiz bir kopyası, yayındaki sitenin ayarlarıyla. Gerçek
 - `npm run backup` gerçek projeden 333 kayıt aldı, yedek bu bilgisayarda eksiksiz geri yüklendi.
 - `npm run live -- share` taklit bir projede: “hayır” hiçbir şeyi değiştirmiyor, “evet” yalnızca listelediğini yapıyor, ikinci çalıştırma soru sormuyor.
 
+## Müşteri paneli yeniden tasarlandıktan sonra (29 Aralık 2026, akşamüstü)
+
+- **Projeler:** Devam edenler ve bitenler ayrı duruyor, kapalı satır aşamayı, durumu, teslim gününü ve yüzdeyi yazıyor. Açılan projenin işleri aynı sütunlarda. Yazılar Arşiv’inkiyle aynı boyda; bunu bir test ölçüyor.
+- **Pano ve zaman çizelgesi** devam eden bütün projeleri bir arada gösteriyor. Bitmiş projenin işleri ikisinde de yok, tarihi olmayan iş çizelgede “Tarihi yok” yazıyor.
+- **Genel Bakış:** Bir alana tıklayınca proje listede açık ve görünür olarak geliyor.
+- **Uç durumlar** ayrı bir kopyada denendi: hiç projesi olmayan müşteri, tek proje, bitmişlerin yanında çok sayıda proje, çok uzun proje ve iş adları, bir sütunda onlarca iş, iki şirketi birden gören kişi, logosu olmayan müşteri.
+- **Genişlikler:** 1920, 1440, 1024, 768, 390 ve 320 pikselde yana taşma yok. Alçak ekranlarda (844 × 390 ve 1440 × 480) sekmeler sayfanın yerini kaplamıyor.
+- **Klavye:** Satırlar ok tuşlarıyla açılıp kapanıyor, biçimler oklarla ve Home / End ile değişiyor. Seçilen biçim sayfa yenilenince yerinde kalıyor.
+- **Safari motorunda** 1440 ve 390 pikselde Genel Bakış, liste, pano ve çizelge denendi: taşma yok, sütunlar hizada, ok tuşları çalışıyor.
+- **Gerçek müşterilerle:** İki panelin dört sekmesi 1440 ve 390 pikselde açıldı, yalnızca bakıldı: taşma ve tarayıcı hatası yok. Kadooglu Holding’in arşivinde 2.117 dosya var.
+- **Hız** (performans / erişilebilirlik / en iyi uygulamalar, Kadooglu Holding ile telefonda): Genel Bakış 100 / 100 / 100, Projeler 99 / 100 / 100, Belgeler 100 / 100 / 100, 2.117 dosyalık Arşiv 90 / 100 / 100. Projeler masaüstünde 100 / 100 / 100. CLS hepsinde 0.
+- **Bulunup düzeltilenler:** 320 pikselde 6 piksellik taşma, çok uzun kelimelerle panonun taşması, 1024 pikselde çizelgenin telefon düzeninde kalması, uzun tarihlerin iş adını üç satıra bölmesi, ekran okuyucuya başlıkların sayıyla bitişik gitmesi. Gerçek verilerde ayrıca: “Henüz dosya yok” dar sütunda iki satıra düşüyor, telefonda bir dosyanın tarihi ortasından bölünüyordu.
+- `npm test` 275 / 275, uçtan uca 136 / 136, tek çalıştırmada. Gerçek verilerde bulunan küçük düzeltmelerden sonra müşteri ve yönetim panelinin 67 testi yeniden geçti.
+
+## Büyük klasörler (29 Aralık 2026, akşam)
+
+Yayındaki sitede 5 GB’lık klasör iniyor, 50 GB’lık olan “Siteye ulaşılamadı” diyordu.
+
+**Yayındaki sitede ölçülen** (yalnızca okuyarak, bir müşteri girişiyle): 10.712.500.000 baytlık bir yanıt geçti, 10.800.000.000 baytlık olan `413` ile döndü. İkisinin arasında LiteSpeed’in 10 GiB’lık (10.737.418.240 bayt) sınırı var. 200 saniyeyi geçen bir yanıt kesilmedi. 64 MB’lık isteklerle hız: biri tek başına saniyede 6,8 MB, üçü birlikte 14,7, altısı 11,5, onu 11,6.
+
+**Bu bilgisayarda**, sitenin önünde aynı sınırı koyan ve bağlantıları sürekli kesen küçük bir sunucuyla. Eski sürüm orada da aynı hatayı verdi. Yeni sürümle:
+
+| Ne | Sonuç |
+| --- | --- |
+| Gerçek WorldFood klasörü (1.391 dosya, 50,6 GB), ZIP olarak | 6 parça, en büyüğü 9,0 GB. Altısı da sınırdan geçiyor |
+| Aynı klasör, klasör olarak | Dosyalar inmeye başladı, 10 kez kesilen bağlantıya rağmen sürdü. Durdurup vazgeçince geride yarım dosya kalmadı |
+| Gerçek Fabrika_Cekim klasörü (423 dosya, 522 GB) | 67 parça. ZIP’e sığmayan 7 dosya pencerede adıyla yazıyor |
+| Gerçek küçük bir klasör baştan sona (31 dosya, 37 MB) | Her dosya, doğrudan indirilenle bayt bayt aynı |
+| Deneme klasörü (4 film, 844 MB), 38 kez kesilen bağlantıyla | Her dosya aslıyla bayt bayt aynı, 21 saniye |
+
+**Safari motorunda** pencere gerçek arşivle 1440 ve 390 pikselde açıldı: altı ZIP parçası görünüyor, taşma yok, klasör olarak kaydetmek için bilgisayarda Chrome ya da Edge öneriliyor.
+
+**Birim testleri** kaydediciyi taklit bir diskle ve taklit bir sunucuyla deniyor (`tests/unit/saver.test.ts`): kesilen ve susan bağlantı, dolan disk, geri alınan izin, silinen klasör, gelmeyen dosya, kapanan oturum. Kod bilerek bozulduğunda testlerin bunu yakaladığı ayrıca denetlendi.
+
+- `npm test` 295 / 295, uçtan uca 145 / 145, tek çalıştırmada.
+
 ## Üretim ayarlarıyla ayrıca denenenler
 
 - Gerçek alan adı ayarıyla: kalıcı adresler, robots, `client.` ve `admin.` alt alan adları doğru
@@ -398,10 +440,11 @@ Depodaki sürümün temiz bir kopyası, yayındaki sitenin ayarlarıyla. Gerçek
 ## Denenmeyenler
 
 - Resend, HubSpot, Calendly, Mux, Cloudflare ve analitik servislerinin kendileri
-- Gerçek Supabase’de şifreyle giriş, davet, şifre yenileme ve dosya yükleme. Sayfalar, yetki kuralları ve giriş servisinin açık olduğu denetlendi
-- Vercel ve başka bir barındırma hizmeti. Derleme, onların ortamına benzetilerek bu bilgisayarda denendi
+- Gerçek Supabase’de davet, şifre yenileme ve dosya yükleme. Müşteri girişi yayındaki sitede çalışıyor; sayfalar ve yetki kuralları denetlendi
+- Vercel. Derleme, oranın ortamına benzetilerek bu bilgisayarda denendi. Hostinger’da yalnızca Arşiv indirmeleri ölçüldü
 - Google Drive’da gerçek bir PDF. Gerçek film ve fotoğraflar denendi
 - 50 GB’lık bir klasörün baştan sona indirilmesi
+- Chrome’un klasör seçme penceresi. Testler onun yerine tarayıcının kendi deposunu veriyor, çünkü pencereye bir program tıklayamaz
 - Firefox
 - Gerçek telefon ve tablet (ekran boyutları bilgisayarda taklit edildi)
 - Ekran okuyucu

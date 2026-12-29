@@ -27,33 +27,33 @@ export async function AuthScreen({ area, kind, searchParams }: { area: "client" 
   const either = a("Username or email", "Kullanıcı adı ya da e-posta"), user = { name: "username", autoComplete: "username", autoCapitalize: "none", autoCorrect: "off", spellCheck: false, maxLength: 200 };
   const hidden: ReactNode = <><input type="hidden" name="area" value={area} /><input type="hidden" name="locale" value={locale} /></>;
   return (
-    <main lang={locale} data-tone="dark" className="tool grid lg:grid-cols-2">
+    <main lang={locale} data-tone="dark" className="tool door grid lg:grid-cols-2">
       {media ? <div className="relative hidden bg-obsidian lg:block"><Image src={media.src} alt="" fill sizes="50vw" priority className="object-cover" style={{ objectPosition: media.focus }} /></div>
         : <div className="hidden place-items-center border-r border-(--line) p-(--gut) lg:grid"><Link href={home} aria-label="BLINK" className="block w-[min(100%,30rem)]"><Logo className="h-auto w-full" /></Link></div>}
-      <div className="flex min-h-svh flex-col justify-between gap-12 p-(--gut)">
+      <div className="door-in flex min-h-svh flex-col justify-between gap-12 p-(--gut)">
         <div className="flex items-start justify-between"><Link href={home} aria-label="BLINK" className={media ? "" : "lg:invisible"}><Logo className={media ? "h-7 w-auto" : "h-12 w-auto"} /></Link><Link href={`?${locale === "tr" ? "lang=en" : "lang=tr"}${typeof q.token === "string" ? `&token=${encodeURIComponent(q.token)}` : ""}`} lang={locale === "tr" ? "en" : "tr"} className="btn btn-x -mt-2">{locale === "tr" ? "English" : "Türkçe"}</Link></div>
-        <div className="w-full max-w-md">
+        <div className="w-full max-w-[25rem]">
           <h1 className="display t1">{title}</h1>
           {q.changed && <p className="state mt-6" data-s="done" role="status">{a("Your password was changed. Please sign in.", "Şifreniz değiştirildi. Lütfen giriş yapın.")}</p>}
           {q.error && <p className="state mt-6" data-s="on" role="alert">{a("That link no longer works. Ask for a new one.", "Bu bağlantı artık geçerli değil. Yenisini isteyin.")}</p>}
           {kind === "login" && (
-            <ActionForm action={signIn} className="mt-10 grid gap-5" label={title}>{hidden}
+            <ActionForm action={signIn} className="mt-8 grid gap-5" label={title}>{hidden}
               <Input label={area === "client" ? a("Username", "Kullanıcı adı") : either} {...user} />
               <Input label={a("Password", "Şifre")} name="password" type="password" autoComplete="current-password" />
-              <div className="flex items-center justify-between gap-4"><Submit>{a("Sign in", "Giriş yap")}</Submit><Link href={`/${area}/forgot${L}`} className="ln ln-in">{a("Forgot password", "Şifremi unuttum")}</Link></div>
+              <div className="door-do"><Submit>{a("Sign in", "Giriş yap")}</Submit><Link href={`/${area}/forgot${L}`}><span className="ln ln-in">{a("Forgot password", "Şifremi unuttum")}</span></Link></div>
             </ActionForm>)}
           {kind === "forgot" && (
-            <ActionForm action={forgot} className="mt-10 grid gap-5" label={title}>{hidden}
+            <ActionForm action={forgot} className="mt-8 grid gap-5" label={title}>{hidden}
               <p>{a("Tell us your username or email and we’ll email you a link to choose a new password.", "Kullanıcı adınızı ya da e-postanızı yazın, yeni şifre belirlemeniz için size bir e-posta gönderelim.")}</p>
               <Input label={either} {...user} />
-              <div className="flex items-center justify-between gap-4"><Submit>{a("Send the link", "Bağlantıyı gönder")}</Submit><Link href={`/${area}/login${L}`} className="ln ln-in">{a("Back to login", "Girişe dön")}</Link></div>
+              <div className="door-do"><Submit>{a("Send the link", "Bağlantıyı gönder")}</Submit><Link href={`/${area}/login${L}`}><span className="ln ln-in">{a("Back to login", "Girişe dön")}</span></Link></div>
             </ActionForm>)}
           {kind === "reset" && (
-            <ActionForm action={resetPassword} className="mt-10 grid gap-5" label={title}>{hidden}<input type="hidden" name="token" value={typeof q.token === "string" ? q.token : ""} />
+            <ActionForm action={resetPassword} className="mt-8 grid gap-5" label={title}>{hidden}<input type="hidden" name="token" value={typeof q.token === "string" ? q.token : ""} />
               {who && <Input label={a("Your username", "Kullanıcı adınız")} {...user} value={who.username} readOnly />}
               <Input label={a("New password (12 characters or more)", "Yeni şifre (en az 12 karakter)")} name="password" type="password" autoComplete="new-password" minLength={12} />
               <Input label={a("Once more", "Bir kez daha")} name="again" type="password" autoComplete="new-password" minLength={12} />
-              <div><Submit>{a("Save password", "Şifreyi kaydet")}</Submit></div>
+              <div className="door-do"><Submit>{a("Save password", "Şifreyi kaydet")}</Submit></div>
             </ActionForm>)}
         </div>
         <p className="small text-(--dim)">{area === "client" ? a("Accounts are created by the studio. Write to us if you need one.", "Hesapları stüdyo oluşturur. İhtiyacınız varsa bize yazın.") : a("For the BLINK team.", "BLINK ekibi için.")}</p>

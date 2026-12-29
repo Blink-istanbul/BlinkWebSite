@@ -15,7 +15,7 @@ export function keep(change: Kept) {
 }
 export const useKept = () => useSyncExternalStore(hear, kept, () => NONE);
 
-const lineAt = (e: { target: EventTarget }) => (e.target as Element).closest("summary.dir")?.parentElement as HTMLDetailsElement | undefined;
+const lineAt = (e: { target: EventTarget }) => (e.target as Element).closest("details[data-key] > summary")?.parentElement as HTMLDetailsElement | undefined;
 /** Like on a Mac: the right arrow opens a folder and the left one closes it. On a closed folder, left goes up to the one around it. */
 function onArrow(e: KeyboardEvent) {
   const d = lineAt(e); if (!d || e.altKey || e.ctrlKey || e.metaKey || (e.key !== "ArrowRight" && e.key !== "ArrowLeft")) return;
@@ -28,9 +28,9 @@ function onOption(e: MouseEvent) {
 }
 
 /** Lines that open downwards, like the list in the Finder: the folders of the archive, and the projects. */
-export const Folds = ({ className = "", children }: { className?: string; children: ReactNode }) => <div className={`tree ${className}`} onKeyDown={onArrow} onClick={onOption}>{children}</div>;
-/** One of these lines and what is in it. `first` says whether it is open until somebody closes it. */
-export function Fold({ id, first = false, head, children }: { id: string; first?: boolean; head: ReactNode; children: ReactNode }) {
+export const Folds = ({ children }: { children: ReactNode }) => <div className="tree" onKeyDown={onArrow} onClick={onOption}>{children}</div>;
+/** One of these lines and what is in it. `first` says whether it is open until somebody closes it, `line` what it looks like. */
+export function Fold({ id, first = false, line = "dir", head, children }: { id: string; first?: boolean; line?: string; head: ReactNode; children: ReactNode }) {
   const was = useKept()[id], on = typeof was === "boolean" ? was : first;
-  return <details data-key={id} open={on} onToggle={(e) => { if (e.target === e.currentTarget && e.currentTarget.open !== on) keep({ [id]: !on }); }}><summary className="dir"><Chevron className="dir-c" />{head}</summary>{children}</details>;
+  return <details data-key={id} open={on} onToggle={(e) => { if (e.target === e.currentTarget && e.currentTarget.open !== on) keep({ [id]: !on }); }}><summary className={line}><Chevron className="dir-c" />{head}</summary>{children}</details>;
 }

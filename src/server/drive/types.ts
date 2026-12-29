@@ -1,5 +1,5 @@
-/** `ms` is the length of a film, when the drive knows it. Without a `size` the drive makes the file the moment somebody asks for it. */
-export type DriveFile = { id: string; name: string; mime: string; size: number | null; modified: string; folder: boolean; thumb: boolean; ms?: number };
+/** `created` is when it came into the drive, `ms` the length of a film, when the drive knows it. Without a `size` the drive makes the file the moment somebody asks for it. */
+export type DriveFile = { id: string; name: string; mime: string; size: number | null; modified: string; created?: string; folder: boolean; thumb: boolean; ms?: number };
 /** Where something lies below a connected folder: `path` holds the names of the folders in between, `via` their ids. */
 type Place = { path: string[]; via: string[] };
 export type Leaf = DriveFile & Place;

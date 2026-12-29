@@ -68,7 +68,7 @@ Sözleşme klasörü bağlı bir Arşiv klasörünün içinde olamaz, panel bunu
 
 - Erişim yalnızca okumadır (`drive.readonly`). Site Drive’da hiçbir şeyi değiştiremez ya da silemez.
 - Yeni dosya sayfa yenilenince, en geç yarım dakika sonra görünür.
-- Müşteri bir klasörü bütün olarak indirebilir. Site dosyaları Drive’dan okudukça tek bir ZIP olarak iletir, hiçbirini kendinde saklamaz.
+- Müşteri bir klasörü bütün olarak indirebilir. Site dosyaları Drive’dan okudukça iletir, hiçbirini kendinde saklamaz: 9 GB’a kadar tek bir ZIP, daha büyüğünü Chrome ve Edge’de doğrudan bilgisayardaki bir klasöre, öteki tarayıcılarda ZIP parçalarıyla.
 - Google Dokümanlar, E-Tablolar ve Slaytlar PDF olarak gösterilir. Formlar ve kısayollar gösterilmez.
 - Bağlı bir klasörden en çok 10.000 dosya ve 400 klasör listelenir, sekiz kat derine kadar. Fazlası varsa sayfa bunu söyler.
 - Bu bilgisayarda demo klasörler ile gerçek Drive yan yana çalışır: demo müşteriler `.data/drive` içinden okunur, bağlantısını yapıştırdığınız klasörler Google’dan.

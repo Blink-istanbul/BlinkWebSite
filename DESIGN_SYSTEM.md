@@ -72,19 +72,28 @@ Boyutlar ekrana göre akışkandır. Türkçe başlıklarda satır aralığı bi
 
 ## Müşteri paneli
 
-- Baştan sona koyu. Yönetim paneli açık kalır, içindeki “Müşterinin gördüğü” önizlemesi koyudur
-- **Sol üst köşe müşterinindir:** her sekmede kendi logosu durur, üst şerit kaymaz. Logo yoksa aynı yerde şirketin adı yazar. BLINK logosu panelde bir kez, Genel Bakış’ın ortasında, büyük ve hareketsiz durur
+- Baştan sona koyu ve bir uygulama gibi kurulu: geniş ekranda solda 15,5rem’lik bir sütun, telefonda üstte logo, altta dört sekme. İkisi de sayfa kayarken yerinde kalır. Yönetim paneli açık kalır, içindeki “Müşterinin gördüğü” önizlemesi koyudur
+- **Sol üst köşe müşterinindir:** her sekmede kendi logosu durur. Logo yoksa aynı yerde şirketin adı başlık yazısıyla yazar. BLINK logosu Genel Bakış’ın ortasında büyük ve hareketsiz, bir de *Siteye dön* bağlantısının yanında küçük durur
 - Müşteri logoları aynı boyda değil, aynı ağırlıktadır: geniş logo alçak, kare logo yüksek olur (`src/lib/logo.ts`: en çok 208 × 48 piksel, levhalı olanda 176 × 36). Üç görünüş var: *kendi renkleri* (çevresindeki kâğıt silinir, koyu zeminde kaybolan siyah parçalar açılır), *tek açık renk* (Warm White), *açık levha* (logo olduğu gibi)
-- Genel Bakış’ta logonun altında yalnızca devam eden projeler var, Projeler sekmesindeki satırların aynısıyla
-- **Projeler, Arşiv’in klasörleri gibi aşağı açılan bir listedir** ve onunla aynı boydadır: ad başlık yazısıyla 1,55rem, satır 3,54rem, ayrıntılar 0,97 ile 1,06rem arası. Kapalı satırda yalnızca projenin adı ve yüzdesi durur; altındaki çizgi yüzde kadar turuncudur, biten projede ince ve soluk beyazdır. Önce devam edenler gelir, en yakın teslim üstte, sonra bitenler, en yenisi üstte. Ara başlık yok
-- **İşin işareti** logonun noktasıyla aynı karedir: işaretli beyaz tamam, dolu turuncu müşteriyi bekliyor, içi noktalı turuncu sürüyor ya da sıradaki, boş yapılacak. Renk tek başına konuşmaz, durumun adı her zaman yanında yazar
-- Turuncu çerçeve yalnızca panodadır, müşteriyi bekleyen işin kartında
-- Plan üç biçimde okunur: liste, pano, zaman çizelgesi. Dörtten az işi olan ya da bitmiş projede yalnızca liste vardır. Zaman çizelgesinde yalnızca ay çizgileri var, haftalar üstte sayıyla yazar, bugün turuncu bir çizgidir. Müşteriyi bekleyen işin çubuğu taralı, tek günlük iş karedir. 64rem’den dar yerde işin adı çubuğun üstüne geçer
-- Yüzde işlerin ortalamasıdır: her iş eşit sayılır, parçalardan oluşan bir iş hazır olanı kadar (8/15, adının yanında soluk yazar). Açık iş kaldıkça %100 yazmaz
-- Arşiv, Mac’teki Finder listesi gibi aşağı açılan klasörlerdir. Her kat bir adım içeri girer, sağdaki sütunlar yerinde kalır. Klasör simgesi ince ve renksiz bir çizgidir, açık klasörün oku turuncudur, en dıştaki klasörler başlık yazısıyla yazılır, satırın sonunda dosya sayısı ve indirme işareti durur. İşaret simgelerle aynı ince çizgidir, üzerine gelince turuncu olur; dokunma alanı 44 piksel, boş klasörde yoktur. Klasör 0,32 saniyede açılır, “hareketi azalt” ayarında hemen
-- Belgeler bir kitabın dizini gibidir: solda tür, sağda dosyalar
-- İkisinde de dosya satırı aynıdır: ad, tür, boyut, tarih ve iki seçenek, *Önizle* ve *İndir*. Sayfada fotoğraf, film, dosya uzantılı ad, renkli klasör ve Drive görünümü yok
+- **Yüzeyler düzdür:** zemin Obsidian, tablolar ve kartlar `#0f0f0f`, açık ya da üzerine gelinen satır `#171717`, aralarında tek piksellik çizgi. Köşeler dik. Gölge, parlaklık ve yuvarlak etiket yok
+- **Turuncunun üç işi var:** müşteriyi bekleyen iş, bugün ve logonun noktası (açık sekmenin simgesindeki kare, ilerleme çizgisinin ucu)
+- Proje, klasör ve dosya adları aynı boydadır (0,97rem). Onları birbirinden boy değil, kalınlık ve yer ayırır. Başlık yazısı yalnızca sayfa başlığında ve Genel Bakış’taki proje adlarında kullanılır
+- Genel Bakış’ta logonun altında yalnızca devam eden projeler var, her biri bir alanda: aşama, yüzde, ad, ilerleme çizgisi, sıradaki ya da sizi bekleyen iş, teslim günü. Aynı sıradaki alanların adları ve çizgileri aynı hizadadır. Tıklayınca proje, Projeler listesinde açık olarak gelir
+- **Projeler bir iş takip programı gibidir.** Üstte kaç projenin sürdüğü, kaç işin müşteriyi beklediği ve kaç projenin bittiği yazar. Altında bütün projeler bir arada, üç biçimde okunur:
+  - *Liste* bir tablodur: proje, aşama, durum, teslim, ilerleme. Satır okla aşağı açılır, işler aynı sütunlarda altına dizilir. Önce devam edenler gelir, en yakın teslim üstte, sonra bitenler, en yenisi üstte
+  - *Pano* dört sütundur: Yapılacak, Devam ediyor, Sizi bekliyor, Tamamlandı. Kartın üstünde projesinin adı yazar
+  - *Zaman çizelgesi*’nde her proje bir çubuktur ve yüzdesi kadar doludur, açılınca işleri altına dizilir. Yalnızca ay çizgileri var, haftalar üstte sayıyla yazar, bugün turuncu bir çizgidir, tek günlük iş karedir
+  - Pano ve çizelge yalnızca devam eden projeleri gösterir
+- **İşin işareti** logonun noktasıyla aynı karedir: boş yapılacak, içi noktalı sıradaki, alttan dolan sürüyor (adetli işte hazır olanı kadar), dolu turuncu müşteriyi bekliyor, işaretli ve soluk tamam. Renk tek başına konuşmaz, durumun adı her zaman yanında yazar
+- **Dar yerde sütunlar sırayla bırakılır:** önce aşama adın altına iner, sonra yalnızca ad ve yüzde yan yana kalır, ilerleme satırın alt kenarına geçer. Panoda sütunlar ikişer, telefonda alt alta gelir ve boş olanlar görünmez. Çizelgede ad çubuğun üstüne geçer. Ölçü ekran değil, tablonun durduğu yerdir
+- Yüzde işlerin ortalamasıdır: her iş eşit sayılır, parçalardan oluşan bir iş hazır olanı kadar (8/15). Açık iş kaldıkça %100 yazmaz
+- Arşiv, Mac’teki Finder listesi gibi aşağı açılan klasörlerdir, sütunları ad, tür, boyut ve tarihtir. Her kat bir adım içeri girer, sağdaki sütunlar yerinde kalır. Klasör, film, fotoğraf ve belge simgeleri ince ve renksiz çizgidir. Satırın sonunda dosya sayısı, boyut ve indirme işareti durur; işaret üzerine gelince turuncu olur, dokunma alanı 44 piksel, boş klasörde yoktur. Klasör 0,32 saniyede açılır, “hareketi azalt” ayarında hemen
+- Tek seferde inemeyecek kadar büyük bir klasörün işareti bir pencere açar. Başlıkta adı, dosya sayısı ve boyutu, altında ince çizgilerle ayrılmış iki yol: *Klasör olarak* (penceredeki tek dolu düğme burada) ve *ZIP olarak* (numaralı hücreler, inmeye başlayan bir çentik alır). Köşeler düz, gölge yok, arkası kararır
+- İnen klasör her sekmede sayfanın alt kenarında bir çubukta durur: ad ve ne olduğu, inen boyut, dosya sayısı, kalan süre, büyük bir yüzde ve *Durdur*. Çubuğun üst kenarı projelerdeki ilerleme çizgisidir, ucunda turuncu kare. Telefonda sekmelerin hemen üstündedir. *Vazgeç*, ana düğmenin önünde durur; *Durdur*’a yanlışlıkla iki kez basan *Sürdür*’e basmış olur
+- Belgeler aynı tabloyu iki başlık altında gösterir: Sözleşmeler ve Proje belgeleri
+- İkisinde de dosyanın yalnızca iki seçeneği var, *Önizle* ve *İndir*; satırın üzerine gelene kadar soluk dururlar. Sayfada fotoğraf, film, dosya uzantılı ad, renkli klasör ve Drive görünümü yok
 - Önizleme siyah zeminde tam ekran açılır. Fotoğraf kırpılmaz, oklarla sonrakine geçilir
+- Giriş sayfaları geniş ekranda iki yarıdır: solda müşteride logo, stüdyoda bir görsel, sağda form. Düğme formun eni kadardır, telefonda yalnızca form kalır
 
 ## Yönetim paneli
 

@@ -4,6 +4,8 @@ import type { FileGroup, FileItem, FileSection, Folder } from "@/components/tool
 import type { Locale } from "@/content/types";
 import { fDate, fLength, fSize, niceName, say } from "@/lib/say";
 import type { Leaf } from "./drive/types";
+import { env } from "./env";
+import { safeName } from "./names";
 import { archiveOf, papersOf, type Shelf } from "./repos/portal";
 
 const TYPE: Record<string, string> = { "application/pdf": "PDF", "image/jpeg": "JPG", "video/mp4": "MP4", "video/quicktime": "MOV" };
@@ -11,7 +13,7 @@ const TYPE: Record<string, string> = { "application/pdf": "PDF", "image/jpeg": "
 const lookOf = (f: Leaf): FileItem["look"] => (f.mime === "application/pdf" ? "paper" : /^video\/(mp4|webm|quicktime|x-m4v)$/.test(f.mime) ? "film" : f.mime.startsWith("image/") && (f.thumb || /\/(jpeg|png|webp|gif|avif)$/.test(f.mime)) ? "photo" : null);
 /** `under` is the project or folder the file belongs to. Its title doesn't say that name again. */
 const itemOf = (locale: Locale, s: Shelf, f: Leaf, under: string | null): FileItem => ({
-  id: `${s.mapping.id}/${f.id}`, title: niceName(f.name, under), look: lookOf(f), thumb: f.thumb, seconds: f.ms ? f.ms / 1000 : null,
+  id: `${s.mapping.id}/${f.id}`, title: niceName(f.name, under), look: lookOf(f), thumb: f.thumb, seconds: f.ms ? f.ms / 1000 : null, ...((f.size ?? 0) > env.most ? { large: { name: safeName(f.name), size: f.size! } } : {}),
   facts: [[TYPE[f.mime] ?? /\.([a-z0-9]{1,5})$/i.exec(f.name)?.[1].toUpperCase(), f.ms && fLength(f.ms)].filter(Boolean).join(", "), fSize(locale, f.size), fDate(locale, f.modified)],
 });
 /** The order a drive shows: 2 before 10, and Turkish letters where they belong. */
@@ -57,7 +59,8 @@ export function archiveList(locale: Locale, shelves: Shelf[]): FileSection[] {
   const own = archiveOf(shelves);
   const sealed = (b: Branch): Folder => {
     const folders = foldersIn(b).map(sealed), total = (of: "count" | "size", here: number) => folders.reduce((n, f) => n + f[of], here);
-    return { key: b.key, name: b.name, folders, files: b.files.map(({ s, f }) => itemOf(locale, s, f, s.mapping.project ?? f.path[0] ?? s.mapping.client)), count: total("count", b.files.length), size: total("size", b.files.reduce((n, { f }) => n + (f.size ?? 0), 0)) };
+    const size = total("size", b.files.reduce((n, { f }) => n + (f.size ?? 0), 0));
+    return { key: b.key, name: b.name, folders, files: b.files.map(({ s, f }) => itemOf(locale, s, f, s.mapping.project ?? f.path[0] ?? s.mapping.client)), count: total("count", b.files.length), size, large: size > env.most };
   };
   const tree = sealed(grow(locale, own)), failed = own.some((s) => s.failed), more = own.some((s) => s.more);
   return tree.folders.length || tree.files.length || failed || more ? [{ title: "", groups: [], tree, failed, more }] : [];

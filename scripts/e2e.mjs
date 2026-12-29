@@ -23,6 +23,8 @@ const PARTS = ["src", "public", "db", "scripts", "tests", "package.json", "packa
 const env = {
   ...Object.fromEntries(["PATH", "HOME", "USER", "SHELL", "TERM", "LANG", "TMPDIR", "CI", "DISPLAY"].flatMap((k) => (process.env[k] ? [[k, process.env[k]]] : []))),
   BLINK_E2E: "1", PORT, BLINK_PG_PORT: PG_PORT, NEXT_PUBLIC_SITE_URL: `http://localhost:${PORT}`, NEXT_TELEMETRY_DISABLED: "1",
+  // The real limit is 9 GB. With this one an archive of 50 MB is large, see tests/e2e/large.ts.
+  DOWNLOAD_LIMIT_GB: "0.02",
   GOOGLE_SERVICE_ACCOUNT_EMAIL: "blink-client-panel@example-project.iam.gserviceaccount.com", GOOGLE_SERVICE_ACCOUNT_KEY_BASE64: Buffer.from("no key").toString("base64"),
 };
 const run = (cmd, args, cwd = COPY) => { const { status } = spawnSync(cmd, args, { cwd, env, stdio: "inherit" }); if (status !== 0) { console.error(`\nCopy of the site: ${COPY}`); process.exit(status ?? 1); } };

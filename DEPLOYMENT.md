@@ -1,13 +1,13 @@
 # Yayına alma
 
-**Şu anki durum:** Site yayında değil. İçerik, ayarlar ve iki müşteri paneli gerçek Supabase projesinde (“Blink”, İrlanda) ve site onunla çalışıyor: 29 Aralık 2026’da gerçek verilerle derlendi ve bu bilgisayarda açıldı. Gerçek bir sunucu ve gerçek Resend henüz görülmedi ([Neler denendi](#neler-denendi)).
+**Şu anki durum:** Site 29 Aralık 2026’dan beri [blink-istanbul.com](https://blink-istanbul.com) adresinde yayında. Depodan yayınlandı, [Hostinger](#hostinger)’da çalışıyor; içerik, ayarlar ve iki müşteri paneli gerçek Supabase projesinden (“Blink”, İrlanda) geliyor. Gerçek Resend ve `npm run live` ile kurulan bir sunucu henüz görülmedi ([Neler denendi](#neler-denendi)).
 
 İki yol var:
 
 - **Depodan yayınlamak:** Siteyi GitHub’daki koddan başka biri yayınlar. Hemen aşağıda.
 - **BLINK’in bilgisayarından kendi sunucunuza:** `npm run live` adım adım yapar. [Ondan sonra](#nerede-kaldığınızı-görmek).
 
-Müşteriler onlarca gigabaytlık klasör indirdiği için iki yolda da site, saatlerce açık kalabilen bir sunucuda durmalı.
+Müşteriler onlarca gigabaytlık klasör indiriyor. Site bunları kendisi böler, ama tek bir parça bile yarım saatten uzun sürebilir: iki yolda da hep açık duran bir sunucu gerekir.
 
 ## Depodan yayınlamak
 
@@ -24,13 +24,14 @@ Dosya `.data/live/yayin-ayarlari.env` olarak yazılır. İçinde veritabanının
 1. Kodu indirin, dosyayı `.env.local` adıyla klasöre koyun, `npm install` ve `npm run check` çalıştırın ([README](README.md#depoyu-devralmak-gerçek-verilerle-açmak-ve-yayına-almak)). `✗` işaretli satır kalmamalı.
 2. Aynı değerleri sitenin duracağı yere ortam değişkeni olarak girin. **Derlemede de çalışırken de** gereklidir.
 3. Derleme komutu `npm run build`, başlatma komutu `npm start`. Kapıyı `PORT` değişkeni belirler. Ayarlar eksikse ya da veritabanına ulaşılamıyorsa derleme durur ve nedenini yazar.
-4. Alan adını bağlamadan önce [Yayından önce](#yayından-önce) listesine BLINK ile birlikte bakın. Barındırma hizmetinin verdiği geçici adres de herkese açıktır. `www` adresinde şu anda eski BLINK sitesi çalışıyor; yeni siteyi oraya almadan önce [eski siteden geçiş](#eski-siteden-geçiş) adımları yapılmalı.
-5. Yayından sonra `/api/health` yanıtı `{"ok":true}` olmalı ve müşteri paneline BLINK’in verdiği hesapla girilebilmeli.
+4. Alan adını bağlamadan önce [Yayından önce](#yayından-önce) listesine BLINK ile birlikte bakın. Barındırma hizmetinin verdiği geçici adres de herkese açıktır. Eski BLINK sitesinden kalanlar için [eski siteden geçiş](#eski-siteden-geçiş) bölümüne bakın.
+5. Yayından sonra `/api/health` yanıtı `{"ok":true}` olmalı ve müşteri paneline BLINK’in verdiği hesapla girilebilmeli. Arşiv’de 9 GB’tan büyük bir klasörün işareti indirme penceresini açmalı.
 
 | Nereye | Bilmeniz gerekenler |
 | --- | --- |
-| **Kendi sunucunuz (önerilen)** | Klasör indirmeleri yarıda kesilmez. [Elle kurulan sunucu](#elle-kurulan-sunucu) bölümündeki ters vekil ayarları şart |
-| **Vercel** | Kurulur ama büyük Arşiv indirmeleri süre sınırında kesilir. Depoyu yalnızca sahibi olan `Blink-istanbul` hesabı bağlayabilir. [Ayrıntı](#vercel) |
+| **Hostinger** | Site şu anda burada. Bir yanıt 10 GB’ı geçemez, site buna göre ayarlı. [Ayrıntı](#hostinger) |
+| **Kendi sunucunuz** | Yanıtın boyutunda sınır yok. [Elle kurulan sunucu](#elle-kurulan-sunucu) bölümündeki ters vekil ayarları şart |
+| **Vercel** | Kurulur ama büyük ZIP’ler süre sınırında kesilir. Depoyu yalnızca sahibi olan `Blink-istanbul` hesabı bağlayabilir. [Ayrıntı](#vercel) |
 
 **Yedek:** Ücretsiz Supabase yedek almaz. Gece yedeği yalnızca `npm run live` ile kurulan sunucuda kendiliğinden çalışır. Başka bir yerde yayınlarsanız ayar dosyasının bulunduğu, her gün açık olan bir bilgisayarda bunu zamanlayın:
 
@@ -40,7 +41,7 @@ npm run backup
 
 Veritabanını ve hesapları `.data/yedek` klasörüne yazar, hiçbir şeyi değiştirmez. Başka klasör için: `npm run backup -- klasör`. Bir yedeği denemek için: `node scripts/live/restore.mjs try <dosya>`. Supabase’e yüklenen dosyalar (form ekleri, panelden yüklenen görseller) bu yedekte yoktur.
 
-Müşteri paneli `client.`, yönetim paneli `admin.` alt alan adında açılır; ikisi de aynı uygulamadır. Alt alan adları bağlanana kadar `/client` ve `/admin` yolları çalışır. Şifre ve davet bağlantıları ise ayar dosyasındaki `PANEL_DOMAIN` yüzünden alt alan adlarına gider: önce ikisini bağlayın, yoksa bu bağlantılar açılmaz.
+Müşteri paneli `client.`, yönetim paneli `admin.` alt alan adında açılır; ikisi de aynı uygulamadır. Alt alan adları bağlanana kadar `/client` ve `/admin` yolları çalışır. Şifre ve davet bağlantıları ise ayar dosyasındaki `PANEL_DOMAIN` yüzünden alt alan adlarına gider: önce ikisini bağlayın, yoksa bu bağlantılar açılmaz. 29 Aralık 2026’da ikisi de henüz bağlı değildi.
 
 ## Nerede kaldığınızı görmek
 
@@ -119,14 +120,14 @@ Hangi DNS kayıtlarını ekleyeceğinizi yazar ve onlar yerleşmeden hiçbir şe
 
 Alan adınızdaki **MX, TXT ve diğer kayıtlara dokunmayın**, `hello@blink-istanbul.com` kutusu onlarla çalışıyor.
 
-**Kayıtlar Cloudflare’de** (28 Aralık 2026’da Google Search Console öyle gösterdi). Orada iki şey önemli:
+**Kayıtlar 29 Aralık 2026’dan beri Hostinger’da** (ad sunucuları `dns-parking.com`), ondan önce Cloudflare’deydi. İki şey önemli:
 
-- Bir şeyi değiştirmeden önce **DNS** → **Records** → *Import and Export* → *Export* ile bütün kayıtları bir dosyaya indirin ve `.data/live` klasörüne koyun. Eski siteye dönmek gerekirse adresler o dosyada.
-- Yukarıdaki dört kayıtta **Proxy status** “DNS only” olsun, bulut gri görünsün. Turuncu bulutta adres bu sunucuyu değil Cloudflare’i gösterir, araç da bağlamadan durur. Ücretsiz pakette 100 MB’tan büyük dosya yüklenemez.
+- Bir şeyi değiştirmeden önce bütün kayıtları bir dosyaya yazın ve `.data/live` klasörüne koyun. Geri dönmek gerekirse adresler o dosyada.
+- Alan adı yeniden Cloudflare’e taşınırsa yukarıdaki dört kayıtta **Proxy status** “DNS only” olsun, bulut gri görünsün. Turuncu bulutta adres bu sunucuyu değil Cloudflare’i gösterir, araç da bağlamadan durur. Ücretsiz pakette 100 MB’tan büyük dosya yüklenemez.
 
 #### Eski siteden geçiş
 
-`www` ve kök adreste eski BLINK sitesi duruyor. Paneller ona dokunmaz. Ana adresi çevirmeden önce:
+Kök adres ve `www` 29 Aralık 2026’da yeni siteye geçti. E-posta bundan etkilenmedi, MX kaydı Google’ı gösteriyor (`smtp.google.com`). **Eski bağlantıların yönlendirmesi eksik**, listenin son maddesi. Ana adres başka bir sunucuya çevrilecekse önce şunlara bakın:
 
 - **E-posta:** Kutu çoğu zaman eski siteyle aynı yerdedir. MX kaydı ana adresi gösteriyorsa ana adres çevrilince e-posta gelmez olur, çünkü yeni sunucuda posta kutusu yok. `domain` komutu buna her seferinde bakar ve ne yapılacağını `.data/live/dns-eski-site.md` dosyasına yazar.
 - **Geri dönüş:** Aynı dosyada eski sitenin kayıtları durur. İkisini geri yazmak eski siteyi geri getirir. Kayıtlar turuncu bulutluysa dosyada eski sitenin gerçek adresi yazmaz; o zaman Cloudflare’den indirdiğiniz dosya gerekir.
@@ -275,13 +276,24 @@ Gerçek Supabase projesiyle, 29 Aralık 2026’da (`share` dışında yalnızca 
 
 ## Başka yollar
 
-| | Vercel | Elle kurulan sunucu ya da Docker |
-| --- | --- | --- |
-| Panelden dosya yükleme sınırı | 4 MB | 120 MB |
-| Formdaki ek dosya sınırı | 4 MB | 25 MB |
-| Arşiv’den klasör indirmek | Yalnızca küçük klasörler: işlev, süre sınırında kesilir | Sınır yok |
+| | Hostinger | Vercel | Elle kurulan sunucu ya da Docker |
+| --- | --- | --- | --- |
+| Panelden dosya yükleme sınırı | Ölçülmedi, site 120 MB’a izin verir | 4 MB | 120 MB |
+| Formdaki ek dosya sınırı | Ölçülmedi, site 25 MB’a izin verir | 4 MB | 25 MB |
+| Arşiv’den tek indirmede | 10 GB | 5 dakikada inebilen | Sınır yok |
+| Bundan büyük klasörler | Chrome ve Edge’de klasör olarak, hepsinde 9 GB’lık ZIP’lerle | Denenmedi | Aynı pencere, istenirse kapatılır |
 
-Kadooglu Holding’in WorldFood klasörü 50 GB. Böyle bir indirme saatlerce sürer, bu yüzden Vercel bu site için uygun değil. Yine de o yolu ya da kendi düzeninizi seçerseniz:
+### Hostinger
+
+Site 29 Aralık 2026’da depodan Hostinger’ın Node.js barındırmasına kuruldu. Önünde LiteSpeed durur.
+
+**Bir yanıt en çok 10 GB olabilir** (tam olarak 10.737.418.240 bayt). Daha büyüğünü LiteSpeed `413` ile geri çevirir ve yerine küçük bir HTML sayfası gönderir; tarayıcı o zaman `Qc6abhs5026p.html` gibi bir ad ve “Siteye ulaşılamadı” gösterir. Sınır 29 Aralık 2026’da yayındaki sitede ölçüldü. Süre sınırına rastlanmadı: 200 saniyeyi geçen bir indirme kesilmedi.
+
+Site bu yüzden 9 GB’tan büyük hiçbir şeyi tek yanıtta vermez, müşteriye [indirme penceresini](CONTENT_GUIDE.md#büyük-klasörler) açar. Bunun için bir ayar gerekmez. Sınır başka bir yerde farklıysa `DOWNLOAD_LIMIT_GB` ortam değişkenine GB olarak yazın; boşken 9’dur. Sınırı olmayan bir sunucuda `100000` gibi bir değer bütün klasörleri yeniden tek ZIP yapar.
+
+50 GB’lık WorldFood klasörü, orada ölçülen hızla (saniyede yaklaşık 12 MB) 70 dakikada iner. Depo Hostinger’a bağlıysa `main` dalına giden her değişiklik kendiliğinden yayına çıkabilir; bağlı değilse yayınlayan kişi yeniden yayınlar.
+
+Başka bir düzen seçerseniz:
 
 ### Supabase’i elle kurmak
 

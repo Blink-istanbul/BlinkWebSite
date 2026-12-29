@@ -125,12 +125,12 @@ Müşteriler sitenin sağ üstündeki **Müşteri Paneli** düğmesinden girer: 
 
 **Sol üst köşede her zaman müşterinin kendi logosu durur**, hangi sekmede olursa olsun ve sayfa kaydırılınca da. Logo yüklenene kadar yerinde şirketin adı yazar.
 
-Panel baştan sona koyudur ve dört sekmesi var:
+Panel baştan sona koyudur ve dört sekmesi var. Sekmeler bilgisayarda solda, telefonda ekranın altında durur:
 
 | Sekme | İçinde |
 | --- | --- |
-| **Genel Bakış** | BLINK logosu ve altında devam eden projeler, Projeler sekmesindeki satırlarla. Başka bir şey yok |
-| **Projeler** | Bütün projeler, Arşiv’deki klasörler gibi aşağı açılan bir listede. Kapalıyken yalnızca adı ve yüzdesi görünür, okla açılınca ayrıntıları. Müşteri okur, değiştiremez |
+| **Genel Bakış** | BLINK logosu ve altında devam eden projeler: aşaması, yüzdesi, sıradaki ya da müşteriyi bekleyen işi ve teslim günü. Birine tıklayınca proje, Projeler sekmesinde açık olarak gelir. Başka bir şey yok |
+| **Projeler** | Bütün projeler bir iş takip programındaki gibi, üç biçimde: *Liste*, *Pano* ve *Zaman çizelgesi*. Listede her satırda projenin adı, aşaması, durumu, teslim günü ve yüzdesi yazar; okla açılınca işleri ve ayrıntıları altına dizilir. Müşteri okur, değiştiremez |
 | **Arşiv** | Filmler, fotoğraflar ve teslim edilen diğer dosyalar, klasörler hâlinde. Klasörler Mac’teki gibi aşağı açılır, içlerindeki klasörler de öyle. Her klasörün yanında indirme işareti, her dosyada iki seçenek var: *Önizle* ve *İndir* |
 | **Belgeler** | Sözleşmeler ve proje belgeleri, aynı iki seçenekle. Sözleşmeleri yalnızca bu yetkiyi verdiğiniz kişiler görür |
 
@@ -201,11 +201,24 @@ Bundan sonra yalnızca Drive’la uğraşırsınız:
 
 Müşteri klasörün satırına tıklar, klasör aşağı açılır. Bir tık daha kapatır. Açık bıraktıkları, sayfa yenilense de başka sekmeye geçilse de açık kalır. Klavyede sağ ok açar, sol ok kapatır. Option (Windows’ta Alt) tuşuyla tıklamak klasörü içindekilerin hepsiyle açar ya da kapatır.
 
-**Klasörü indirmek:** satırın sonundaki işarete tıklayınca klasör, içindeki her şey ve iç klasörleriyle birlikte iner. Tarayıcı onu tek bir ZIP dosyası olarak alır; açılınca aynı klasör aynı düzenle çıkar (Safari ZIP’i kendiliğinden açar).
+**Klasörü indirmek:** satırın sonundaki işarete tıklayınca klasör, içindeki her şey ve iç klasörleriyle birlikte iner. 9 GB’a kadar olanı tarayıcı tek bir ZIP dosyası olarak alır; açılınca aynı klasör aynı düzenle çıkar (Safari ZIP’i kendiliğinden açar).
 
-- Büyük klasör uzun sürer. Bu bilgisayarda farklı ölçümlerde saniyede 3 ile 10 MB arasında indi: 1 GB için 2-6 dakika, 50 GB için 1,5-5 saat. Kesilen indirme çoğu zaman kaldığı yerden sürer.
+- Kesilen indirme çoğu zaman kaldığı yerden sürer.
 - Google Dokümanlar PDF olarak girer. Google’ın vermediği bir dosya olursa klasöre “Eksik dosyalar” diye bir not konur, adı orada yazar.
 - Boş klasörde işaret çıkmaz. İndirmeler **Kayıtlar** sayfasında görünür.
+
+#### Büyük klasörler
+
+Barındırma hizmeti 10 GB’tan büyük bir indirmeye izin vermiyor. Bu yüzden 9 GB’tan büyük bir klasörün işareti önce bir pencere açar. Müşteri iki yoldan birini seçer:
+
+- **Klasör olarak** (bilgisayarda Chrome ya da Edge): bir yer seçilir, klasör dosya dosya doğrudan oraya iner, ZIP açmak gerekmez. İlerleme sayfanın alt kenarındaki çubukta durur ve panelin her sekmesinde görünür. Sekme açık kalmalı. Bağlantı kesilirse kendiliğinden sürer. Sekme kapandıysa aynı klasörü yeniden indirip aynı yeri seçmek yeter, yalnızca eksik dosyalar iner.
+- **ZIP olarak** (her tarayıcıda): klasör en çok 9 GB’lık ZIP’lere bölünür, her birinde klasörün bir bölümü vardır. Sırayla indirilir, inmeye başlayan işaretlenir. Drive’a sonradan eklenen dosyalar yalnızca son ZIP’i değiştirir.
+
+Bilmeniz gerekenler:
+
+- Tarayıcı İndirilenler, Masaüstü ve Belgeler’in kendisine yazmaya izin vermez. İçlerinde bir klasör açıp onu seçmek gerekir, pencere bunu söyler.
+- Tek başına 9 GB’tan büyük bir dosya ZIP’e sığmaz, Safari ve Firefox’ta inmez. Chrome ve Edge’de klasörle birlikte ya da kendi *İndir* düğmesiyle iner. Müşterinin Safari kullandığını biliyorsanız büyük dosyayı bölerek koyun.
+- Yayındaki sitede ölçülen hız saniyede yaklaşık 12 MB: 50 GB için 70 dakika, 500 GB için yarım gün. Müşterinin bağlantısı yavaşsa daha uzun sürer.
 
 Panel bir müşterinin klasörünü ya da onun içindeki bir klasörü ikinci bir müşteriye bağlamaz.
 
@@ -224,13 +237,15 @@ Panel bir müşterinin klasörünü ya da onun içindeki bir klasörü ikinci bi
 
 **Yüzde nasıl hesaplanır:** plandaki bütün işler eşit sayılır, adetli iş hazır olanı kadar. Planı henüz boş olan projede yüzdeyi aşama verir: Prodüksiyon %25, Post prodüksiyon %50, Teslim %75, öncesinde %0. Tamamlanan proje her zaman %100’dür.
 
-**Müşteriden bir şey beklerken** işin durumunu *Müşteriyi bekliyor* yapın. İş, müşterinin listesinde turuncu kare ve “Sizi bekliyor” yazısıyla durur; açıklaması, bağlantısı ve *E-postayla yanıtlayın* düğmesi hemen altındadır.
+**Müşteriden bir şey beklerken** işin durumunu *Müşteriyi bekliyor* yapın. İş, müşterinin listesinde turuncu kare ve “Sizi bekliyor” yazısıyla durur; açıklaması, bağlantısı ve *E-postayla yanıtlayın* düğmesi hemen altındadır. Projenin kapalı satırında ve Genel Bakış’taki alanında da “Sizi bekliyor” yazar.
 
 **Güncelleme paylaşmak:** *Müşteriye güncellemeler* bölümüne birkaç cümle yazıp *Müşteriyle paylaş* deyin. Müşteri projeyi açtığında en yenisini planın üstünde görür, eskileri onun altında açılır. Panel müşteriye e-posta göndermez.
 
-**Müşterinin gördüğü:** sayfanın üstündeki bu düğme, projeyi müşterinin açtığı hâliyle gösterir: kısa açıklama, başlangıç, planlanan teslim, kalan süre, son güncelleme ve bütün işler. Süren ve en az dört işi olan projede planın üç biçimi vardır: *Liste*, *Pano*, *Zaman çizelgesi*. Müşteri hiçbirini değiştiremez, stüdyonun dört aşamasını görmez.
+**Müşterinin gördüğü:** sayfanın üstündeki bu düğme, projeyi müşterinin açtığı hâliyle gösterir: aşama, durum, teslim, kısa açıklama, başlangıç, kalan süre, son güncelleme ve bütün işler. *Liste*, *Pano* ve *Zaman çizelgesi* burada yalnızca bu projeyi gösterir; müşterinin panosunda ve çizelgesinde devam eden bütün projeler bir aradadır. Müşteri hiçbirini değiştiremez.
 
-**Sıra:** müşterinin listesinde önce devam eden projeler durur, planlanan teslimi en yakın olan üstte, tarihi olmayanlar onların altında; sonra bitenler. On iki projeden sonra listenin üstünde bir arama kutusu çıkar.
+**Projenin durumu** kendiliğinden yazılır, ayrıca seçilmez: bir işi müşteriyi bekliyorsa satırında *Sizi bekliyor*, hiçbir işi başlamamış ve aşaması henüz *Ön prodüksiyon*’a gelmemiş projede *Başlamadı*, süren ötekilerde *Devam ediyor* yazar. Sayfanın üstünde kaç projenin sürdüğü, kaç işin müşteriyi beklediği ve kaç projenin bittiği durur.
+
+**Sıra:** müşterinin listesinde önce devam eden projeler durur, planlanan teslimi en yakın olan üstte, tarihi olmayanlar onların altında; sonra bitenler. On iki proje olunca sekmelerin yanında bir arama kutusu çıkar.
 
 **Gecikme** yalnızca sizde yazar: son günü geçen işin yanında ve proje listesinde “gecikti” görünür. Müşteri yalnızca tarihleri görür.
 

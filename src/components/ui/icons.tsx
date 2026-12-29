@@ -16,3 +16,19 @@ export const Expand = (p: P) => <S {...p}><path d="M2 6V2h4M14 6V2h-4M2 10v4h4M1
 export const Captions = (p: P) => <S {...p}><path d="M1.5 3h13v10h-13zM4 9.5h3M9 9.5h3" /></S>;
 export const Person = (p: P) => <S {...p}><path d="M8 8.2a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM2.2 14.6c.5-2.6 2.8-4.1 5.8-4.1s5.3 1.5 5.8 4.1" /></S>;
 export const Check = (p: P) => <S {...p}><path d="m2.5 8.5 3.5 3.5 7.5-8" /></S>;
+
+/* The signs of the client panel, one family: hairlines, and in each of them the square dot of the logo (`.q`), which lights up where somebody is. */
+const T = ({ size = 20, className, children }: P & { children: React.ReactNode }) => <svg width={size} height={size} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true" focusable="false" className={className}>{children}</svg>;
+const Q = ({ x, y }: { x: number; y: number }) => <rect className="q" x={x} y={y} width="3.6" height="3.6" fill="currentColor" stroke="none" />;
+export const TabOverview = (p: P) => <T {...p}><path d="M3.2 3.2h5v5h-5zM3.2 11.8h5v5h-5zM11.8 11.8h5v5h-5z" /><Q x={12.5} y={3.9} /></T>;
+export const TabProjects = (p: P) => <T {...p}><path d="M9.2 5h8M9.2 10h8M9.2 15h8M2.9 8.5h3v3h-3zM2.9 13.5h3v3h-3z" /><Q x={2.6} y={3.2} /></T>;
+export const TabArchive = (p: P) => <T {...p}><path d="M2.4 4.2h5.4l1.8 2.1h8v9.9H2.4z" /><Q x={12} y={10.6} /></T>;
+export const TabDocuments = (p: P) => <T {...p}><path d="M4.3 2.4h7.6l3.8 3.8v11.4H4.3zM11.7 2.6v3.9h3.8M7.2 9.4h5.6" /><Q x={7.1} y={11.8} /></T>;
+export const Search = (p: P) => <S {...p}><path d="M7 12.2A5.2 5.2 0 1 0 7 1.8a5.2 5.2 0 0 0 0 10.4ZM10.8 10.8l3.7 3.7" strokeWidth="1.4" /></S>;
+export const ViewList = (p: P) => <S {...p}><path d="M1.5 3.5h13M1.5 8h13M1.5 12.5h13" strokeWidth="1.3" /></S>;
+export const ViewBoard = (p: P) => <S {...p}><path d="M1.7 2.2h3.4v11.6H1.7zM6.3 2.2h3.4v7.4H6.3zM10.9 2.2h3.4v9.4h-3.4z" strokeWidth="1.2" /></S>;
+export const ViewTimeline = (p: P) => <S {...p}><path d="M1.5 3.4h6.2M5 8h6.6M9.4 12.6h5.1" strokeWidth="2.4" /></S>;
+export const FilmIcon = (p: P) => <S {...p}><path d="M1.6 3h12.8v10H1.6z" strokeWidth="1.2" /><path d="M6.6 5.7v4.6l3.8-2.3z" fill="currentColor" stroke="none" /></S>;
+export const PhotoIcon = (p: P) => <S {...p}><path d="M1.6 3h12.8v10H1.6zM1.8 11.4l3.6-3.6 2.6 2.6 2.6-2.6 3.6 3.6" strokeWidth="1.2" /></S>;
+export const PaperIcon = (p: P) => <S {...p}><path d="M3 1.6h6.4L13 5.2v9.2H3zM9.2 1.8v3.6h3.6M5.4 8.4h5.2M5.4 11h5.2" strokeWidth="1.2" /></S>;
+export const FileIcon = (p: P) => <S {...p}><path d="M3 1.6h6.4L13 5.2v9.2H3zM9.2 1.8v3.6h3.6" strokeWidth="1.2" /></S>;

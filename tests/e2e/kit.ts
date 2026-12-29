@@ -5,9 +5,9 @@ import { test as base, expect, type Page } from "@playwright/test";
 import pg from "pg";
 
 type Account = { key: string; role: string; username: string; email: string; password: string; area: string };
-/** "super-tr" is the account "super" once more, see setup.ts. */
-export const account = (key: string) => { const [k, tr] = key.split("-"), a = (JSON.parse(readFileSync(".data/demo-accounts.json", "utf8")).accounts as Account[]).find((x) => x.key === k)!; return tr ? { ...a, key, username: `${a.username}.tr` } : a; };
-export const TURKISH = ["super-tr", "maison-tr"], KEYS = ["super", "admin", "editor", "sales", "maison", "maisonCrew", "halo", ...TURKISH];
+/** "super-tr" is the account "super" once more, see setup.ts. "halo-big" and "halo-buyuk" have a very large archive, one reads English and the other Turkish, see large.ts. */
+export const account = (key: string) => { const [k, tr] = key.split("-"), a = (JSON.parse(readFileSync(".data/demo-accounts.json", "utf8")).accounts as Account[]).find((x) => x.key === k)!; return tr ? { ...a, key, username: `${a.username}.${tr}` } : a; };
+export const TURKISH = ["super-tr", "maison-tr"], KEYS = ["super", "admin", "editor", "sales", "maison", "maisonCrew", "halo", "halo-big", "halo-buyuk", ...TURKISH];
 export const state = (key: string) => { mkdirSync(".data/e2e", { recursive: true }); return `.data/e2e/${key}.json`; };
 
 /** Direct look into the database: proves that something was stored, not just that the page said so. */

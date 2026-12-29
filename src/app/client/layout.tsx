@@ -6,7 +6,7 @@ import { getSession } from "@/server/auth";
 import { portalTitle } from "@/server/title";
 
 export const generateMetadata = portalTitle;
-export const viewport: Viewport = { themeColor: "#090909", colorScheme: "dark" };
+export const viewport: Viewport = { themeColor: "#090909", colorScheme: "dark", viewportFit: "cover" };
 export const dynamic = "force-dynamic";
 
 export default async function Layout({ children }: { children: React.ReactNode }) {

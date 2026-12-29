@@ -8,10 +8,10 @@ import { TREE_MAX, type DriveAdapter, type DriveFile, type Tree } from "./types"
  * (or a Shared Drive) with the service account as "Viewer"; never make them public.
  */
 const API = "https://www.googleapis.com/drive/v3/files";
-const LIST = "id,name,mimeType,size,modifiedTime,hasThumbnail,videoMediaMetadata(durationMillis)", FIELDS = `${LIST},thumbnailLink,parents,trashed`;
+const LIST = "id,name,mimeType,size,modifiedTime,createdTime,hasThumbnail,videoMediaMetadata(durationMillis)", FIELDS = `${LIST},thumbnailLink,parents,trashed`;
 const ALL = "supportsAllDrives=true";
 const FOLDER = "application/vnd.google-apps.folder";
-type GFile = { id: string; name: string; mimeType: string; size?: string; modifiedTime: string; hasThumbnail?: boolean; thumbnailLink?: string; parents?: string[]; trashed?: boolean; videoMediaMetadata?: { durationMillis?: string } };
+type GFile = { id: string; name: string; mimeType: string; size?: string; modifiedTime: string; createdTime?: string; hasThumbnail?: boolean; thumbnailLink?: string; parents?: string[]; trashed?: boolean; videoMediaMetadata?: { durationMillis?: string } };
 
 /** Why Google said no, in one word. The admin panel turns it into a sentence that says what to do. */
 export class DriveError extends Error { constructor(readonly why: "key" | "api" | "busy" | "down" | "refused", detail: string) { super(`Google Drive: ${detail}`); this.name = "DriveError"; } }
@@ -40,7 +40,7 @@ const named = (f: GFile) => f.name.normalize("NFC").trim();
 function map(f: GFile): DriveFile {
   const folder = f.mimeType === FOLDER, own = native(f.mimeType) && !folder, ms = Number(f.videoMediaMetadata?.durationMillis);
   return {
-    id: f.id, name: own && !/\.pdf$/i.test(f.name) ? `${named(f)}.pdf` : named(f), mime: folder ? "folder" : own ? "application/pdf" : f.mimeType, size: f.size && !own ? Number(f.size) : null, modified: f.modifiedTime, folder, thumb: Boolean(f.hasThumbnail), ...(ms > 0 ? { ms } : {}),
+    id: f.id, name: own && !/\.pdf$/i.test(f.name) ? `${named(f)}.pdf` : named(f), mime: folder ? "folder" : own ? "application/pdf" : f.mimeType, size: f.size && !own ? Number(f.size) : null, modified: f.modifiedTime, created: f.createdTime, folder, thumb: Boolean(f.hasThumbnail), ...(ms > 0 ? { ms } : {}),
   };
 }
 

@@ -7,7 +7,7 @@ import { canStartAt, Gone, planZip, zipStream, type ZipBody, type ZipEntry } fro
 const drive = { read: vi.fn<(f: Pick<DriveFile, "id" | "size">, range?: string | null) => Promise<unknown>>() };
 vi.mock("@/server/drive/access", () => ({ driveFor: () => drive }));
 vi.mock("@/server/repos/portal", () => ({ archiveOf: (x: unknown) => x, papersOf: () => [] }));
-const { packFolder, safeName } = await import("@/server/pack"), { archiveFolder } = await import("@/server/files");
+const { divide, listFolder, packFolder } = await import("@/server/pack"), { safeName } = await import("@/server/names"), { archiveFolder } = await import("@/server/files");
 
 const flow = (...bits: (Uint8Array | Error)[]): ZipBody => { let i = 0; return new ReadableStream({ pull(c) { const b = bits[i++]; if (!b) c.close(); else if (b instanceof Error) c.error(b); else c.enqueue(b); } }); };
 /** Bytes that differ everywhere, so that a shift by one is noticed. */
@@ -95,6 +95,27 @@ describe("what goes into the folder", () => {
     const first = await packFolder("tr", top); await expect(read(zipStream(first.plan))).rejects.toThrow(); expect(asked.sort()).toEqual(["doc", "locked", "ok", "virus"]); asked.length = 0;
     const { plan, count } = await packFolder("tr", top), z = unzip(await read(zipStream(plan))); expect(count).toBe(2); expect(Object.keys(z)).toEqual(["Çekim/", "Çekim/Tamam.jpg", "Çekim/Sunum.pdf", "Çekim/Eksik dosyalar.txt"]); expect(z["Çekim/Sunum.pdf"].data.toString()).toBe("%PDF"); expect(asked, "the document is still there from before").toEqual(["ok"]);
     const note = z["Çekim/Eksik dosyalar.txt"].data.toString(); expect(note).toContain("Kilitli.pdf\nKötü.exe\n"); expect(note).toContain("sığandan fazla dosya"); expect((await packFolder("tr", top)).plan.tag, "nothing changed, so a download can go on").toBe(plan.tag);
+  });
+  it("is told to a browser that saves it by itself, with the same names and also when it is empty", async () => {
+    const files = [leaf("1", "A.jpg", ["Çekim"], 4), leaf("2", "a.jpg", ["Çekim"], 5), leaf("3", "Sunum.pdf", ["Çekim", "Seçki"], null)], top = await get(shelf(files), "Çekim"); expect(listFolder(top)).toEqual({ name: "Çekim", files: [["Seçki/Sunum.pdf", "m/3", null], ["A.jpg", "m/1", 4], ["a (2).jpg", "m/2", 5]], folders: ["Seçki"] });
+    expect(listFolder(archiveFolder("tr", shelf(files), (await import("node:crypto")).createHash("sha256").update("/drive-Boş").digest("base64url").slice(0, 12))!)).toEqual({ name: "Boş", files: [], folders: [] });
+  });
+  const day = (n: number) => `2026-12-${String(n).padStart(2, "0")}T10:00:00Z`, came = (n: number, id: string, size: number | null, path: string[] = ["Çekim"]) => ({ ...leaf(id, `${id}.jpg`, path, size), created: day(n) }), cut = async (files: ReturnType<typeof leaf>[], most: number) => { const { pieces, alone } = divide(await get(shelf(files), "Çekim"), most); return { ids: pieces.map((p) => [...p.files].map((f) => f.id)), sizes: pieces.map((p) => p.size), marks: pieces.map((p) => p.mark), alone: alone.map((f) => f.id) }; };
+  it("is divided into pieces of whole files, in the order they came in, and names what is too large for one", async () => {
+    const files = [came(3, "c", 4), came(1, "a", 6), came(2, "b", 4, ["Çekim", "Seçki"]), came(2, "huge", 11), came(4, "d", 10), came(5, "e", null), came(6, "f", 1)], { ids, sizes, alone, marks } = await cut(files, 10);
+    expect(ids).toEqual([["a", "b"], ["c"], ["d", "e"], ["f"]]); expect(sizes).toEqual([10, 4, 10, 1]); expect(alone).toEqual(["huge"]); expect(new Set(marks).size).toBe(4); expect(marks.every((m) => /^[\w-]{16}$/.test(m))).toBe(true); expect(await cut([came(1, "x", 99)], 10)).toMatchObject({ ids: [], alone: ["x"] });
+    const { created: _, ...old } = came(9, "old", 1); expect((await cut([came(3, "c", 1), { ...old, modified: day(2) }], 1)).ids, "without a day of arrival the last change counts").toEqual([["old"], ["c"]]);
+  });
+  it("keeps the pieces somebody has taken already when files are added, and says so when others have changed", async () => {
+    const files = [came(1, "a", 6), came(2, "b", 4), came(3, "c", 7), came(4, "d", 2)], { marks } = await cut(files, 10), now = async (x: ReturnType<typeof leaf>[]) => (await cut(x, 10)).marks;
+    const more = await now([came(9, "z", 5), ...files, came(8, "y", 1)]); expect(more[0]).toBe(marks[0]); expect(more[1], "the last one is still open").not.toBe(marks[1]); expect(more).toHaveLength(3); expect(await now([...files].reverse()), "whatever the order of the list").toEqual(marks);
+    const other = await now([files[0], files[1], { ...files[2], modified: day(20) }, files[3]]); expect([other[0] === marks[0], other[1] === marks[1]]).toEqual([true, false]); expect((await now(files.slice(1)))[0]).not.toBe(marks[0]); expect((await now([{ ...files[0], size: 5 }, ...files.slice(1)])).some((m) => marks.includes(m)), "everything behind a changed file is another piece").toBe(false);
+  });
+  it("travels piece by piece, and together the pieces are the whole folder", async () => {
+    drive.read.mockImplementation(async (f) => say(f.id.padEnd(f.size ?? 3))); const files = [came(1, "a", 6), { ...came(2, "b", 4, ["Çekim", "Seçki"]), name: "a.jpg" }, { ...came(3, "c", 7), name: "A.jpg" }, came(4, "d", 5, ["Çekim", "Gün 2"])], top = await get(shelf(files), "Çekim"), { pieces } = divide(top, 10), all = [];
+    for (const p of pieces) { const pack = await packFolder("tr", top, p); expect([pack.name, pack.count]).toEqual(["Çekim", p.files.size]); all.push(Object.fromEntries(Object.entries(unzip(await read(zipStream(pack.plan)))).map(([k, v]) => [k, v.data.toString().trim()]))); }
+    expect(all).toEqual([{ "Çekim/": "", "Çekim/Seçki/": "", "Çekim/Seçki/a.jpg": "b", "Çekim/a.jpg": "a" }, { "Çekim/": "", "Çekim/A (2).jpg": "c" }, { "Çekim/": "", "Çekim/Gün 2/": "", "Çekim/Gün 2/d.jpg": "d" }]);
+    const whole = Object.keys(unzip(await read(zipStream((await packFolder("tr", top)).plan)))); expect(new Set(all.flatMap((x) => Object.keys(x)))).toEqual(new Set(whole));
   });
   it("is found by the same key in both languages, and by nothing else", async () => {
     const { archiveList } = await import("@/server/files"), one = shelf([leaf("1", "A.mp4", ["Kurgu"])], { folders: [] }, { category: "video", project_id: "p", project: "Yaz" }), keys = (d: Folder | null): string[] => d!.folders.flatMap((x) => [x.key, ...keys(x)]);
